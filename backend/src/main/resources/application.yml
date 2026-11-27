@@ -74,6 +74,9 @@ spring:
       on-profile: test
   datasource:
     url: ${DB_URL_TESTE}
+  jpa:
+    properties:
+      hibernate.generate_statistics: true   # os testes contam as consultas (sem N+1)
 dl:
   seed-demo: false
 

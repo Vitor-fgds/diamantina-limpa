@@ -113,7 +113,7 @@ Num segundo computador do grupo: clone, `git switch dev`, `cp .env.example .env`
 
 ---
 
-## [ ] Fase 2 — Domínio do backend · `fase/02-dominio` · Sonnet
+## [x] Fase 2 — Domínio do backend · `fase/02-dominio` · Sonnet
 
 ```
 Fase 2. Use a skill spring-api-padroes. Leia docs/BANCO_DE_DADOS.md e docs/API.md.
