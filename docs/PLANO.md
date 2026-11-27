@@ -132,7 +132,7 @@ Fase 2. Use a skill spring-api-padroes. Leia docs/BANCO_DE_DADOS.md e docs/API.m
 
 ---
 
-## [ ] Fase 3 — Segurança e contas · `fase/03-seguranca` · **Plan Mode** (opusplan)
+## [x] Fase 3 — Segurança e contas · `fase/03-seguranca` · **Plan Mode** (opusplan)
 
 ```
 Fase 3. Use a skill spring-api-padroes (seção Segurança inteira). Consulte o Context7 para Spring Security 7: csrf.spa(), resource server com JWT HS256 e BearerTokenResolver lendo cookie.

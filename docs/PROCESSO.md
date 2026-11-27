@@ -39,6 +39,8 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | DTO + Adapter (mapeador entidade → DTO) | `coleta/dto`, `conta/dto`, `reporte/dto` (`XxxDto.de(entidade)`) | A entidade JPA nunca sai do service; o JSON segue `docs/API.md` |
 | Repository | `*Repository` (Spring Data JPA) com `@EntityGraph` e `join fetch` | Consultas num lugar só, sem N+1 |
 | Template Method | `comum/TratadorDeErros.java` estende `ResponseEntityExceptionHandler` | Reaproveita o fluxo do Spring e troca só as mensagens (ProblemDetail em português) |
+| Cadeia de Responsabilidade | `seguranca/ConfiguracaoSeguranca.java` (filtros do Spring Security + `FiltroRenovacaoSessao`) | Cada filtro cuida de uma coisa: CSRF, leitura do JWT, renovação, autorização |
+| Strategy | `seguranca/ResolvedorDeTokenDoCookie.java` (`BearerTokenResolver`) | Troca de onde o resource server lê o token (cookie em vez do cabeçalho) sem mexer no resto |
 | Injeção de Dependência / Singleton | Beans por construtor (`AdminBootstrap`, `SeedDemo`, `ProcessadorDeImagem`) | Classes testáveis; o teste do seed monta a sua instância com outra pasta |
 
 ## 5. Refatorações
@@ -52,6 +54,9 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Risco | Medida | Onde |
 |---|---|---|
 | A04:2025 Falhas criptográficas | Senhas só em BCrypt (custo 12); o admin inicial vem de `ADMIN_*` e nunca é sobrescrito | `seguranca/ConfiguracaoSeguranca.java`, `seguranca/AdminBootstrap.java` |
+| A07:2025 Falhas de autenticação | JWT HS256 de 60 min em cookie HttpOnly/SameSite=Lax/Secure; mensagem genérica no login; e-mail inexistente também roda o BCrypt (mesmo tempo); 5 erros de login por minuto por IP+e-mail e 5 contas por hora por IP (429 + `Retry-After`); token vencido apaga o cookie | `seguranca/`, `conta/ContaService.java` |
+| A01:2025 Controle de acesso | `/api/admin/**` só ADMIN; resto de `/api` exige sessão; GETs públicos liberados; CSRF para SPA (`csrf.spa()`) em todo POST/PUT/PATCH/DELETE; token só do cookie (cabeçalho `Authorization` ignorado) | `seguranca/ConfiguracaoSeguranca.java` |
+| A02:2025 Configuração incorreta | CSP restritiva, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS em HTTPS; sem CORS (mesma origem) | `seguranca/ConfiguracaoSeguranca.java` |
 | A10:2025 Tratamento de exceções | Erro inesperado vira 500 genérico com id de ocorrência no log; nada de mensagem interna ou pilha na resposta | `comum/TratadorDeErros.java` |
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
 
@@ -59,7 +64,8 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 
 | Tipo | Ferramenta | O que cobre | Quantidade |
 |---|---|---|---|
-| Integração da API | JUnit 5 + MockMvc | Flyway V1–V3, health público, acesso fechado fora do dev | 3 |
+| Integração da API | JUnit 5 + MockMvc | Flyway V1–V3, health público, cadastro, login, limites (429), 401/403, CSRF, logout, renovação e vencimento do token, cabeçalhos | 20 |
+| Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
 | Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
 | Componentes | Vitest + Testing Library | Design system e página provisória | 11 |
@@ -89,6 +95,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: `TipoColeta` é enum com conversor; a tabela `tipo_coleta` tem a entidade de leitura `TipoColetaRegistro`. `ProcessadorDeImagem` já faz JPG/PNG (o seed precisa); WebP entra na Fase 5.
 - Problemas e soluções: o `DL_SEED_DEMO=true` do `.env` vencia o perfil test (variável de ambiente tem precedência sobre o yml) e o seed gravou no banco de testes; o surefire agora passa `dl.seed-demo=false` como propriedade de sistema.
 - Claude Code: Sonnet, sem Plan Mode, sem correção humana.
+
+### Fase 03 — Segurança e contas (27/11)
+- Entregue: `/api/auth` (csrf, cadastro, login, logout, me), JWT HS256 no cookie `DL_SESSAO` com renovação após 15 min, CSRF para SPA, limites de tentativa, 401/403 em ProblemDetail, CSP e cabeçalhos.
+- Decisões: o resolvedor ignora o cookie nas rotas públicas (sessão vencida não quebra o mapa nem o login); o limite de login conta só erros e é checado antes da senha; Swagger tem cadeia própria no dev (precisa de estilo inline).
+- Problemas e soluções: o spring-security-test troca o repositório de CSRF do MockMvc por um de sessão; o cookie real ganhou um teste com servidor em porta aleatória.
+- Claude Code: Plan Mode com Opus; sem correção humana.
 
 ## 10. Limitações e próximos passos
 

@@ -63,6 +63,8 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+    csrf:
+      enabled: true   # o Swagger lê XSRF-TOKEN e manda X-XSRF-TOKEN
 logging:
   level:
     org.hibernate.SQL_SLOW: info
