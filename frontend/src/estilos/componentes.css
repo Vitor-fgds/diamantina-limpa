@@ -384,6 +384,13 @@ a.botao, button.botao { min-height: var(--alvo-toque); height: auto; padding-top
 @container (max-width: 400px) {
   .cabecalho__menu-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .cabecalho__menu { padding: 0; width: var(--alvo-toque); }
+  /* Marca, Menu e Entrar numa linha só de 360 px para cima. */
+  .cabecalho__barra { gap: var(--espaco-2); }
+  .cabecalho__marca img { height: 28px; }
+}
+@container (max-width: 359px) {
+  .cabecalho__barra { padding: 0 var(--espaco-2); }
+  .cabecalho__marca img { height: 24px; }
 }
 
 /* ===== Componentes: etapas ===== */

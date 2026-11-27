@@ -3,10 +3,10 @@
 
 /* ===== Tela: início ===== */
 .destaque { background: var(--cor-pedra); border-bottom: var(--borda-1) solid var(--cor-pedra-escura); }
-.destaque__grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-5); padding: var(--espaco-5) 0 var(--espaco-6); }
+.destaque__grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-5); padding-block: var(--espaco-5) var(--espaco-6); }
 .destaque__texto { display: flex; flex-direction: column; gap: var(--espaco-4); }
 @media (min-width: 1024px) {
-  .destaque__grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: var(--espaco-6); padding: var(--espaco-6) 0 var(--espaco-7); }
+  .destaque__grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: var(--espaco-6); padding-block: var(--espaco-6) var(--espaco-7); }
 }
 .hoje { display: flex; flex-direction: column; gap: var(--espaco-3); padding: var(--espaco-4); background: var(--cor-superficie); border: var(--borda-2) solid var(--cor-texto); }
 .hoje__lista { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
@@ -64,7 +64,7 @@
 .mais-buscados { display: flex; flex-wrap: wrap; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
 
 /* ===== Tela: página não encontrada ===== */
-.nao-achou { padding: var(--espaco-6) 0 var(--espaco-7); }
+.nao-achou { padding-block: var(--espaco-6) var(--espaco-7); }
 .nao-achou .vazio { align-items: flex-start; text-align: left; }
 .nao-achou .vazio__texto { max-width: var(--largura-texto); }
 
@@ -195,7 +195,7 @@
   .titulo-secao { font: 500 24px/30px var(--fonte-titulo); }
   .subtitulo { font: 500 20px/28px var(--fonte-titulo); }
   .paragrafo-grande { font: var(--texto-corpo); }
-  .destaque__grade { padding: var(--espaco-4) 0 var(--espaco-5); gap: var(--espaco-4); }
+  .destaque__grade { padding-block: var(--espaco-4) var(--espaco-5); gap: var(--espaco-4); }
   .hoje { padding: var(--espaco-2); }
   .botao { padding: 0 var(--espaco-3); font: 600 16px/22px var(--fonte-texto); }
   .busca-linha .campo__controle { font: var(--texto-corpo); }
