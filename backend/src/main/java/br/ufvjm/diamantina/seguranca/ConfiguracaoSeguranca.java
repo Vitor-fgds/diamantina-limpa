@@ -117,6 +117,8 @@ public class ConfiguracaoSeguranca {
                 .headers(h -> h
                         .contentSecurityPolicy(c -> c.policyDirectives(CSP))
                         .frameOptions(f -> f.deny())
+                        // Só vai em resposta HTTPS (atrás do proxy do Render, graças ao forward-headers-strategy).
+                        .httpStrictTransportSecurity(t -> t.maxAgeInSeconds(31_536_000).includeSubDomains(true))
                         .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .permissionsPolicyHeader(p -> p.policy(PERMISSOES)))
                 .addFilterAfter(new FiltroRenovacaoSessao(jwt, cookie), BearerTokenAuthenticationFilter.class)
