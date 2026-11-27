@@ -25,7 +25,14 @@ docker compose run --rm backend ./mvnw -q verify
 ```
 
 Os testes usam o perfil `test` e o banco `diamantina_teste` (criado na primeira subida do volume; se faltar:
-`docker compose exec db createdb -U diamantina diamantina_teste`).
+`docker compose exec db createdb -U diamantina diamantina_teste`). O `.env` não liga a demonstração nos testes:
+o `pom.xml` força `dl.seed-demo=false`.
+
+## Pacotes
+
+`comum` (erros e `TratadorDeErros`) · `config` · `seguranca` (incl. `AdminBootstrap`) · `conta` · `coleta`
+(pontos, rotas, itens) · `reporte` (incl. fotos) · `painel` · `seed` (`SeedDemo`, só com `DL_SEED_DEMO=true`,
+lê `src/main/resources/seed/`).
 
 ## Configuração
 

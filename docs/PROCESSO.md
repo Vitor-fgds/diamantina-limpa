@@ -36,7 +36,10 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 
 | Padrão | Onde | Por quê |
 |---|---|---|
-| <!-- ex.: Camadas (Controller → Service → Repository) --> | | |
+| DTO + Adapter (mapeador entidade → DTO) | `coleta/dto`, `conta/dto`, `reporte/dto` (`XxxDto.de(entidade)`) | A entidade JPA nunca sai do service; o JSON segue `docs/API.md` |
+| Repository | `*Repository` (Spring Data JPA) com `@EntityGraph` e `join fetch` | Consultas num lugar só, sem N+1 |
+| Template Method | `comum/TratadorDeErros.java` estende `ResponseEntityExceptionHandler` | Reaproveita o fluxo do Spring e troca só as mensagens (ProblemDetail em português) |
+| Injeção de Dependência / Singleton | Beans por construtor (`AdminBootstrap`, `SeedDemo`, `ProcessadorDeImagem`) | Classes testáveis; o teste do seed monta a sua instância com outra pasta |
 
 ## 5. Refatorações
 
@@ -48,6 +51,8 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 
 | Risco | Medida | Onde |
 |---|---|---|
+| A04:2025 Falhas criptográficas | Senhas só em BCrypt (custo 12); o admin inicial vem de `ADMIN_*` e nunca é sobrescrito | `seguranca/ConfiguracaoSeguranca.java`, `seguranca/AdminBootstrap.java` |
+| A10:2025 Tratamento de exceções | Erro inesperado vira 500 genérico com id de ocorrência no log; nada de mensagem interna ou pilha na resposta | `comum/TratadorDeErros.java` |
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
 
 ## 7. Testes
@@ -55,6 +60,8 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Tipo | Ferramenta | O que cobre | Quantidade |
 |---|---|---|---|
 | Integração da API | JUnit 5 + MockMvc | Flyway V1–V3, health público, acesso fechado fora do dev | 3 |
+| Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
+| Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
 | Componentes | Vitest + Testing Library | Design system e página provisória | 11 |
 
 ## 8. Usabilidade e acessibilidade
@@ -75,6 +82,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Entregue: `backend/` pelo Spring Initializr (Boot 4.2.0, Java 25), migrations V1–V3, `application.yml` com perfis dev/test/prod, segurança provisória, README do backend.
 - Decisões: springdoc 3.2.1 (linha para Boot 4); dev libera tudo, os demais perfis só o health (a Fase 3 substitui).
 - Problemas e soluções: nenhum; o compose e o init do banco de testes funcionaram sem ajuste.
+- Claude Code: Sonnet, sem Plan Mode, sem correção humana.
+
+### Fase 02 — Domínio do backend (27/11)
+- Entregue: entidades e repositories de todas as tabelas, DTOs (record) de `docs/API.md` com `de(entidade)`, `TratadorDeErros` com ProblemDetail, `AdminBootstrap`, `SeedDemo` (fotos processadas para JPEG com nome aleatório, sequência do protocolo acertada).
+- Decisões: `TipoColeta` é enum com conversor; a tabela `tipo_coleta` tem a entidade de leitura `TipoColetaRegistro`. `ProcessadorDeImagem` já faz JPG/PNG (o seed precisa); WebP entra na Fase 5.
+- Problemas e soluções: o `DL_SEED_DEMO=true` do `.env` vencia o perfil test (variável de ambiente tem precedência sobre o yml) e o seed gravou no banco de testes; o surefire agora passa `dl.seed-demo=false` como propriedade de sistema.
 - Claude Code: Sonnet, sem Plan Mode, sem correção humana.
 
 ## 10. Limitações e próximos passos
