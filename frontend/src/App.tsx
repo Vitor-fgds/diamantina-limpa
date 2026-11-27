@@ -1,41 +1,28 @@
-import { useEffect, useState } from 'react';
-import { Aviso, Cabecalho, Cartao, LegendaMapa, Rodape, SeloTipo, TIPOS_COLETA } from './design-system';
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { Provedores } from './Provedores';
+import { criarQueryClient } from './api/queryClient';
+import { rotas } from './rotas';
+import { definirAoExpirar } from './api/cliente';
+import { limparSessao } from './sessao/useSessao';
+import { hrefEntrar } from './sessao/voltar';
 
-type EstadoApi = 'verificando' | 'ok' | 'fora';
+const cliente = criarQueryClient();
+const roteador = createBrowserRouter(rotas);
 
-/**
- * Página provisória: prova que o ambiente (Docker, Vite, estilos, fontes e ícones) está funcionando.
- * A Fase 6 troca este arquivo pelo roteador e pelas páginas de verdade.
- */
+// 401 numa chamada protegida: a sessão venceu. Esquece a pessoa e leva ao /entrar, que traz de volta depois.
+// Navega antes de limpar (com flushSync), senão a RotaProtegida da página atual mandaria para /entrar sem o expirou=1.
+definirAoExpirar(() => {
+  const { pathname, search } = roteador.state.location;
+  if (pathname === '/entrar') { limparSessao(cliente); return; }
+  void roteador.navigate(hrefEntrar(pathname + search, { expirou: '1' }), { replace: true, flushSync: true })
+    .then(() => limparSessao(cliente));
+});
+
 export default function App() {
-  const [api, setApi] = useState<EstadoApi>('verificando');
-
-  useEffect(() => {
-    const controle = new AbortController();
-    fetch('/actuator/health', { signal: controle.signal })
-      .then((r) => setApi(r.ok ? 'ok' : 'fora'))
-      .catch(() => { if (!controle.signal.aborted) setApi('fora'); });
-    return () => controle.abort();
-  }, []);
-
   return (
-    <div className="dl app">
-      <a className="pular" href="#conteudo">Pular para o conteúdo</a>
-      <Cabecalho logoSrc="/marca/logo-horizontal.svg" links={[]} />
-      <main id="conteudo" className="conteudo secao pilha pilha--5">
-        <div className="pilha">
-          <p className="rotulo">Ambiente de desenvolvimento</p>
-          <h1 className="titulo-display">Diamantina Limpa</h1>
-          <p className="paragrafo-grande">O frontend está rodando com o design system, as fontes e os ícones.</p>
-        </div>
-        {api === 'verificando' ? <Aviso estado="info">verificando a API em /actuator/health…</Aviso> : null}
-        {api === 'ok' ? <Aviso estado="sucesso">a API respondeu. Backend e banco estão no ar.</Aviso> : null}
-        {api === 'fora' ? <Aviso estado="aviso">a API ainda não respondeu. Confira o serviço backend no Docker.</Aviso> : null}
-        <Cartao titulo="Tipos de coleta" selos={<>{TIPOS_COLETA.map((t) => <SeloTipo key={t.tipo} tipo={t.tipo} />)}</>}>
-          <LegendaMapa />
-        </Cartao>
-      </main>
-      <Rodape logoSrc="/marca/logo-horizontal-negativo.svg" />
-    </div>
+    <Provedores cliente={cliente}>
+      <RouterProvider router={roteador} />
+    </Provedores>
   );
 }

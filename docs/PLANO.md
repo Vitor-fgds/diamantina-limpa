@@ -168,7 +168,7 @@ foto e abra `/api/reportes/{id}/foto`; entre como outro cidadão e veja o 404.
 
 ---
 
-## [ ] Fase 6 — Base do frontend · `fase/06-front-base` · Sonnet
+## [x] Fase 6 — Base do frontend · `fase/06-front-base` · Sonnet
 
 ```
 Fase 6. Use as skills dl-identidade e react-padroes. O design system (src/design-system), os estilos, os textos (src/conteudo), os utilitários (src/utils) e os tipos da API (src/tipos/api.ts) já existem: use-os, não reescreva.

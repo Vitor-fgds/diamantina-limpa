@@ -1,0 +1,92 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api, definirAoExpirar, ErroApi } from './cliente';
+
+function json(corpo: unknown, status = 200, tipo = 'application/json') {
+  return new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': tipo } });
+}
+
+function apagarCookies() {
+  document.cookie.split('; ').filter(Boolean).forEach((c) => {
+    document.cookie = `${c.split('=')[0]}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+  });
+}
+
+describe('cliente da API', () => {
+  beforeEach(apagarCookies);
+  afterEach(() => { vi.unstubAllGlobals(); definirAoExpirar(null); });
+
+  it('manda X-XSRF-TOKEN com o valor do cookie em POST', async () => {
+    document.cookie = 'XSRF-TOKEN=abc123; path=/';
+    const fetchMock = vi.fn(() => Promise.resolve(json({ id: 1 })));
+    vi.stubGlobal('fetch', fetchMock);
+    await api.post('/api/reportes', { tipo: 'OUTRO' });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const cabecalhos = new Headers(init.headers);
+    expect(cabecalhos.get('X-XSRF-TOKEN')).toBe('abc123');
+    expect(cabecalhos.get('Content-Type')).toBe('application/json');
+    expect(init.credentials).toBe('same-origin');
+  });
+
+  it('sem cookie, pede /api/auth/csrf antes do POST', async () => {
+    const fetchMock = vi.fn((url: string) => {
+      if (url === '/api/auth/csrf') { document.cookie = 'XSRF-TOKEN=novo; path=/'; return Promise.resolve(new Response(null, { status: 204 })); }
+      return Promise.resolve(new Response(null, { status: 204 }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await api.post('/api/auth/logout');
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(['/api/auth/csrf', '/api/auth/logout']);
+    const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(new Headers(init.headers).get('X-XSRF-TOKEN')).toBe('novo');
+  });
+
+  it('não põe CSRF nem Content-Type manual em GET e em FormData', async () => {
+    document.cookie = 'XSRF-TOKEN=abc; path=/';
+    const fetchMock = vi.fn(() => Promise.resolve(json([])));
+    vi.stubGlobal('fetch', fetchMock);
+    await api.get('/api/pontos');
+    await api.post('/api/reportes', new FormData());
+    const [, get] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const [, post] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(new Headers(get.headers).has('X-XSRF-TOKEN')).toBe(false);
+    expect(new Headers(post.headers).has('Content-Type')).toBe(false);
+  });
+
+  it('transforma ProblemDetail em ErroApi com detail e erros por campo', async () => {
+    document.cookie = 'XSRF-TOKEN=abc; path=/';
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(json(
+      { title: 'Dados inválidos', status: 422, detail: 'Corrija os campos marcados.', errors: { descricao: 'conte um pouco mais: pelo menos 10 letras.' } },
+      422, 'application/problem+json',
+    ))));
+    const erro = await api.post('/api/reportes', {}).catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(ErroApi);
+    expect(erro).toMatchObject({ status: 422, message: 'Corrija os campos marcados.', errors: { descricao: 'conte um pouco mais: pelo menos 10 letras.' } });
+  });
+
+  it('401 fora de /api/auth avisa que a sessão expirou; em /api/auth não', async () => {
+    const aoExpirar = vi.fn();
+    definirAoExpirar(aoExpirar);
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(json({ title: 'Não autorizado', status: 401 }, 401, 'application/problem+json'))));
+    await expect(api.get('/api/auth/me')).rejects.toBeInstanceOf(ErroApi);
+    expect(aoExpirar).not.toHaveBeenCalled();
+    await expect(api.get('/api/reportes/meus')).rejects.toMatchObject({ status: 401 });
+    expect(aoExpirar).toHaveBeenCalledOnce();
+  });
+
+  it('com token CSRF velho, pede outro e tenta uma vez', async () => {
+    document.cookie = 'XSRF-TOKEN=velho; path=/';
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/auth/csrf') { document.cookie = 'XSRF-TOKEN=novo; path=/'; return Promise.resolve(new Response(null, { status: 204 })); }
+      return Promise.resolve(new Headers(init?.headers).get('X-XSRF-TOKEN') === 'novo'
+        ? json({ id: 7 })
+        : json({ title: 'Proibido', status: 403, detail: 'Sua sessão de segurança expirou. Recarregue a página.' }, 403, 'application/problem+json'));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(api.post('/api/reportes', {})).resolves.toEqual({ id: 7 });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('falha de rede vira ErroApi com status 0', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))));
+    await expect(api.get('/api/tipos')).rejects.toMatchObject({ status: 0 });
+  });
+});
