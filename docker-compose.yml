@@ -1,0 +1,43 @@
+# Produção local: banco + aplicação (site e API num container só). Na main é o compose padrão:
+#   cp .env.example .env   (preencha JWT_SECRET e as senhas)
+#   docker compose up -d --build
+# Abra http://localhost:24080 (ou a porta de PORTA_APP).
+name: diamantina-limpa
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:?defina POSTGRES_DB no .env}"
+      POSTGRES_USER: "${POSTGRES_USER:?defina POSTGRES_USER no .env}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}"
+      TZ: America/Sao_Paulo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped   # sem porta publicada: o banco só fala com a aplicação
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DB_URL: "jdbc:postgresql://db:5432/${POSTGRES_DB}"
+      DB_USER: "${POSTGRES_USER}"
+      DB_PASSWORD: "${POSTGRES_PASSWORD}"
+      PORT: "${PORTA_APP:-24080}"
+    ports:
+      - "127.0.0.1:${PORTA_APP:-24080}:${PORTA_APP:-24080}"   # só no seu computador
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}
+  uploads: {}

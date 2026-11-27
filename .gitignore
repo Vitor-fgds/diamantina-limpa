@@ -1,0 +1,29 @@
+# Segredos
+.env
+*.env.local
+
+# Backend
+backend/target/
+uploads/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+
+# Testes de usabilidade com dados pessoais (os resultados anônimos ficam em docs/usabilidade/resultados.csv)
+docs/usabilidade/privado/
+
+# IDEs e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Claude Code (configurações pessoais; as do projeto ficam em .claude/settings.json)
+.claude/settings.local.json
+
+# Saídas do Playwright MCP (capturas e logs de verificação)
+.playwright-mcp/

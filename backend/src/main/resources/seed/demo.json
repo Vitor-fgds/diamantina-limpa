@@ -1,0 +1,136 @@
+{
+  "_leiaMe": "Dados de demonstração carregados pelo SeedDemo quando DL_SEED_DEMO=true. Senha de todos os usuários = variável DEMO_SENHA. O administrador vem das variáveis ADMIN_*. Fotos em docs/banco/demo/fotos/ (copiadas para o UPLOAD_DIR).",
+  "usuarios": [
+    {
+      "nome": "Maria Souza",
+      "email": "maria.souza@exemplo.com"
+    },
+    {
+      "nome": "João Pereira",
+      "email": "joao.pereira@exemplo.com"
+    },
+    {
+      "nome": "Ana Lima",
+      "email": "ana.lima@exemplo.com"
+    }
+  ],
+  "reportes": [
+    {
+      "protocolo": "DL-2026-0001",
+      "tipo": "DESCARTE_IRREGULAR",
+      "descricao": "Entulho de obra jogado na calçada da Rua do Contrato, em frente ao número 120. Está atrapalhando quem passa a pé.",
+      "lat": -18.25122,
+      "lng": -43.60311,
+      "foto": "exemplo-3.png",
+      "status": "RESOLVIDO",
+      "criadoEm": "2026-10-28T09:12:00-03:00",
+      "resolvidoEm": "2026-10-30T16:40:00-03:00",
+      "observacaoAdmin": null,
+      "autorEmail": "maria.souza@exemplo.com"
+    },
+    {
+      "protocolo": "DL-2026-0002",
+      "tipo": "LIXEIRA_DANIFICADA",
+      "descricao": "A lixeira da praça está sem tampa e tombada, e o lixo se espalha quando venta.",
+      "lat": -18.24715,
+      "lng": -43.59962,
+      "foto": null,
+      "status": "ABERTO",
+      "criadoEm": "2026-10-30T18:05:00-03:00",
+      "resolvidoEm": null,
+      "observacaoAdmin": null,
+      "autorEmail": "joao.pereira@exemplo.com"
+    },
+    {
+      "protocolo": "DL-2026-0003",
+      "tipo": "LIXO_ACUMULADO",
+      "descricao": "Sacos de lixo acumulados há três dias na esquina da Rua da Quitanda. O caminhão não passou na terça.",
+      "lat": -18.24812,
+      "lng": -43.60224,
+      "foto": "exemplo-1.png",
+      "status": "ABERTO",
+      "criadoEm": "2026-11-03T09:05:00-03:00",
+      "resolvidoEm": null,
+      "observacaoAdmin": null,
+      "autorEmail": "maria.souza@exemplo.com"
+    },
+    {
+      "protocolo": "DL-2026-0004",
+      "tipo": "PONTO_CHEIO",
+      "descricao": "O contêiner de vidro perto do mercado está cheio e as garrafas ficam no chão.",
+      "lat": -18.24388,
+      "lng": -43.59841,
+      "foto": null,
+      "status": "RESOLVIDO",
+      "criadoEm": "2026-11-06T14:20:00-03:00",
+      "resolvidoEm": "2026-11-09T10:15:00-03:00",
+      "observacaoAdmin": null,
+      "autorEmail": "maria.souza@exemplo.com"
+    },
+    {
+      "protocolo": "DL-2026-0005",
+      "tipo": "LIXO_ACUMULADO",
+      "descricao": "Lixo espalhado na saída da escola, depois do fim de semana.",
+      "lat": -18.25431,
+      "lng": -43.59318,
+      "foto": "exemplo-2.png",
+      "status": "ABERTO",
+      "criadoEm": "2026-11-10T08:47:00-03:00",
+      "resolvidoEm": null,
+      "observacaoAdmin": null,
+      "autorEmail": "joao.pereira@exemplo.com"
+    },
+    {
+      "protocolo": "DL-2026-0006",
+      "tipo": "OUTRO",
+      "descricao": "Cheiro forte vindo de um terreno baldio na Rua Direita. Parece haver resto de comida acumulado lá.",
+      "lat": -18.24966,
+      "lng": -43.59173,
+      "foto": null,
+      "status": "ABERTO",
+      "criadoEm": "2026-11-14T16:32:00-03:00",
+      "resolvidoEm": null,
+      "observacaoAdmin": null,
+      "autorEmail": "maria.souza@exemplo.com"
+    },
+    {
+      "protocolo": "DL-2026-0007",
+      "tipo": "DESCARTE_IRREGULAR",
+      "descricao": "Colchão velho deixado na beira do rio, perto da ponte.",
+      "lat": -18.25689,
+      "lng": -43.59615,
+      "foto": null,
+      "status": "RESOLVIDO",
+      "criadoEm": "2026-11-18T11:10:00-03:00",
+      "resolvidoEm": "2026-11-21T15:00:00-03:00",
+      "observacaoAdmin": "Equipe de limpeza retirou o colchão no dia 21.",
+      "autorEmail": "joao.pereira@exemplo.com"
+    },
+    {
+      "protocolo": "DL-2026-0008",
+      "tipo": "LIXEIRA_DANIFICADA",
+      "descricao": "A lixeira da esquina da Rua da Consolação está quebrada e sem tampa. Cachorros espalham o lixo à noite.",
+      "lat": -18.2455,
+      "lng": -43.604,
+      "foto": "exemplo-3.png",
+      "status": "ABERTO",
+      "criadoEm": "2026-11-22T09:20:00-03:00",
+      "resolvidoEm": null,
+      "observacaoAdmin": null,
+      "autorEmail": "maria.souza@exemplo.com"
+    },
+    {
+      "protocolo": "DL-2026-0009",
+      "tipo": "PONTO_CHEIO",
+      "descricao": "O ecoponto da Avenida da Saudade está com todos os contêineres cheios e há sacos no chão.",
+      "lat": -18.2589,
+      "lng": -43.6068,
+      "foto": null,
+      "status": "ABERTO",
+      "criadoEm": "2026-11-24T17:05:00-03:00",
+      "resolvidoEm": null,
+      "observacaoAdmin": null,
+      "autorEmail": "joao.pereira@exemplo.com"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+# Blueprint do Render: descreve o banco e o site para o Render criar tudo de uma vez.
+# Vai para a branch main (scripts/publicar/main.txt). Passo a passo: deploy/render/README.md
+#
+# Plano GRATUITO (bom para demonstração e para o teste SUS):
+#   - o site adormece após 15 min sem acesso (o primeiro acesso depois disso demora cerca de 1 minuto);
+#   - o banco gratuito expira 30 dias depois de criado (há 14 dias de carência antes de ser apagado);
+#   - o disco do site não é permanente: as fotos dos reportes somem a cada reinício ou deploy.
+# Confira os limites e preços atuais em render.com/pricing antes de publicar.
+
+databases:
+  - name: diamantina-db
+    databaseName: diamantina
+    user: diamantina
+    plan: free
+    region: virginia            # a mesma do site; não dá para mudar depois de criado
+    postgresMajorVersion: "17"
+    ipAllowList: []             # só o site (rede privada do Render) fala com o banco
+
+services:
+  - type: web
+    name: diamantina-limpa      # vira o endereço https://diamantina-limpa.onrender.com (se o nome estiver livre)
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit   # cada publicação na main gera um deploy novo
+    envVars:
+      # Banco: o Render preenche sozinho a partir do banco acima (endereço interno, rede privada).
+      # O Blueprint só entrega o endereço inteiro (postgresql://...); a aplicação converte para JDBC
+      # (config/UrlDoBancoDoRender.java). Usuário e senha vêm separados.
+      - key: DATABASE_URL
+        fromDatabase: { name: diamantina-db, property: connectionString }
+      - key: DB_USER
+        fromDatabase: { name: diamantina-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: diamantina-db, property: password }
+      # Segredo das sessões: o Render gera um valor aleatório e forte.
+      - key: JWT_SECRET
+        generateValue: true
+      # O Render pergunta estes quatro valores na criação (nada de senha neste arquivo).
+      - key: ADMIN_NOME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+      - key: DEMO_SENHA
+        sync: false
+      - key: DL_SEED_DEMO
+        value: "true"           # cria 3 cidadãos e 9 reportes de demonstração; use "false" no uso real
+      - key: COOKIE_SECURE
+        value: "true"           # o site é servido por HTTPS
+      - key: UPLOAD_DIR
+        value: /data/uploads    # no plano gratuito é temporário (veja o aviso acima)
+      # O plano gratuito tem 512 MB: limita a memória da JVM.
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
+      # Não defina PORT: o Render injeta (10000) e o Spring lê (server.port=${PORT:24080}).
