@@ -48,13 +48,14 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 
 | Risco | Medida | Onde |
 |---|---|---|
-| <!-- ex.: A01 Quebra de controle de acesso --> | | |
+| A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
 
 ## 7. Testes
 
 | Tipo | Ferramenta | O que cobre | Quantidade |
 |---|---|---|---|
-| <!-- ex.: Integração da API --> | | | |
+| Integração da API | JUnit 5 + MockMvc | Flyway V1–V3, health público, acesso fechado fora do dev | 3 |
+| Componentes | Vitest + Testing Library | Design system e página provisória | 11 |
 
 ## 8. Usabilidade e acessibilidade
 
@@ -69,6 +70,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Problemas e soluções: ...
 - Claude Code: modelo, Plan Mode sim/não, o que precisou de correção humana.
 -->
+
+### Fase 01 — Docker e esqueleto (27/11)
+- Entregue: `backend/` pelo Spring Initializr (Boot 4.2.0, Java 25), migrations V1–V3, `application.yml` com perfis dev/test/prod, segurança provisória, README do backend.
+- Decisões: springdoc 3.2.1 (linha para Boot 4); dev libera tudo, os demais perfis só o health (a Fase 3 substitui).
+- Problemas e soluções: nenhum; o compose e o init do banco de testes funcionaram sem ajuste.
+- Claude Code: Sonnet, sem Plan Mode, sem correção humana.
 
 ## 10. Limitações e próximos passos
 

@@ -96,7 +96,7 @@ claude                              # na raiz do repositório
 
 ---
 
-## [ ] Fase 1 — Docker e esqueleto · `fase/01-docker` · Sonnet
+## [x] Fase 1 — Docker e esqueleto · `fase/01-docker` · Sonnet
 
 ```
 Fase 1. Leia CLAUDE.md e use as skills docker-ambiente e spring-api-padroes (seção Configuração). Consulte o Context7 para Spring Boot 4 (versão estável mais recente) e Flyway.
