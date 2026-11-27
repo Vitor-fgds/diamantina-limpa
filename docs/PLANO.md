@@ -219,7 +219,7 @@ No celular (DevTools), o reporte em etapas não perde o que foi digitado ao volt
 
 ---
 
-## [ ] Fase 10 — Área do administrador · `fase/10-admin` · **Plan Mode** (opusplan)
+## [x] Fase 10 — Área do administrador · `fase/10-admin` · **Plan Mode** (opusplan)
 
 ```
 Fase 10. Use as skills dl-identidade, react-padroes, mapa-leaflet e web-design-guidelines. Implemente igual ao protótipo: Painel (contadores e últimos reportes), Pontos (tabela com busca e filtros, inativar/reativar com diálogo), Formulário de ponto (mapa com marcador, horários por tipo com GrupoHorarios, ResumoErros com links), Rotas (lista, excluir com diálogo), Editor de rota (cliques formam o trajeto, desfazer, limpar, linha ao vivo com o traço do tipo), Reportes (filtros) e detalhe (autor, foto, mapa, resolver com observação). Erros 422 do servidor aparecem nos campos.

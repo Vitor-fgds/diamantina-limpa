@@ -8,6 +8,7 @@ export const chaves = {
   reportesMeus: ['reportes', 'meus'] as const,
   admin: ['admin'] as const,
   painel: ['admin', 'painel'] as const,
+  reportesAdmin: ['admin', 'reportes'] as const,
 };
 
 /** Listas públicas mudam pouco (o servidor manda Cache-Control de 5 minutos). */

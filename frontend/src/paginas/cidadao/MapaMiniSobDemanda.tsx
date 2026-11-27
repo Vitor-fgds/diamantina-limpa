@@ -4,7 +4,8 @@ import type { MapaMiniProps } from './MapaMini';
 
 const MapaMini = lazy(() => import('./MapaMini'));
 
-class LimiteMapa extends Component<{ reserva: ReactNode; children: ReactNode }, { falhou: boolean }> {
+/** Se o Leaflet não carregar (sem internet, erro no módulo), mostra `reserva` no lugar do mapa. */
+export class LimiteMapa extends Component<{ reserva: ReactNode; children: ReactNode }, { falhou: boolean }> {
   state = { falhou: false };
   static getDerivedStateFromError() { return { falhou: true }; }
   render() { return this.state.falhou ? this.props.reserva : this.props.children; }

@@ -47,7 +47,8 @@ Tipos em TypeScript: `frontend/src/tipos/api.ts`. Mudou algo aqui? Mude lá e no
   "dica": "Não jogue no lixo comum. Leve a um ponto de eletrônicos.", "destaque": true }
 ```
 
-Cache: as quatro listas mudam pouco; o frontend guarda por 5 minutos (TanStack Query `staleTime`).
+Cache: as quatro listas mudam pouco; o frontend guarda por 5 minutos (TanStack Query `staleTime`). Depois de uma
+escrita, o navegador de quem escreveu ignora a cópia guardada por 5 minutos (`cache: 'no-cache'` em `cliente.ts`).
 
 ## Conta
 

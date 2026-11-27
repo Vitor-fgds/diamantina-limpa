@@ -27,6 +27,22 @@ describe('cliente da API', () => {
     expect(init.credentials).toBe('same-origin');
   });
 
+  it('depois de uma escrita, os GETs dos 5 minutos seguintes ignoram o cache HTTP', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2030-01-01T10:00:00Z'));
+    document.cookie = 'XSRF-TOKEN=abc123; path=/';
+    const fetchMock = vi.fn(() => Promise.resolve(json([])));
+    vi.stubGlobal('fetch', fetchMock);
+    const cacheDa = (n: number) => (fetchMock.mock.calls[n] as unknown as [string, RequestInit])[1].cache;
+    await api.get('/api/pontos');
+    await api.patch('/api/admin/pontos/1/situacao', { ativo: false });
+    await api.get('/api/pontos');
+    vi.setSystemTime(new Date('2030-01-01T10:06:00Z'));
+    await api.get('/api/pontos');
+    expect([cacheDa(0), cacheDa(1), cacheDa(2), cacheDa(3)]).toEqual([undefined, undefined, 'no-cache', undefined]);
+    vi.useRealTimers();
+  });
+
   it('sem cookie, pede /api/auth/csrf antes do POST', async () => {
     const fetchMock = vi.fn((url: string) => {
       if (url === '/api/auth/csrf') { document.cookie = 'XSRF-TOKEN=novo; path=/'; return Promise.resolve(new Response(null, { status: 204 })); }
