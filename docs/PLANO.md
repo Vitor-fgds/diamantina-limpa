@@ -207,7 +207,7 @@ voltar do navegador desfaz filtros; "Perto de mim" com a permissão negada mostr
 
 ---
 
-## [ ] Fase 9 — Conta e reportes do cidadão · `fase/09-cidadao` · Sonnet
+## [x] Fase 9 — Conta e reportes do cidadão · `fase/09-cidadao` · Sonnet
 
 ```
 Fase 9. Use as skills dl-identidade, react-padroes, mapa-leaflet (mapa pequeno com pino arrastável) e usabilidade-sus. Implemente igual ao protótipo: Entrar (avisos ?expirou=1 e ?saiu=1, volta para o voltar), Criar conta (requisitos da senha ao vivo, erros do servidor nos campos), Reportar problema (etapas no celular, página única no computador; local por mapa, toque, teclado ou "Usar minha localização"; tipo; descrição com contador; foto com prévia e validação; sucesso com protocolo; "Reportar problema aqui" vindo do mapa já traz o local), Meus reportes e o detalhe com linha do tempo e foto.

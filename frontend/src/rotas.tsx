@@ -1,4 +1,4 @@
-/** Todas as rotas do app (tabela na skill dl-identidade). Mapa e admin carregam sob demanda. */
+/** Todas as rotas do app (tabela na skill dl-identidade). Mapa, telas do cidadão (formulários) e admin carregam sob demanda. */
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import LayoutRaiz from './layouts/LayoutRaiz';
@@ -9,11 +9,6 @@ import Inicio from './paginas/publico/Inicio';
 import TipoColeta from './paginas/publico/TipoColeta';
 import OndeDescartar from './paginas/publico/OndeDescartar';
 import NaoEncontrada from './paginas/publico/NaoEncontrada';
-import Entrar from './paginas/cidadao/Entrar';
-import CriarConta from './paginas/cidadao/CriarConta';
-import Reportar from './paginas/cidadao/Reportar';
-import MeusReportes from './paginas/cidadao/MeusReportes';
-import DetalheReporte from './paginas/cidadao/DetalheReporte';
 import RotaNoMapa from './paginas/mapa/RotaNoMapa';
 
 /** `lazy` do React Router a partir de um módulo com export default. */
@@ -35,14 +30,14 @@ export const rotas: RouteObject[] = [
           { path: 'mapa', lazy: sobDemanda(() => import('./paginas/mapa/PaginaMapa')) },
           { path: 'mapa/rota/:id', Component: RotaNoMapa },
           { path: 'onde-descartar', Component: OndeDescartar },
-          { path: 'entrar', Component: Entrar },
-          { path: 'criar-conta', Component: CriarConta },
+          { path: 'entrar', lazy: sobDemanda(() => import('./paginas/cidadao/Entrar')) },
+          { path: 'criar-conta', lazy: sobDemanda(() => import('./paginas/cidadao/CriarConta')) },
           {
             element: <RotaProtegida perfil="USUARIO" />,
             children: [
-              { path: 'reportar', Component: Reportar },
-              { path: 'meus-reportes', Component: MeusReportes },
-              { path: 'meus-reportes/:id', Component: DetalheReporte },
+              { path: 'reportar', lazy: sobDemanda(() => import('./paginas/cidadao/Reportar')) },
+              { path: 'meus-reportes', lazy: sobDemanda(() => import('./paginas/cidadao/MeusReportes')) },
+              { path: 'meus-reportes/:id', lazy: sobDemanda(() => import('./paginas/cidadao/DetalheReporte')) },
             ],
           },
           { path: '*', Component: NaoEncontrada },

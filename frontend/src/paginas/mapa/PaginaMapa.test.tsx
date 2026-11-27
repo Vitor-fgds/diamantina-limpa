@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Provedores } from '../../Provedores';
@@ -74,7 +74,7 @@ describe('página do mapa', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Ecoponto Mercado Velho' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Reportar problema aqui' }));
     // Visitante: o reporte pede para entrar e depois volta com o local.
-    expect(r.state.location.pathname).toBe('/entrar');
+    await waitFor(() => expect(r.state.location.pathname).toBe('/entrar'));
     expect(decodeURIComponent(busca(r))).toContain('voltar=/reportar?lat=-18.247&lng=-43.6006');
   });
 

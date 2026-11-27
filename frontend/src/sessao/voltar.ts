@@ -16,3 +16,26 @@ export function hrefEntrar(caminho: string, extra?: Record<string, string>): str
   const qs = params.toString();
   return qs ? `/entrar?${qs}` : '/entrar';
 }
+
+/** Para onde ir depois de entrar ou criar a conta: o "voltar" seguro (nunca de volta ao próprio formulário) ou a página
+ * inicial do perfil. */
+export function destinoAoEntrar(voltar: string | null | undefined, admin: boolean): string {
+  const v = voltarSeguro(voltar);
+  if (v !== '/' && !/^\/(entrar|criar-conta)(?:[/?#]|$)/.test(v)) return v;
+  return admin ? '/admin' : '/';
+}
+
+/** Explica por que a pessoa caiu no /entrar (texto do protótipo). */
+export function motivoDoVoltar(voltar: string | null | undefined): string | null {
+  const v = voltarSeguro(voltar);
+  if (/^\/admin(?:[/?#]|$)/.test(v)) return 'entre como administrador para acessar a área de administração.';
+  if (/^\/reportar(?:[/?#]|$)/.test(v)) return 'entre para reportar um problema. Depois você volta para o reporte.';
+  if (/^\/meus-reportes(?:[/?#]|$)/.test(v)) return 'entre para ver os seus reportes.';
+  return null;
+}
+
+/** Link para a outra tela de conta (Entrar ↔ Criar conta) mantendo o voltar. */
+export function comVoltar(caminho: string, voltar: string | null): string {
+  const v = voltarSeguro(voltar);
+  return v === '/' ? caminho : `${caminho}?voltar=${encodeURIComponent(v)}`;
+}
