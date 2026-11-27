@@ -6,7 +6,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -87,7 +89,15 @@ public class ConfiguracaoSeguranca {
     SecurityFilterChain cadeiaPrincipal(HttpSecurity http, RespostasDeSeguranca respostas, ServicoJwt jwt,
                                         CookieSessao cookie) throws Exception {
         return http
-                .csrf(c -> c.spa())
+                // O resource server desliga o CSRF quando acha token (pensando no cabeçalho Authorization). Como o nosso
+                // token vem de cookie, isso abriria brecha: forçamos o CSRF em todo POST/PUT/PATCH/DELETE.
+                .csrf(c -> c.spa().withObjectPostProcessor(new ObjectPostProcessor<CsrfFilter>() {
+                    @Override
+                    public <O extends CsrfFilter> O postProcess(O filtro) {
+                        filtro.setRequireCsrfProtectionMatcher(CsrfFilter.DEFAULT_CSRF_MATCHER);
+                        return filtro;
+                    }
+                }))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

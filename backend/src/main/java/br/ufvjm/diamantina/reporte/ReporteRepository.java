@@ -1,5 +1,6 @@
 package br.ufvjm.diamantina.reporte;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -25,6 +26,10 @@ public interface ReporteRepository extends JpaRepository<Reporte, Long> {
 
     @Query("select r from Reporte r join fetch r.autor where r.id = :id")
     Optional<Reporte> buscarComAutor(Long id);
+
+    /** Painel: os 5 abertos mais recentes, com o autor (sem N+1). */
+    @EntityGraph(attributePaths = "autor")
+    List<Reporte> findTop5ByStatusOrderByCriadoEmDesc(StatusReporte status);
 
     long countByStatus(StatusReporte status);
 

@@ -145,7 +145,7 @@ Testes: cadastro (201, cookie HttpOnly, e-mail repetido sem diferenciar maiúscu
 
 ---
 
-## [ ] Fase 4 — API da coleta · `fase/04-api-coleta` · Sonnet
+## [x] Fase 4 — API da coleta · `fase/04-api-coleta` · Sonnet
 
 ```
 Fase 4. Use a skill spring-api-padroes. Implemente de docs/API.md: GET /api/tipos, /api/pontos, /api/pontos/{id}, /api/rotas, /api/itens; e no admin: painel, CRUD de pontos (PATCH situacao para inativar/reativar, nunca apagar) e CRUD de rotas. Regras RN01, RN02, RN03 e RN07 com as mensagens de docs/REQUISITOS.md; erros por campo com os nomes do JSON (nome, horarios.vidro, trajeto...). atualizado_em muda a cada edição. Cache-Control de 5 minutos nos GETs públicos.
