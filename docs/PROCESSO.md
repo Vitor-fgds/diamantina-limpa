@@ -37,6 +37,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Padrão | Onde | Por quê |
 |---|---|---|
 | DTO + Adapter (mapeador entidade → DTO) | `coleta/dto`, `conta/dto`, `reporte/dto` (`XxxDto.de(entidade)`) | A entidade JPA nunca sai do service; o JSON segue `docs/API.md` |
+| Camadas (Controller → Service → Repository) | `coleta/ColetaPublicaController.java`, `ColetaAdminController.java` → `PontoService`, `RotaService` → repositórios | Controller só cuida de HTTP (status, cache); regras e mensagens ficam no service |
 | Repository | `*Repository` (Spring Data JPA) com `@EntityGraph` e `join fetch` | Consultas num lugar só, sem N+1 |
 | Template Method | `comum/TratadorDeErros.java` estende `ResponseEntityExceptionHandler` | Reaproveita o fluxo do Spring e troca só as mensagens (ProblemDetail em português) |
 | Cadeia de Responsabilidade | `seguranca/ConfiguracaoSeguranca.java` (filtros do Spring Security + `FiltroRenovacaoSessao`) | Cada filtro cuida de uma coisa: CSRF, leitura do JWT, renovação, autorização |
@@ -57,6 +58,8 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | A07:2025 Falhas de autenticação | JWT HS256 de 60 min em cookie HttpOnly/SameSite=Lax/Secure; mensagem genérica no login; e-mail inexistente também roda o BCrypt (mesmo tempo); 5 erros de login por minuto por IP+e-mail e 5 contas por hora por IP (429 + `Retry-After`); token vencido apaga o cookie | `seguranca/`, `conta/ContaService.java` |
 | A01:2025 Controle de acesso | `/api/admin/**` só ADMIN; resto de `/api` exige sessão; GETs públicos liberados; CSRF para SPA (`csrf.spa()`) em todo POST/PUT/PATCH/DELETE; token só do cookie (cabeçalho `Authorization` ignorado) | `seguranca/ConfiguracaoSeguranca.java` |
 | A02:2025 Configuração incorreta | CSP restritiva, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS em HTTPS; sem CORS (mesma origem) | `seguranca/ConfiguracaoSeguranca.java` |
+| A01:2025 Controle de acesso (CSRF) | O resource server desliga o CSRF quando acha token; como o nosso vem de cookie, o `CsrfFilter` recebe o matcher padrão de volta e toda escrita logada exige `X-XSRF-TOKEN` (achado na Fase 4) | `seguranca/ConfiguracaoSeguranca.java` |
+| A05:2025 Injeção (validação de entrada) | Admin só envia DTOs validados (dias SEG–DOM, coordenadas válidas, nome sem só espaços); ações do admin vão para o log com ids | `coleta/PontoService.java`, `RotaService.java` |
 | A10:2025 Tratamento de exceções | Erro inesperado vira 500 genérico com id de ocorrência no log; nada de mensagem interna ou pilha na resposta | `comum/TratadorDeErros.java` |
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
 
@@ -65,6 +68,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Tipo | Ferramenta | O que cobre | Quantidade |
 |---|---|---|---|
 | Integração da API | JUnit 5 + MockMvc | Flyway V1–V3, health público, cadastro, login, limites (429), 401/403, CSRF, logout, renovação e vencimento do token, cabeçalhos | 20 |
+| Integração da API da coleta | JUnit 5 + MockMvc | Formato do contrato (horas "HH:mm", tipos em ordem), cache de 5 min, RN01–RN03 e RN07 com 422 por campo, CRUD, `atualizado_em`, 401/403, CSRF com sessão, painel | 19 |
 | Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
 | Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
@@ -101,6 +105,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: o resolvedor ignora o cookie nas rotas públicas (sessão vencida não quebra o mapa nem o login); o limite de login conta só erros e é checado antes da senha; Swagger tem cadeia própria no dev (precisa de estilo inline).
 - Problemas e soluções: o spring-security-test troca o repositório de CSRF do MockMvc por um de sessão; o cookie real ganhou um teste com servidor em porta aleatória.
 - Claude Code: Plan Mode com Opus; sem correção humana.
+
+### Fase 04 — API da coleta (27/11)
+- Entregue: GETs públicos de tipos, pontos, rotas e itens com cache de 5 min; admin com painel, CRUD de pontos (inativar/reativar) e de rotas.
+- Decisões: horários validados no service com erro em `horarios.<tipo>`; `atualizado_em` gravado pelo service (mudança só nos horários ou no trajeto não dispara o `@PreUpdate`); o painel já conta os reportes.
+- Problemas e soluções: o teste "POST sem CSRF" passou com 201: o resource server ignora o CSRF quando acha token, e o nosso vem do cookie. O `CsrfFilter` voltou a exigir o token em toda escrita.
+- Claude Code: Sonnet; sem correção humana.
 
 ## 10. Limitações e próximos passos
 

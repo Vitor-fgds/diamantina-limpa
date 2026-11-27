@@ -95,7 +95,8 @@ Tipos de reporte: `LIXO_ACUMULADO`, `LIXEIRA_DANIFICADA`, `DESCARTE_IRREGULAR`, 
 | `PATCH /api/admin/reportes/{id}/resolver` | `{ "observacao": "Equipe retirou o colchão." }` (opcional, ≤ 500) | 200 `ReporteAdmin` · 409 já resolvido |
 
 `PontoRequest`: `{ nome, endereco, bairro, lat, lng, acessibilidade, ativo, horarios: [{ tipo, dias, inicio, fim }] }`
-(os tipos do ponto saem dos horários). `RotaRequest`: `{ nome, tipo, dias, inicio, fim, bairros, trajeto }`.
+(os tipos do ponto saem dos horários). Erros 422 de horário vêm em `errors["horarios.<tipo>"]`
+(ex.: `horarios.vidro`); lista vazia em `errors.horarios`; rota: `nome`, `dias`, `fim`, `bairros`, `trajeto`. `RotaRequest`: `{ nome, tipo, dias, inicio, fim, bairros, trajeto }`.
 `ReporteAdmin` = `Reporte` + `"autor": { "nome": "Maria Souza", "email": "maria.souza@exemplo.com" }`.
 
 ## Fora da API

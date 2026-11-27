@@ -68,6 +68,11 @@ public class Rota {
         atualizadoEm = OffsetDateTime.now();
     }
 
+    /** Marca a edição: o trajeto muda numa tabela à parte e o @PreUpdate nem sempre dispara. */
+    public void marcarAtualizado(OffsetDateTime quando) {
+        atualizadoEm = quando;
+    }
+
     public Long getId() { return id; }
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }

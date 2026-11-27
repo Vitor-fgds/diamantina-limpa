@@ -57,6 +57,11 @@ public class PontoColeta {
         atualizadoEm = OffsetDateTime.now();
     }
 
+    /** Marca a edição: os horários mudam numa tabela à parte e o @PreUpdate nem sempre dispara. */
+    public void marcarAtualizado(OffsetDateTime quando) {
+        atualizadoEm = quando;
+    }
+
     /** Troca todos os horários (orphanRemoval apaga os que saíram). */
     public void substituirHorarios(List<HorarioPonto> novos) {
         horarios.clear();

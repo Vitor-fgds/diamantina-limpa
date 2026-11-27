@@ -37,7 +37,8 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> erros = new LinkedHashMap<>();
         for (FieldError erro : ex.getBindingResult().getFieldErrors()) {
-            erros.putIfAbsent(erro.getField(), erro.getDefaultMessage());
+            // "trajeto[3]" ou "bairros[0]" → "trajeto"/"bairros": a chave é o nome do campo no JSON
+            erros.putIfAbsent(erro.getField().replaceAll("\\[\\d+].*$", ""), erro.getDefaultMessage());
         }
         return ResponseEntity.unprocessableContent().body(validacao(erros));
     }
