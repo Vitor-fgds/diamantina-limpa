@@ -9,15 +9,18 @@ Tipos em TypeScript: `frontend/src/tipos/api.ts`. Mudou algo aqui? Mude lá e no
   `"2026-11-03T09:05:00-03:00"` (`OffsetDateTime` no fuso `America/Sao_Paulo`).
 - **Dias** `"SEG" | "TER" | "QUA" | "QUI" | "SEX" | "SAB" | "DOM"`, sempre nessa ordem.
 - **Tipos de coleta** `"comum" | "reciclavel" | "vidro" | "eletronico"`; listas de tipos sempre nessa ordem.
-- **Sessão**: cookie `DL_SESSAO` (JWT, HttpOnly, SameSite=Lax, Secure em produção, 60 min renovados a cada uso).
+- **Sessão**: cookie `DL_SESSAO` (JWT, HttpOnly, SameSite=Lax, Secure em produção, 60 min). Toda chamada autenticada
+  com token emitido há mais de 15 min recebe um cookie novo de 60 min (RN13). Nas rotas públicas o cookie é ignorado.
 - **CSRF**: o servidor manda o cookie `XSRF-TOKEN`; todo `POST/PUT/PATCH/DELETE` manda o cabeçalho
-  `X-XSRF-TOKEN` com o valor dele (o cliente em `frontend/src/api/cliente.ts` faz isso). Sem ele → 403.
+  `X-XSRF-TOKEN` com o valor dele (o cliente em `frontend/src/api/cliente.ts` faz isso). Sem ele → 403
+  "Sua sessão de segurança expirou. Recarregue a página."
 - **Erros**: `application/problem+json` (RFC 9457), mensagens em português, prontas para a tela:
   ```json
   { "title": "Dados inválidos", "status": 422, "detail": "Corrija os campos marcados.",
     "errors": { "descricao": "conte um pouco mais: pelo menos 10 letras." } }
   ```
-  400 JSON malformado · 401 sem sessão · 403 sem permissão ou sem CSRF · 404 não existe (ou não é seu) ·
+  400 JSON malformado · 401 sem sessão ("Entre na sua conta para continuar.") ou sessão vencida ("Sua sessão
+  expirou. Entre de novo.", e o cookie é apagado) · 403 sem permissão ("Você não tem permissão para fazer isso.") ou sem CSRF · 404 não existe (ou não é seu) ·
   409 conflito · 413 arquivo grande · 415 tipo de arquivo · 422 validação · 429 limite de tentativas.
 
 ## Público (sem login)
@@ -51,8 +54,8 @@ Cache: as quatro listas mudam pouco; o frontend guarda por 5 minutos (TanStack Q
 | Método e caminho | Corpo | Resposta |
 |---|---|---|
 | `GET /api/auth/csrf` | – | 204 (só garante o cookie `XSRF-TOKEN`; o app chama ao abrir) |
-| `POST /api/auth/cadastro` | `{ "nome", "email", "senha" }` | 201 `Usuario` + cookie de sessão (já entra) · 409 e-mail em uso · 422 · 429 |
-| `POST /api/auth/login` | `{ "email", "senha" }` | 200 `Usuario` + cookie · 401 "E-mail ou senha incorretos." · 429 |
+| `POST /api/auth/cadastro` | `{ "nome", "email", "senha" }` | 201 `Usuario` + cookie de sessão (já entra) · 409 "já existe uma conta com este e-mail." · 422 · 429 "muitas contas criadas por aqui. Espere 1 hora e tente de novo." (5 por hora por IP) |
+| `POST /api/auth/login` | `{ "email", "senha" }` | 200 `Usuario` + cookie · 401 "E-mail ou senha incorretos." · 429 "muitas tentativas. Espere 1 minuto e tente de novo." (5 erros por minuto por IP e e-mail) |
 | `POST /api/auth/logout` | – | 204 e apaga o cookie |
 | `GET /api/auth/me` | – | 200 `Usuario` · 401 |
 

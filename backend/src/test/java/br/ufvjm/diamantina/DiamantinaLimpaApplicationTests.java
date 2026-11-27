@@ -39,7 +39,7 @@ class DiamantinaLimpaApplicationTests {
     }
 
     @Test
-    void foraDoDevORestoExigeLogin() throws Exception {
+    void apiSemSessaoDa401() throws Exception {
         mvc.perform(get("/api/qualquer")).andExpect(status().isUnauthorized());
     }
 }

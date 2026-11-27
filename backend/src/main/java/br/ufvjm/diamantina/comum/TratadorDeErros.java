@@ -67,6 +67,12 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
                 .body(problema(HttpStatus.NOT_FOUND, "Não encontrado", ex.getMessage()));
     }
 
+    @ExceptionHandler(NaoAutenticado.class)
+    ResponseEntity<ProblemDetail> naoAutenticado(NaoAutenticado ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(problema(HttpStatus.UNAUTHORIZED, "Não autenticado", ex.getMessage()));
+    }
+
     @ExceptionHandler(Conflito.class)
     ResponseEntity<ProblemDetail> conflito(Conflito ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problema(HttpStatus.CONFLICT, "Conflito", ex.getMessage()));
