@@ -499,7 +499,7 @@ a.botao, button.botao { min-height: var(--alvo-toque); height: auto; padding-top
 /* ===== Componentes: menu do administrador ===== */
 .menu-admin { position: sticky; top: 0; z-index: 40; background: var(--cor-primaria); color: var(--cor-sobre-primaria); }
 .menu-admin__barra { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); min-height: 64px; padding: 8px var(--espaco-3); }
-.menu-admin__marca { display: inline-flex; min-width: 0; }
+.menu-admin__marca { display: inline-flex; align-items: center; min-width: 0; min-height: var(--alvo-minimo); }
 .menu-admin__marca img { display: block; height: 32px; width: auto; max-width: 100%; }
 .menu-admin__alternar { flex-shrink: 0; }
 .menu-admin__nav { display: none; flex-direction: column; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-3) var(--espaco-4); border-top: var(--borda-1) solid rgba(243, 245, 244, 0.24); max-height: calc(100vh - 64px); overflow-y: auto; }

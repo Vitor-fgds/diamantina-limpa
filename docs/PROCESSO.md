@@ -107,6 +107,15 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 
 <!-- Fase 11: problemas da auditoria (gravidade · tela · correção). Depois do plano: nota do teste SUS, participantes, tarefas, principais problemas e correções. -->
 
+Auditoria da Fase 11 com Playwright: 23 telas (públicas, cidadão e admin) em 8 tamanhos (360×740 a 1920×1080, retrato e paisagem), medindo rolagem horizontal, `h1` único, nome e rótulo de controles, `alt` de imagens e alvos de toque em 360 px. Nenhuma tela teve rolagem horizontal.
+
+| Gravidade | Tela | Problema | Correção |
+|---|---|---|---|
+| Média | Início, Tipo de coleta | "Ver a rota no mapa" e "Ver pontos no mapa" com 28 px de altura | Link com `min-height: var(--alvo-minimo)` (44 px), na largura do texto |
+| Baixa | Admin (todas) | Logo do menu com 32 px de altura | `min-height: var(--alvo-minimo)` em `.menu-admin__marca` |
+| Baixa | Migalhas (cidadão, tipo de coleta, admin) | "Início" e "Rotas" com 37 e 40 px de largura | `min-width: var(--alvo-minimo)` em `.migalhas a` |
+| — | Todas | Falsos positivos conferidos: logo com `<img alt>`, cartões e itens de reporte clicáveis por inteiro (`::after`), campos de foto `aria-hidden` acionados por botões, `h1` ausente só antes de a página carregar | Nenhuma |
+
 ## 9. Diário das fases
 
 <!-- Uma entrada por fase, no máximo 8 linhas:
@@ -182,6 +191,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: perfil prod com `forward-headers-strategy: native` (só confia em proxy interno); refatorações sem mudar comportamento, conferidas pelo diff e pelos testes.
 - Problemas e soluções: com `framework`, trocar o `X-Forwarded-For` driblava o limite de login; novo teste em Tomcat real cobre o caso.
 - Claude Code: Sonnet, sem Plan Mode; dois agentes code-simplifier em paralelo (backend e frontend), diffs revistos antes do commit.
+- Depois do merge: auditoria de responsividade e acessibilidade (seção 8); alvos de toque ajustados só no CSS.
 
 ## 10. Limitações e próximos passos
 
