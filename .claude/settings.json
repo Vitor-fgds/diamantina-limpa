@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose:*)",
+      "Bash(docker build:*)",
+      "Bash(docker ps:*)",
+      "Bash(curl -s:*)",
+      "Bash(npx -y serve:*)",
+      "Bash(node scripts/:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git branch:*)",
+      "Bash(grep:*)",
+      "Bash(sed -n:*)",
+      "Bash(ls:*)",
+      "Bash(unzip:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./docs/originais/**)",
+      "Read(./docs/prototipo/**)",
+      "Bash(git push:*)",
+      "Bash(git merge:*)",
+      "Bash(git switch main:*)",
+      "Bash(git checkout main:*)",
+      "Bash(bash scripts/publicar.sh:*)",
+      "Bash(docker compose down -v:*)",
+      "Bash(docker volume rm:*)",
+      "Bash(render:*)"
+    ]
+  }
+}

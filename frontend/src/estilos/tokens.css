@@ -1,0 +1,92 @@
+/* Diamantina Limpa · tokens (cores, espaços, raios, tipografia). Fonte: docs/prototipo/index.html, linhas 14–105.
+   Não mude valores aqui: mude no design system e traga a versão nova. */
+:root, [data-theme="claro"] {
+  --cor-primaria: #11242f;
+  --cor-primaria-hover: #52616b;
+  --cor-sobre-primaria: #f3f5f4;
+  --cor-sobre-primaria-suave: #b8c4cb;
+  --cor-pedra: #e9e4d8;
+  --cor-pedra-escura: #d6cfbe;
+  --cor-fundo: #f3f5f4;
+  --cor-superficie: #ffffff;
+  --cor-superficie-baixa: #eceeed;
+  --cor-texto: #11242f;
+  --cor-texto-suave: #52616b;
+  --cor-texto-desabilitado: #737f87;
+  --cor-linha: #dde2e0;
+  --cor-borda-campo: #6b7780;
+  --cor-borda-desabilitada: #c3cac7;
+  --cor-veu: rgba(17, 36, 47, 0.64);
+  --cor-sucesso: #1d6b47;
+  --cor-sucesso-fundo: #e5f2eb;
+  --cor-aviso: #7a4d00;
+  --cor-aviso-fundo: #fdf1d6;
+  --cor-aviso-borda: #b07510;
+  --cor-erro: #a62e1f;
+  --cor-erro-fundo: #fbe9e6;
+  --cor-erro-hover: #86251a;
+  --cor-info: #1e4e6e;
+  --cor-info-fundo: #e6eef4;
+  --cor-foco: #11242f;
+  --cor-foco-inverso: #e3a21a;
+  --cor-comum: #7d8790;
+  --cor-comum-texto: #4e5862;
+  --cor-comum-clara: #eceef0;
+  --cor-comum-icone: #ffffff;
+  --cor-reciclavel: #1a56b8;
+  --cor-reciclavel-texto: #1a56b8;
+  --cor-reciclavel-clara: #e6eefb;
+  --cor-reciclavel-icone: #ffffff;
+  --cor-vidro: #0d6630;
+  --cor-vidro-texto: #0d6630;
+  --cor-vidro-clara: #e3f1e8;
+  --cor-vidro-icone: #ffffff;
+  --cor-eletronico: #f2912b;
+  --cor-eletronico-texto: #9c4705;
+  --cor-eletronico-clara: #fdeedd;
+  --cor-eletronico-icone: #11242f;
+  --sombra: none;
+}
+:root {
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 16px;
+  --espaco-4: 24px;
+  --espaco-5: 40px;
+  --espaco-6: 64px;
+  --espaco-7: 96px;
+  --raio-0: 0;
+  --raio-1: 2px;
+  --raio-2: 4px;
+  --raio-circulo: 50%;
+  --borda-1: 1px;
+  --borda-2: 2px;
+  --borda-3: 3px;
+  --foco-largura: 3px;
+  --foco-afastamento: 2px;
+  --alvo-toque: 48px;
+  --alvo-minimo: 44px;
+  --quebra-tablet: 600px;
+  --quebra-desktop: 1024px;
+  --quebra-largo: 1280px;
+  --largura-conteudo: 1200px;
+  --largura-texto: 65ch;
+  --traco-comum: none;
+  --traco-reciclavel: 14 8;
+  --traco-vidro: 0.1 10;
+  --traco-eletronico: 16 7 0.1 7;
+  --transicao: 120ms ease-out;
+  --font-titulo: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  --font-texto: "Hanken Grotesk", system-ui, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+.texto-display { font-family: var(--font-titulo); font-size: 40px; line-height: 46px; font-weight: 500; }
+.texto-display-celular { font-family: var(--font-titulo); font-size: 32px; line-height: 38px; font-weight: 500; }
+.texto-titulo { font-family: var(--font-titulo); font-size: 28px; line-height: 34px; font-weight: 500; }
+.texto-subtitulo { font-family: var(--font-titulo); font-size: 22px; line-height: 30px; font-weight: 500; }
+.texto-corpo-grande { font-family: var(--font-texto); font-size: 20px; line-height: 30px; font-weight: 400; }
+.texto-corpo { font-family: var(--font-texto); font-size: 18px; line-height: 28px; font-weight: 400; }
+.texto-corpo-forte { font-family: var(--font-texto); font-size: 18px; line-height: 28px; font-weight: 600; }
+.texto-apoio { font-family: var(--font-texto); font-size: 16px; line-height: 24px; font-weight: 400; }
+.texto-apoio-forte { font-family: var(--font-texto); font-size: 16px; line-height: 24px; font-weight: 600; }
+.texto-rotulo { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }

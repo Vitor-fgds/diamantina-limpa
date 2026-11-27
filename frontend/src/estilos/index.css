@@ -1,0 +1,4 @@
+/* Ordem obrigatória: tokens → componentes → telas. Importado uma vez, em src/main.tsx. */
+@import './tokens.css';
+@import './componentes.css';
+@import './telas.css';

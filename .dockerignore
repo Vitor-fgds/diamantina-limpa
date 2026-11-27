@@ -1,0 +1,16 @@
+# Contexto do build de produção (Dockerfile na raiz): só backend/ e frontend/ importam.
+.git
+.github
+.claude
+.env
+.env.*
+!.env.example
+docs
+deploy
+scripts
+docker
+**/node_modules
+frontend/dist
+frontend/coverage
+backend/target
+**/*.log
