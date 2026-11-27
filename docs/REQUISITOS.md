@@ -39,7 +39,7 @@ A coluna **Fase** diz em que fase do `docs/PLANO.md` o item fica pronto (back / 
 | RN09 | O autor de um reporte nunca aparece para outros cidadãos; o cidadão só acessa os próprios reportes e fotos (outro id → 404). Reportes nunca aparecem no mapa público. | 404 |
 | RN10 | Conta: nome ≥ 2, e-mail válido e único (sem diferenciar maiúsculas), senha ≥ 8 com letras e números. | "já existe uma conta com este e-mail." → 409 |
 | RN11 | Login com erro genérico ("E-mail ou senha incorretos.") e limite de 5 tentativas por minuto por IP e e-mail. | 401 · 429 "muitas tentativas. Espere 1 minuto e tente de novo." |
-| RN12 | Limite de 10 reportes por dia por cidadão e de 5 contas novas por hora por IP. | 429 |
+| RN12 | Limite de 10 reportes por dia por cidadão e de 5 contas novas por hora por IP. | 429 "você já enviou 10 reportes hoje. Tente de novo amanhã." |
 | RN13 | Sessão expira depois de 60 minutos sem uso (renovação deslizante). | 401 → tela de Entrar com "sua sessão expirou" |
 
 ## Requisitos não funcionais
