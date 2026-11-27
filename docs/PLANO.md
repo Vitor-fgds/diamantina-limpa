@@ -276,7 +276,7 @@ Teste num computador limpo seguindo só o README da `main`.
 
 ---
 
-## [ ] Fase 13 — Render · `fase/13-render` · Sonnet
+## [x] Fase 13 — Render · `fase/13-render` · Sonnet
 
 ```
 Fase 13. Use as skills render-deploy, insecure-defaults e documentacao. Confira na documentação atual do Render (WebFetch em render.com/docs) o Blueprint (render.yaml), Docker, variável PORT, health check, Postgres gratuito e o plano gratuito de web service; os nomes dos botões mudam.

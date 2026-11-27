@@ -1,99 +1,132 @@
 # Publicar o Diamantina Limpa no Render (passo a passo)
 
-> [!NOTE]
-> Rascunho escrito antes do código. Na Fase 13 o Claude Code confere cada passo contra o código real e a
-> documentação atual do Render (os nomes dos botões mudam de vez em quando) e completa este tutorial.
-
 Ao final você terá o site num endereço público com HTTPS (o cadeado no navegador), como
-`https://diamantina-limpa.onrender.com`, atualizado sozinho a cada publicação na branch `main`.
+`https://diamantina-limpa.onrender.com`, que se atualiza sozinho a cada publicação na branch `main`.
+
+Tempo total: cerca de 30 minutos, a maior parte esperando o primeiro deploy. Não precisa instalar nada.
+
+> [!NOTE]
+> Conferido em 27/11/2026 com a documentação do Render (render.com/docs: blueprint-spec, free, docker,
+> health-checks, postgresql-creating-connecting). O Render muda nomes de botões de vez em quando: se algum não
+> bater, procure o mais parecido.
 
 ## Antes de começar
 
-- [ ] A branch `main` do repositório no GitHub já tem o `Dockerfile` e o `render.yaml` (depois da Fase 12 e de `bash scripts/publicar.sh main`).
+- [ ] A branch `main` no GitHub tem `Dockerfile` e `render.yaml` na raiz. Se não tem, publique (veja "Atualizar o site").
 - [ ] Você tem acesso ao repositório no GitHub (ele pode ser privado).
-- [ ] Você escolheu duas senhas: a do administrador (12 ou mais caracteres, com letras e números) e a das contas de demonstração.
-- [ ] Você leu os **limites do plano gratuito** logo abaixo. Confira os preços atuais em render.com/pricing.
+- [ ] Você escolheu duas senhas, cada uma com **8 ou mais caracteres, letras e números**: a do administrador e a das contas de demonstração. Recomendado: 12 ou mais.
+- [ ] Você leu os limites do plano gratuito logo abaixo.
 
 ### O que o plano gratuito significa na prática
 
 | Limite | O que você vai notar | O que fazer |
 |---|---|---|
-| O site **adormece** após 15 minutos sem acesso | O primeiro acesso depois disso leva cerca de 1 minuto para abrir | Antes do teste SUS, abra o endereço 2 minutos antes de chamar a pessoa |
-| O banco gratuito **expira 30 dias** depois de criado (mais 14 dias de carência, depois é apagado) | O site para de funcionar quando o banco expira | Anote a data de criação. Crie tudo perto do teste final; para continuar, passe o banco para um plano pago |
-| O disco do site **não é permanente** | As fotos dos reportes somem quando o site reinicia ou recebe um deploy novo | Ok para demonstração (as fotos de exemplo voltam sozinhas). Para guardar fotos de verdade, veja "Guardar as fotos" no fim |
-| 750 horas gratuitas por mês | Chega para um site só | Nada |
-| Memória de 512 MB | A primeira subida é lenta (vários minutos) | Paciência; veja a solução de problemas |
+| O site **adormece** após 15 minutos sem acesso | O primeiro acesso depois disso leva cerca de 1 minuto (o Render mostra uma página de espera) | Antes de uma apresentação ou do teste SUS, abra o endereço 2 minutos antes |
+| O banco gratuito **expira 30 dias** depois de criado. Há 14 dias de carência; depois ele é apagado | O site para de funcionar quando o banco expira. O Render avisa por e-mail antes | Anote a data de criação. Crie tudo perto da data em que vai precisar |
+| Só **1 banco gratuito** por conta (workspace) | O Blueprint falha se você já tem outro banco gratuito | Apague o banco gratuito antigo ou use outra conta |
+| O disco do site **não é permanente** | Fotos enviadas pelos cidadãos somem quando o site reinicia, adormece ou recebe deploy | Normal na demonstração: as 4 fotos de exemplo voltam sozinhas e as outras aparecem como "Sem foto" |
+| 750 horas gratuitas por mês | Chega para um site ligado o mês inteiro | Nada |
+| 512 MB de memória e 0,1 CPU | A subida leva de 1 a 2 minutos; o build, vários minutos | Paciência; o `render.yaml` já ajusta a memória do Java |
+| Sem terminal (shell) no plano gratuito | Não dá para entrar no servidor | Tudo se resolve pelos **Logs** e pelas variáveis |
+
+Preços e limites mudam: confira em render.com/pricing e render.com/docs/free.
 
 ## Como vai ficar
 
 ```
-Visitante ──HTTPS──> site "diamantina-limpa"  (o React e a API, construídos pelo Dockerfile)
-                        └── rede privada ──> banco "diamantina-db" (PostgreSQL do Render)
+Visitante ──HTTPS──> site "diamantina-limpa" (React + API, construídos pelo Dockerfile)
+                        └── rede privada ──> banco "diamantina-db" (PostgreSQL 17 do Render)
 GitHub, branch main ──a cada publicação──> deploy automático
 ```
 
+O banco não aceita conexão de fora do Render (`ipAllowList: []` no `render.yaml`): só o site fala com ele.
+
 ## Passo 1 — Criar a conta
 
-1. Abra **render.com** e clique em **Get Started**.
-2. Escolha **GitHub** para entrar e autorize.
-3. Se o Render pedir um nome de equipe (workspace), use o seu nome. O plano **Hobby** é o gratuito.
+1. Abra **render.com** e clique em **Get Started** (ou **Sign up**).
+2. Escolha **GitHub** e autorize o Render.
+3. Se o Render pedir para criar um workspace, use o seu nome. O plano **Hobby** é o gratuito.
 
 **Deu certo se** você vê o painel (Dashboard) do Render.
-**Se pedir cartão**: o plano gratuito pode pedir um meio de pagamento para cobrir uso extra. Leia o aviso antes de informar o cartão.
 
-## Passo 2 — Criar tudo pelo Blueprint
+**Se pedir cartão:** o Render pode pedir um meio de pagamento para liberar recursos. O plano gratuito não cobra; leia o aviso antes de informar.
 
-O arquivo `render.yaml` da `main` descreve o banco e o site. O Render lê e cria os dois.
+## Passo 2 — Criar o banco e o site pelo Blueprint
 
-1. No Dashboard, clique em **+ New** → **Blueprint**.
-2. Em **Connect a repository**, escolha `diamantina-limpa`. Se ele não aparecer, clique em **Configure account** (ou "Configure GitHub App") e libere o acesso a ele.
-3. Em **Branch**, escolha **`main`**.
-4. Dê um nome ao Blueprint (por exemplo, `diamantina-limpa`) e continue.
-5. O Render mostra o que vai criar: **diamantina-db** (banco) e **diamantina-limpa** (site), os dois no plano **Free**.
+O `render.yaml` da `main` descreve o banco e o site. O Render lê o arquivo e cria os dois juntos.
 
-**Deu certo se** aparecem esses dois itens. Se disser que não achou o `render.yaml`, a `main` ainda não o tem: volte e publique (veja "Atualizar o site").
+1. No Dashboard, clique em **New** (botão **+ New**, no alto) → **Blueprint**.
+2. Na lista de repositórios, clique em **Connect** ao lado de `diamantina-limpa`.
+   Se ele não aparecer, clique em **Configure GitHub App** (ou **Configure account**), libere o repositório e volte.
+3. Preencha:
+   - **Blueprint Name**: `diamantina-limpa`
+   - **Branch**: `main`
+   - **Blueprint Path**: deixe em branco (usa `render.yaml`).
+4. O Render mostra o que vai criar. Confira:
+   - **diamantina-db**: PostgreSQL, plano **Free**, região **Virginia**;
+   - **diamantina-limpa**: Web Service (Docker), plano **Free**, região **Virginia**.
+
+**Deu certo se** aparecem esses dois itens.
+
+**Se der errado:** "render.yaml not found" quer dizer que a `main` ainda não tem o arquivo. Publique a `main` e recomece.
 
 ## Passo 3 — Preencher os quatro valores que o Render pergunta
 
-O Render pede só o que não pode ficar no repositório:
+Na mesma tela, o Render pede os valores que não podem ficar no repositório (no `render.yaml` eles estão com `sync: false`).
+**Ele só pergunta agora**, na criação; depois, mude em **Environment** (veja "Conferir ou mudar as variáveis").
 
 | Campo | O que colocar |
 |---|---|
-| `ADMIN_NOME` | Seu nome (nome do administrador) |
-| `ADMIN_EMAIL` | Seu e-mail. É com ele que você entra no painel |
-| `ADMIN_SENHA` | A senha forte do administrador (12+ caracteres, letras e números) |
-| `DEMO_SENHA` | A senha das 3 contas de demonstração (para o teste com usuários) |
+| `ADMIN_NOME` | O nome do administrador (aparece no painel) |
+| `ADMIN_EMAIL` | O e-mail do administrador. É com ele que você entra |
+| `ADMIN_SENHA` | A senha do administrador (8+ caracteres, letras e números) |
+| `DEMO_SENHA` | A senha das 3 contas de demonstração (mesma regra) |
 
-O `JWT_SECRET` (que assina as sessões) **você não precisa gerar**: o Render cria um valor aleatório e forte.
+Os outros valores o Render preenche sozinho:
 
-Clique em **Deploy Blueprint**.
+- `JWT_SECRET` (assina as sessões): gerado aleatório e forte (`generateValue: true`).
+- `DATABASE_URL`, `DB_USER`, `DB_PASSWORD`: vêm do banco criado no passo anterior.
+
+Clique em **Deploy Blueprint** (ou **Apply**).
 
 > [!WARNING]
-> Nunca escreva senhas reais no `render.yaml` nem em qualquer arquivo do repositório. Elas ficam só no Render.
+> Nunca escreva senhas reais no `render.yaml` nem em outro arquivo do repositório. Elas ficam só no Render.
 
 ## Passo 4 — Acompanhar o primeiro deploy
 
-1. Clique no serviço **diamantina-limpa** → aba **Logs**.
-2. Você vai ver duas fases: o **build** (monta a imagem pelo Dockerfile; leva vários minutos) e depois a aplicação subindo.
-3. Procure por `Started DiamantinaLimpaApplication` e por uma linha dizendo que o serviço detectou a porta.
+1. No Dashboard, clique no serviço **diamantina-limpa** e abra **Logs**.
+2. Primeiro vem o **build**: o Render monta a imagem pelo `Dockerfile` (instala o site, baixa as dependências do Java e
+   empacota tudo). Leva de 5 a 15 minutos.
+3. Depois a aplicação sobe. Procure estas linhas:
+   - `Tomcat started on port 10000` (a aplicação achou a porta que o Render informa);
+   - `Started DiamantinaLimpaApplication`;
+   - `Dados de demonstração criados: 3 cidadãos e 9 reportes.`
+4. O Render chama `/actuator/health` e espera a resposta `UP`.
 
-**Deu certo se** o status do serviço fica **Live** (verde). O primeiro deploy pode levar 10 minutos ou mais.
+**Deu certo se** o status do serviço fica **Live** (verde).
+
+**Se der errado:** o motivo quase sempre está nas últimas linhas dos Logs. Veja "Solução de problemas".
 
 ## Passo 5 — Descobrir o endereço
 
-No topo da página do serviço aparece o endereço, terminado em `.onrender.com`. Anote-o. Se o nome `diamantina-limpa` já existir no Render, ele acrescenta letras ao final.
+No topo da página do serviço aparece o endereço terminado em `.onrender.com`. Anote. Se o nome
+`diamantina-limpa` já estiver em uso no Render, ele acrescenta letras no fim.
 
 ## Passo 6 — Testar
 
-1. Abra o endereço: o Início aparece com o cadeado de HTTPS. (Se demorar cerca de 1 minuto, é o site acordando.)
-2. **Ver mapa**: pontos e rotas aparecem; filtre por Vidro.
-3. **Entrar** com `ADMIN_EMAIL` e `ADMIN_SENHA` → painel do administrador.
-4. Em outra janela anônima, crie uma conta de cidadão, reporte um problema e veja em **Meus reportes**.
-5. No celular: abra o endereço e teste **Perto de mim** (aqui funciona, porque é HTTPS).
+| Teste | Como | Deu certo se |
+|---|---|---|
+| HTTPS | Abra o endereço | Aparece o cadeado e o Início |
+| Mapa | **Ver mapa**; desligue e ligue os tipos | Pinos e rotas aparecem e somem |
+| Administrador | **Entrar** com `ADMIN_EMAIL` e `ADMIN_SENHA` | Abre o **Painel** |
+| Demonstração | Entre com `maria.souza@exemplo.com` e a `DEMO_SENHA` | **Meus reportes** lista os reportes dela com foto |
+| Reporte com foto | Numa janela anônima, crie uma conta e envie um reporte com foto | Aparece o protocolo e a foto no detalhe |
+| Celular | Abra o endereço no celular e toque em **Perto de mim** | O navegador pede a localização (só funciona com HTTPS) |
+| Sessão | Fique 60 minutos sem usar e clique em algo da conta | Volta para **Entrar** com "sua sessão expirou" |
 
 ## Atualizar o site
 
-Toda publicação na `main` gera um deploy novo, sozinho:
+Toda publicação na `main` gera um deploy novo, sozinho (`autoDeployTrigger: commit`):
 
 ```bash
 git switch dev && git pull
@@ -101,54 +134,73 @@ bash scripts/publicar.sh main
 git push origin main
 ```
 
-Para ver o resultado: página do serviço → **Events** (lista de deploys) e **Logs**.
+Para acompanhar: página do serviço → **Events** (lista de deploys) e **Logs**. Se o deploy novo falhar, o Render
+mantém a versão anterior no ar.
 
 ## Conferir ou mudar as variáveis
 
-Página do serviço → **Environment**. Alterou algo? Clique em **Save, rebuild, and deploy** (ou equivalente) e espere o deploy.
+Página do serviço → **Environment**. Depois de mudar, escolha **Save, rebuild, and deploy** (ou **Save and deploy**).
 
 | Variável | Para que serve |
 |---|---|
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Ligam o site ao banco pela rede privada. O Render preenche. |
-| `JWT_SECRET` | Assina a sessão de quem entra. Nunca compartilhe. |
-| `ADMIN_*` | Criam o administrador na primeira vez que o site sobe. |
-| `DL_SEED_DEMO`, `DEMO_SENHA` | Criam 3 cidadãos e 9 reportes de demonstração. Troque `DL_SEED_DEMO` para `false` se o site for usado de verdade. |
-| `COOKIE_SECURE` | A sessão só trafega por HTTPS. |
-| `UPLOAD_DIR` | Pasta das fotos (temporária no plano gratuito). |
-| `JAVA_TOOL_OPTIONS` | Limita a memória do Java para caber nos 512 MB. |
-| `PORT` | Você **não** define: o Render injeta (10000) e a aplicação lê. |
+| `DATABASE_URL`, `DB_USER`, `DB_PASSWORD` | Ligam o site ao banco pela rede privada. O Render preenche; a aplicação converte o endereço `postgresql://` para o formato do Java |
+| `JWT_SECRET` | Assina a sessão de quem entra. Nunca compartilhe. Trocar derruba todas as sessões |
+| `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_SENHA` | Criam o administrador **na primeira subida**. Mudar depois não troca a senha de quem já existe |
+| `DL_SEED_DEMO`, `DEMO_SENHA` | Criam 3 cidadãos e 9 reportes de demonstração. Para uso real, troque `DL_SEED_DEMO` para `false` |
+| `COOKIE_SECURE` | `true`: a sessão só trafega por HTTPS |
+| `UPLOAD_DIR` | Pasta das fotos (temporária no plano gratuito) |
+| `JAVA_TOOL_OPTIONS` | Limita a memória do Java para caber nos 512 MB |
+| `PORT` | **Não defina.** O Render informa (10000) e a aplicação lê |
 
 ## Solução de problemas
 
 | O que aparece | O que fazer |
 |---|---|
-| Deploy falha com "No open ports detected" ou "timed out" | A aplicação precisa escutar a porta da variável `PORT`. Confira nos Logs se a aplicação chegou a subir; se parou antes, o motivo está logo acima (quase sempre uma variável faltando). |
-| "Health check failed" | O caminho `/actuator/health` precisa responder 200 sem login. No primeiro start o banco é criado e demora; espere e veja os Logs. |
-| A aplicação cita uma variável vazia | Preencha em **Environment** (ex.: `ADMIN_SENHA`). O Render refaz o deploy. |
-| `OutOfMemoryError` ou o serviço reinicia sozinho | O plano gratuito tem 512 MB. Confira `JAVA_TOOL_OPTIONS`; se persistir, use um plano pago pequeno. |
-| Primeiro acesso demora 1 minuto | É o site acordando depois de 15 minutos parado. Normal no plano gratuito. |
-| Login funciona e a sessão cai na hora | Confira `COOKIE_SECURE=true` e se o endereço começa com `https://`. |
-| O site parou e o banco "expirou" | O banco gratuito dura 30 dias. Crie um novo (ou passe para plano pago dentro da carência de 14 dias) e refaça o Passo 2. |
-| Foto some depois de um tempo | Esperado no plano gratuito. Veja "Guardar as fotos". |
-| Build falha com `mvnw: not found` ou `^M` | O `mvnw` foi salvo com fim de linha do Windows. Na dev: `git add --renormalize . && git commit -m "chore: normaliza fins de linha"` e publique de novo. |
-| O Blueprint não encontra o `render.yaml` | Ele precisa estar na raiz da branch `main`. Rode `bash scripts/publicar.sh main` e `git push origin main`. |
+| Logs param com uma mensagem como `defina ADMIN_SENHA` ou `ADMIN_SENHA precisa ter letras e números` | A aplicação recusa subir sem um valor válido. Corrija em **Environment** e salve: o Render refaz o deploy |
+| `DEMO_SENHA precisa ter de 8 a 72 caracteres...` | O site sobe, mas sem as contas de demonstração. Corrija `DEMO_SENHA` e faça um deploy novo |
+| "No open ports detected" ou o deploy fica parado em "In progress" | A aplicação caiu antes de abrir a porta. O motivo está logo acima nos Logs (quase sempre uma variável) |
+| "Health check failed" / o deploy é cancelado | `/actuator/health` precisa responder `UP` em até 5 segundos, e o Render espera até 15 minutos. Veja nos Logs se o banco conectou (`Connection refused` = banco ainda criando: faça **Manual Deploy** depois) |
+| `DATABASE_URL precisa começar com postgresql://` | A variável foi editada à mão. Apague `DATABASE_URL` e use o valor **Internal Database URL** da página do banco |
+| `OutOfMemoryError` ou o serviço reinicia sozinho | Confira `JAVA_TOOL_OPTIONS`. Se continuar, só um plano pago resolve |
+| O primeiro acesso demora 1 minuto | É o site acordando depois de 15 minutos parado. Normal no plano gratuito |
+| Entra na conta e cai fora na hora | Confira `COOKIE_SECURE=true` e se o endereço começa com `https://` |
+| Uma foto aparece como "Sem foto" | O disco do plano gratuito foi apagado num reinício. Esperado (veja "Guardar as fotos") |
+| O site parou e o banco "expirou" | O banco gratuito dura 30 dias. Na carência de 14 dias, passe para um plano pago; depois disso, apague o banco e o serviço e refaça o Passo 2 |
+| Build falha com `mvnw: not found` ou `bad interpreter ^M` | O `mvnw` foi salvo com fim de linha do Windows. Na `dev`: `git add --renormalize .`, faça o commit e publique de novo |
+| Build falha por falta de minutos | O plano gratuito tem uma cota mensal de minutos de build. Espere o mês virar ou adicione um meio de pagamento |
+| Pessoas diferentes recebem "muitas contas criadas por aqui" logo no começo | O limite está contando o IP do proxy, não o de cada pessoa (nos Logs, as linhas "Login recusado ... (IP x)" mostram sempre o mesmo IP). Em **Environment**, crie `SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER=CF-Connecting-IP` e salve |
 
 ## Plano B — Criar pelo painel, sem o Blueprint
 
-1. **+ New** → **Postgres**: nome `diamantina-db`, banco `diamantina`, usuário `diamantina`, versão 17, região **Virginia**, plano **Free** → **Create Database**.
-2. **+ New** → **Web Service** → repositório `diamantina-limpa`, branch `main`, **Language/Runtime: Docker**, mesma região, plano **Free**.
-3. Em **Advanced**, **Health Check Path** = `/actuator/health`.
-4. Em **Environment**, adicione as variáveis da tabela acima. Para `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD`, copie os valores da página **Info** do banco (use a conexão **interna**, a do mesmo Render). `JWT_SECRET`: gere com `openssl rand -base64 48` (Linux/macOS/Git Bash) ou `[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))` (PowerShell).
-5. **Create Web Service** e continue no Passo 4.
+1. **New** → **Postgres**: Name `diamantina-db`, Database `diamantina`, User `diamantina`, Region **Virginia**,
+   PostgreSQL Version **17**, Plan **Free** → **Create Database**. Espere ficar **Available**.
+2. Na página do banco, em **Connections**, copie **Internal Database URL**, **Username** e **Password**.
+3. **New** → **Web Service** → repositório `diamantina-limpa`, Branch `main`, Language **Docker**, Region **Virginia**
+   (a mesma do banco), Instance Type **Free**.
+4. Em **Advanced**, **Health Check Path** = `/actuator/health`.
+5. Em **Environment Variables**, adicione:
+
+   | Variável | Valor |
+   |---|---|
+   | `DATABASE_URL` | a **Internal Database URL** |
+   | `DB_USER` e `DB_PASSWORD` | **Username** e **Password** do banco |
+   | `JWT_SECRET` | gere com `openssl rand -base64 48` (Linux, macOS ou Git Bash) ou, no PowerShell, `[Convert]::ToBase64String((1..48 \| % { Get-Random -Max 256 }))` |
+   | `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_SENHA`, `DEMO_SENHA` | como no Passo 3 |
+   | `DL_SEED_DEMO` | `true` |
+   | `COOKIE_SECURE` | `true` |
+   | `UPLOAD_DIR` | `/data/uploads` |
+   | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError` |
+
+6. **Deploy Web Service** (ou **Create Web Service**) e continue no Passo 4.
 
 ## Guardar as fotos (opcional, plano pago)
 
-No plano gratuito as fotos somem. Para mantê-las, o site precisa de um plano pago (a partir de cerca de US$ 7 por mês, confira em render.com/pricing) e de um **disco**:
+Disco permanente só existe nos planos pagos (confira o preço em render.com/pricing). Com ele:
 
-1. Página do serviço → plano → escolha um plano pago.
-2. Aba **Disks** → **Add Disk**: nome `fotos`, caminho de montagem **`/data/uploads`**, 1 GB (o disco custa cerca de US$ 0,25 por GB por mês).
-3. Com disco, cada deploy troca o site com uma pausa de alguns segundos.
+1. Página do serviço → **Settings** → troque o Instance Type para um plano pago.
+2. **Disks** → **Add Disk**: Mount Path **`/data/uploads`** (o mesmo `UPLOAD_DIR`), 1 GB.
+3. Faça um deploy e envie um reporte com foto. Se aparecer erro de permissão nos Logs ao gravar a foto, o disco
+   foi montado sem permissão de escrita para o usuário da aplicação: abra um chamado no grupo antes de usar com
+   pessoas reais (este caminho não foi testado no plano gratuito).
 
-> [!NOTE]
-> A aplicação roda com um usuário sem privilégio. Se, depois de anexar o disco, o envio de foto der erro de
-> permissão, avise o Claude Code: a Fase 13 confere na documentação atual do Render como liberar a escrita no disco.
+Com disco, cada deploy tem uma pausa de alguns segundos (o Render não sobe a versão nova antes de parar a antiga).
