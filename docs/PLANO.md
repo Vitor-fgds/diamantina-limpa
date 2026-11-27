@@ -33,10 +33,14 @@ claude                              # na raiz do repositório
 2. Cole o prompt da fase. Acompanhe; interrompa (`Esc`) se ele sair do escopo.
 3. Revise o diff, rode os testes e confira **Verifique**.
 4. Feche: o Claude Code já atualizou `docs/PROCESSO.md`, o checkbox e fez o commit (está no `CLAUDE.md`).
-   Você: `git push -u origin fase/NN-nome`, pull request para a `dev`, merge, e marque a versão:
+   Você: envie a branch, abra o pull request, faça o merge e só então marque a versão (nessa ordem):
    ```bash
-   git switch dev && git pull && git tag fase-NN && git push origin fase-NN
+   git push -u origin fase/NN-nome
+   gh pr create --base dev --fill
+   # a tag só é criada se o merge der certo (o && interrompe a linha se algo falhar)
+   gh pr merge fase/NN-nome --merge && git switch dev && git pull --ff-only && git tag fase-NN && git push origin fase-NN
    ```
+   Quer revisar o pull request no GitHub antes? Rode só as duas primeiras linhas, revise e rode a última.
    A branch `fase/NN-nome` fica no GitHub: cada etapa do app continua acessível.
 
 ## Economia de tokens (o que faz caber em uma semana)
