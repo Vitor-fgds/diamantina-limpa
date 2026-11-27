@@ -16,10 +16,24 @@ avisar a prefeitura de um problema, como lixo acumulado ou um contêiner cheio.
 ## Para todo mundo (sem conta)
 
 ### Descobrir onde descartar um item
-<!-- Fase 7 -->
+Saiba em qual coleta vai um objeto e onde entregá-lo.
+
+1. No início, escreva o nome do objeto no campo **Onde descarto isso?** (pode ser sem acento, como "lampada").
+2. Escolha uma das sugestões com o dedo, o mouse ou as setas do teclado, ou toque em **Buscar**.
+3. Leia o tipo de coleta e a dica. Toque no botão do mapa (por exemplo, **Ver os 4 pontos que aceitam**) para abrir o mapa só com esses pontos.
+
+![Onde descarto isso?](manual/img/03-onde-descartar.png)
+
+Se der errado: apareceu "Nada encontrado"? Tente uma palavra mais simples ou toque num dos **Mais buscados**. Na dúvida, ponha no lixo comum, nunca pilhas e baterias.
 
 ### Conhecer um tipo de coleta
-<!-- Fase 7 -->
+Veja o que pode ir em cada coleta, os dias do caminhão e como preparar o lixo.
+
+1. No início, em **Tipos de coleta**, toque no cartão do tipo (Comum, Reciclável, Vidro ou Eletrônico).
+2. Confira **Dias e horários**, **Pode descartar**, **Não pode descartar** e **Como preparar**.
+3. Toque em **Ver pontos no mapa** ou **Ver rota do caminhão** para ver no mapa.
+
+![Página de um tipo de coleta](manual/img/02-tipo-coleta.png)
 
 ### Ver pontos e rotas no mapa
 <!-- Fase 8: filtros por tipo, Pontos e Rotas, detalhe do ponto, Como chegar -->

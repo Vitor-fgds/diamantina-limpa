@@ -183,7 +183,7 @@ teclado: `Tab` mostra "Pular para o conteúdo"; nenhuma rolagem horizontal em 36
 
 ---
 
-## [ ] Fase 7 — Telas públicas · `fase/07-telas-publicas` · Sonnet
+## [x] Fase 7 — Telas públicas · `fase/07-telas-publicas` · Sonnet
 
 ```
 Fase 7. Use as skills dl-identidade, react-padroes e usabilidade-sus. Implemente, idênticas ao protótipo e com dados da API, lendo só os trechos indicados no mapa da dl-identidade: Início (busca com sugestões e teclado, caminhão de hoje, cartões dos tipos, como funciona), Tipo de coleta (/coleta/:tipo, textos de src/conteudo, "Pode descartar" vindo dos itens), Onde descarto isso? (/onde-descartar?q=, resultado, sem resultado com "mais buscados"). Estados de carregando, vazio e erro como no protótipo.
