@@ -12,6 +12,7 @@
 .hoje__lista { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
 .hoje__item { display: flex; flex-direction: column; gap: var(--espaco-2); padding: var(--espaco-3) 0; border-top: var(--borda-1) solid var(--cor-linha); }
 .hoje__item:last-child { padding-bottom: 0; }
+.hoje__item > a { align-self: flex-start; display: inline-flex; align-items: center; min-height: var(--alvo-minimo); }
 
 .grade-tipos { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: var(--espaco-3); }
 @media (min-width: 600px) { .grade-tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-4); } }
@@ -29,7 +30,7 @@
 /* ===== Tela: tipo de coleta ===== */
 .migalhas ol { display: flex; flex-wrap: wrap; gap: var(--espaco-2); margin: 0; padding: var(--espaco-3) 0 0; list-style: none; font: var(--texto-apoio); }
 .migalhas li + li::before { content: "/"; margin-right: var(--espaco-2); color: var(--cor-texto-suave); }
-.migalhas a { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); }
+.migalhas a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--alvo-minimo); min-height: var(--alvo-minimo); }
 .migalhas [aria-current] { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); color: var(--cor-texto-suave); }
 .tipo-cabeca { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-4); padding: var(--espaco-4) 0 var(--espaco-6); }
 @media (min-width: 760px) { .tipo-cabeca { grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: var(--espaco-5); } }
@@ -54,6 +55,7 @@
 .preparo li { display: flex; gap: var(--espaco-3); align-items: flex-start; padding: var(--espaco-3); background: var(--cor-superficie); border: var(--borda-1) solid var(--cor-linha); font: var(--texto-corpo); }
 .preparo__n { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; background: var(--cor-primaria); color: var(--cor-sobre-primaria); font: 600 18px/24px var(--fonte-texto); }
 .quando { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: var(--espaco-3); }
+.quando .cartao > a { align-self: flex-start; display: inline-flex; align-items: center; min-height: var(--alvo-minimo); }
 @media (min-width: 760px) { .quando { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ===== Tela: onde descartar ===== */
