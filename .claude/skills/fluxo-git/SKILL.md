@@ -49,9 +49,13 @@ do teste de usabilidade com nome.
 
 ```bash
 git push -u origin fase/NN-nome
-gh pr create --base dev --fill          # revise e faça o merge no GitHub
-git switch dev && git pull && git tag fase-NN && git push origin fase-NN
+gh pr create --base dev --fill
+# a tag só é criada se o merge der certo (o && interrompe a linha se algo falhar)
+gh pr merge fase/NN-nome --merge && git switch dev && git pull --ff-only && git tag fase-NN && git push origin fase-NN
 ```
+
+A tag marca o merge na `dev`: nunca a crie antes do merge (senão ela aponta para a fase anterior). Se isso
+acontecer: `git switch dev && git pull && git tag -f fase-NN && git push -f origin fase-NN`.
 
 ## Publicar a main (pessoa, depois das fases 12 e 13)
 
