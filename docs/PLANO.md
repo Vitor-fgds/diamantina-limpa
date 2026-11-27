@@ -253,7 +253,7 @@ Use o agente code-simplifier nas pastas backend/.../reporte, backend/.../seguran
 
 ---
 
-## [ ] Fase 12 — Produção · `fase/12-producao` · Sonnet
+## [x] Fase 12 — Produção · `fase/12-producao` · Sonnet
 
 ```
 Fase 12. Use as skills docker-ambiente, spring-api-padroes, documentacao e render-deploy (só a parte que vale para Docker).

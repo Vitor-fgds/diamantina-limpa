@@ -9,7 +9,10 @@ Aplicativo web responsivo que informa a população de Diamantina (MG) sobre a c
 problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude Code. Escopo e regras:
 `docs/REQUISITOS.md`.
 
-<!-- Fase 12: 1 parágrafo com o que foi entregue e o endereço publicado. -->
+Entregue: página inicial com "Onde descarto isso?", páginas dos 4 tipos de coleta, mapa de pontos e rotas com
+filtros e "Perto de mim", conta de cidadão com reporte de problemas (foto opcional) e acompanhamento, e área do
+administrador (painel, pontos, rotas e reportes). Roda com Git e Docker em qualquer computador (`docker compose up`)
+e é publicado no Render a partir da branch `main` (endereço público em `docs/MANUAL_DO_USUARIO.md`, "Como acessar").
 
 ## 2. Arquitetura
 
@@ -20,7 +23,23 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Dados | PostgreSQL 17 + Flyway | Pontos, rotas, itens, usuários, reportes |
 | Execução | Docker (dev: 3 containers; produção: banco + aplicação) e Render | Mesmo ambiente em qualquer computador |
 
-<!-- Fase 12: completar com a organização das pastas (1 tabela) e o caminho de uma requisição (lista de 4 a 6 passos). -->
+| Pasta | Conteúdo |
+|---|---|
+| `backend/` | API Spring Boot por domínio: `coleta/`, `reporte/`, `conta/`, `painel/`, `seguranca/`, `comum/` (erros), `config/`, `seed/`; migrations em `resources/db` |
+| `frontend/` | `src/paginas/` (publico, mapa, cidadao, admin), `api/`, `sessao/`, `layouts/`, `design-system/`, `estilos/` |
+| `docs/` | Requisitos, contrato da API, banco, plano, este documento, manual, protótipo |
+| raiz | `Dockerfile` (React + API num container), `docker-compose.yml` (produção), `compose.dev.yaml` (dev), `render.yaml` |
+
+Caminho de uma requisição (cidadão envia um reporte):
+
+1. O React monta o `multipart` e o `api/cliente.ts` acrescenta o cabeçalho `X-XSRF-TOKEN`.
+2. O Spring Security confere o CSRF, lê o JWT do cookie `DL_SESSAO` e exige o perfil.
+3. O `ReporteController` valida o DTO; o `ReporteService` aplica as regras (local, limite do dia) e processa a foto.
+4. O repositório grava no PostgreSQL; a foto vai para `UPLOAD_DIR` (apagada se a transação desfizer).
+5. A resposta volta como DTO (JSON de `docs/API.md`) ou ProblemDetail em português, e o TanStack Query atualiza as telas.
+
+Em produção, o mesmo processo Java serve o site: caminho fora de `/api` sem arquivo correspondente devolve o
+`index.html` e o React Router escolhe a tela (`config/ConfiguracaoWeb.java`).
 
 ## 3. Processo e ferramentas
 
@@ -30,7 +49,26 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
   de maior risco, Sonnet para implementar e Opus para planejar.
 - **Protótipo primeiro**: identidade visual e telas feitas antes no Claude Design; o código segue o protótipo.
 
-<!-- Fase 12: tabela "Skills usadas" (skill · para quê · fases) e 3 a 5 lições sobre trabalhar com o Claude Code. -->
+| Skill | Para quê | Fases |
+|---|---|---|
+| `docker-ambiente` | Compose de dev e de produção, portas, testes em container | 01, 12 |
+| `spring-api-padroes` | Camadas, DTOs, erros, segurança, upload, seed, testes do backend | 01–05, 11–13 |
+| `react-padroes` | Rotas, dados, sessão, formulários, acessibilidade e testes do frontend | 06–10 |
+| `dl-identidade` | Identidade visual, mapa de linhas do protótipo, tom de voz | 06–10 |
+| `mapa-leaflet` | Pinos, rotas, filtros na URL, Perto de mim, editores do admin | 08–10 |
+| `usabilidade-sus` | Checklist por tela, auditoria em várias larguras, roteiro do SUS | 07–11 |
+| `fluxo-git` e `documentacao` | Branches, commits, diário, manual | todas |
+| `render-deploy` | Dockerfile, `render.yaml` e tutorial do Render | 12, 13 |
+| De terceiros: `web-design-guidelines`, `vercel-react-best-practices`, `insecure-defaults`, Context7 | Revisão de interface, desempenho, padrões inseguros, documentação atual das bibliotecas | 07–13 |
+
+Lições:
+
+- Regras curtas no `CLAUDE.md` e detalhes nas skills: cada sessão carrega só o que a fase precisa.
+- Testes escritos junto com o código pegaram falhas que a leitura não pegaria (CSRF desligado pelo resource
+  server na Fase 4, IP forjável na Fase 11).
+- Plan Mode valeu a pena nas fases de maior risco (segurança, mapa, reportes); nas outras, o prompt da fase bastou.
+- Conferir a tela no navegador (Playwright) em 390 e 1440 px achou problemas que os testes não viam.
+- Documentação da biblioteca pelo Context7 evitou APIs depreciadas das versões novas (Boot 4, Security 7, zod 4).
 
 ## 4. Padrões de projeto
 
@@ -81,6 +119,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | A10:2025 Tratamento de exceções | Erro inesperado vira 500 genérico com id de ocorrência no log; nada de mensagem interna ou pilha na resposta | `comum/TratadorDeErros.java` |
 | A01:2025 Controle de acesso (redirecionamento aberto) | O `voltar` do /entrar só aceita caminho do próprio site (recusa `https://`, `//`, `/\` e caracteres de controle); sessão só no cookie HttpOnly, nada no `localStorage`; cidadão em rota de admin vê 404 | `frontend/src/sessao/voltar.ts`, `RotaProtegida.tsx` |
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
+| A02:2025 Configuração incorreta (produção) | Imagem com usuário sem privilégios e só o JRE; perfil prod sem Swagger; HSTS de 1 ano em HTTPS; banco sem porta publicada e site só em 127.0.0.1; fontes servidas como arquivo para a CSP continuar `font-src 'self'` | `Dockerfile`, `docker-compose.yml`, `seguranca/ConfiguracaoSeguranca.java`, `frontend/vite.config.ts` |
 | A07:2025 Falhas de autenticação (achado na Fase 11, auditoria de padrões inseguros) | O perfil prod usava `forward-headers-strategy: framework`, que toma o 1º IP do `X-Forwarded-For` (escolhido pelo cliente): trocando o cabeçalho a cada tentativa, o limite de login e cadastro nunca disparava. Agora é `native` (RemoteIpValve: só confia em proxy interno e lê da direita), com teste em Tomcat real; `ADMIN_SENHA` passou a seguir a regra de senha do cadastro | `application.yml`, `config/PropriedadesDl.java`, `seguranca/IpAtrasDoProxyHttpRealTests.java` |
 
 ## 7. Testes
@@ -92,7 +131,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Integração da API de reportes | JUnit 5 + MockMvc (fotos num `@TempDir`) | JPG com EXIF, PNG e WebP → JPEG sem metadados; GIF renomeado → 415; 6 MB → 413; RN04 (descrição e local) → 422; 11º do dia → 429; outro dono → 404; JSON sem autor; filtros do admin; resolver duas vezes → 409; painel | 17 |
 | Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
-| Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
+| Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415, fallback da SPA (rota do React × API × arquivo) | 9 |
 | Unidade do frontend | Vitest | Utilitários (formatação, distância, Como chegar, busca, validações), `voltarSeguro` e destino depois de entrar | 25 |
 | Cliente da API | Vitest (`fetch` simulado) | `X-XSRF-TOKEN`, pedido de `/api/auth/csrf`, ProblemDetail → `ErroApi`, 401 → sessão expirada, nova tentativa com token velho, falha de rede, revalidação após escrita | 8 |
 | Rotas | Vitest + Testing Library (`createMemoryRouter`) | Visitante → `/entrar?voltar=`, cidadão no admin → 404, admin com menu, 404 pública, `/mapa/rota/:id` | 8 |
@@ -193,6 +232,22 @@ Auditoria da Fase 11 com Playwright: 23 telas (públicas, cidadão e admin) em 8
 - Claude Code: Sonnet, sem Plan Mode; dois agentes code-simplifier em paralelo (backend e frontend), diffs revistos antes do commit.
 - Depois do merge: auditoria de responsividade e acessibilidade (seção 8); alvos de toque ajustados só no CSS.
 
+### Fase 12 — Produção (27/11)
+- Entregue: `Dockerfile` multi-stage (React + API num container), `docker-compose.yml` de produção, fallback da SPA com cache longo em `/assets`, HSTS, README da `main`, manual com 13 capturas, `PROCESSO.md` completo.
+- Decisões: o próprio Spring serve o build do React (um container, mesma origem, sem CORS); `deploy/render/README.md` passa a ir para a `main`.
+- Problemas e soluções: no build, o Vite embutia fontes pequenas como `data:` e a CSP as barrava (fontes agora sempre em arquivo). As capturas revelaram o texto do Início colado na borda (`.destaque__grade` zerava o recuo do `.conteudo`) e o **Entrar** caindo para a segunda linha no celular; corrigidos no CSS e conferidos de 320 a 1440 px.
+- Validação: projeto isolado `dl-teste` com banco zerado, dois containers healthy, login do admin, reporte com foto, testes do backend e do frontend passando.
+- Claude Code: Sonnet, sem Plan Mode; capturas e roteiro pelo Playwright.
+
 ## 10. Limitações e próximos passos
 
-<!-- Fase 12: o que ficou de fora (de docs/REQUISITOS.md) e o que faria a seguir. -->
+Ficou de fora da versão 1 (`docs/REQUISITOS.md`): apoios da comunidade e moderação, expiração de reportes, modo
+offline (PWA), notificações, caminhão em tempo real, leitura em voz alta e controles próprios de fonte e contraste.
+
+| Limitação atual | Próximo passo |
+|---|---|
+| Sem recuperação de senha | Envio de link por e-mail com validade curta |
+| Fotos em disco local (somem no plano gratuito do Render) | Armazenamento de objetos (S3 ou similar) |
+| Limite de tentativas em memória (um só servidor) | Contador no banco ou no Redis se houver mais de uma instância |
+| Banco gratuito do Render expira em 30 dias | Plano pago ou banco gerenciado de outro provedor |
+| Teste SUS ainda não aplicado | Aplicar o roteiro de `docs/usabilidade/TESTE_SUS.md` no endereço público |

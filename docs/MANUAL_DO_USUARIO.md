@@ -49,6 +49,8 @@ Cada tipo tem cor, ícone e traço próprios; a **Legenda** explica. O botão vo
 
 ![Mapa no celular](manual/img/04-mapa.png)
 
+![Detalhe de um ponto](manual/img/05-mapa-ponto.png)
+
 Se der errado: "Nenhum tipo marcado" aparece quando todos os tipos estão desligados. Marque pelo menos um.
 
 ### Encontrar o ponto mais perto de você
@@ -157,8 +159,22 @@ A pessoa que enviou vê o reporte como resolvido em **Meus reportes**.
 
 ## Acessibilidade
 
-<!-- Fase 11: zoom de até 200%, navegação só pelo teclado, leitor de tela, lista equivalente ao mapa. -->
+- **Zoom**: aumente até 200% (`Ctrl` e `+` no computador, gesto de pinça no celular). Nada some nem fica cortado.
+- **Teclado**: `Tab` passa pelos botões e campos, com uma borda bem visível. O primeiro `Tab` mostra **Pular para o conteúdo**. No mapa, os pinos também recebem foco.
+- **Leitor de tela**: botões, campos e pinos têm nome; o leitor avisa quando a página muda e quando aparece um aviso.
+- **Mapa sem ver o mapa**: a lista ao lado (ou em **Mostrar lista**, no celular) tem os mesmos pontos e rotas, com endereço e horários.
+- **Cores**: cada tipo tem também ícone e traço próprios, então dá para diferenciar sem depender da cor.
 
 ## Dúvidas frequentes
 
-<!-- Fase 12: 4 a 6 perguntas (localização negada, foto não aceita, esqueci a senha → procure o administrador, sessão expirou...). -->
+**"Perto de mim" não encontra a minha localização.** O navegador precisa da sua permissão. Libere a localização para o site nas configurações do navegador e toque em **Tentar de novo**. Se preferir, use **Ver todos os pontos**.
+
+**A foto não foi aceita.** Use uma foto JPG, PNG ou WebP de até 5 MB. Fotos de câmeras muito grandes podem passar do limite: tire de novo com qualidade menor ou envie sem foto (ela é opcional).
+
+**Esqueci a minha senha.** Ainda não há recuperação pelo site. Procure o administrador da prefeitura.
+
+**Fui mandado para a tela de entrar.** Depois de 60 minutos sem uso, a sessão expira por segurança. Entre de novo e você volta para onde estava.
+
+**Outras pessoas veem o meu reporte?** Não. Ele não aparece no mapa público e só você e a equipe da prefeitura o veem. A foto é enviada sem a localização e os dados da câmera.
+
+**O site demorou para abrir.** Na versão de demonstração gratuita, o site "dorme" depois de 15 minutos sem acesso e leva cerca de 1 minuto para acordar. Depois disso, fica rápido.
