@@ -156,7 +156,7 @@ Testes: formato JSON igual a docs/API.md (horas "HH:mm", tipos na ordem), cada r
 
 ---
 
-## [ ] Fase 5 — API de reportes · `fase/05-api-reportes` · **Plan Mode** (opusplan)
+## [x] Fase 5 — API de reportes · `fase/05-api-reportes` · **Plan Mode** (opusplan)
 
 ```
 Fase 5. Use a skill spring-api-padroes (seções Upload e Segurança). Implemente os reportes de docs/API.md: POST /api/reportes (multipart: dados + foto opcional), GET /api/reportes/meus, GET /api/reportes/{id}, GET /api/reportes/{id}/foto, e no admin: GET /api/admin/reportes (filtros status e tipo), GET /api/admin/reportes/{id}, PATCH /api/admin/reportes/{id}/resolver. Regras RN04 a RN09 e RN12. Protocolo pela sequência. O painel passa a contar reportes abertos e resolvidos no mês (fuso America/Sao_Paulo).

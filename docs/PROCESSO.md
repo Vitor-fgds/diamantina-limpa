@@ -42,6 +42,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Template Method | `comum/TratadorDeErros.java` estende `ResponseEntityExceptionHandler` | Reaproveita o fluxo do Spring e troca só as mensagens (ProblemDetail em português) |
 | Cadeia de Responsabilidade | `seguranca/ConfiguracaoSeguranca.java` (filtros do Spring Security + `FiltroRenovacaoSessao`) | Cada filtro cuida de uma coisa: CSRF, leitura do JWT, renovação, autorização |
 | Strategy | `seguranca/ResolvedorDeTokenDoCookie.java` (`BearerTokenResolver`) | Troca de onde o resource server lê o token (cookie em vez do cabeçalho) sem mexer no resto |
+| Observer (sincronização da transação) | `reporte/ReporteService.java` (`TransactionSynchronization.afterCompletion`) | A foto gravada antes do banco é apagada se a transação desfizer; o service não precisa de try/catch em volta do commit |
 | Injeção de Dependência / Singleton | Beans por construtor (`AdminBootstrap`, `SeedDemo`, `ProcessadorDeImagem`) | Classes testáveis; o teste do seed monta a sua instância com outra pasta |
 
 ## 5. Refatorações
@@ -60,6 +61,9 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | A02:2025 Configuração incorreta | CSP restritiva, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS em HTTPS; sem CORS (mesma origem) | `seguranca/ConfiguracaoSeguranca.java` |
 | A01:2025 Controle de acesso (CSRF) | O resource server desliga o CSRF quando acha token; como o nosso vem de cookie, o `CsrfFilter` recebe o matcher padrão de volta e toda escrita logada exige `X-XSRF-TOKEN` (achado na Fase 4) | `seguranca/ConfiguracaoSeguranca.java` |
 | A05:2025 Injeção (validação de entrada) | Admin só envia DTOs validados (dias SEG–DOM, coordenadas válidas, nome sem só espaços); ações do admin vão para o log com ids | `coleta/PontoService.java`, `RotaService.java` |
+| A01:2025 Controle de acesso (reportes) | Cidadão busca só por `id` + autor: reporte ou foto de outra pessoa dá 404 (não revela que existe); o JSON do cidadão não tem autor; só o admin resolve | `reporte/ReporteService.java`, `reporte/dto/ReporteDto.java` |
+| A08:2025 Integridade de dados (upload) | Foto conferida pelos bytes iniciais (nome e `Content-Type` ignorados); largura e altura lidas antes de decodificar (até 8000 px e 40 MP); regravada em JPEG sem EXIF/GPS; nome UUID e caminho confinado em `UPLOAD_DIR`; 5 MB no multipart e no service | `reporte/ProcessadorDeImagem.java`, `ArmazenamentoDeFotos.java` |
+| A06:2025 Design inseguro (abuso) | 10 reportes por dia por pessoa, contados no banco no fuso de Brasília (429 + `Retry-After` até a meia-noite) | `reporte/ReporteService.java` |
 | A10:2025 Tratamento de exceções | Erro inesperado vira 500 genérico com id de ocorrência no log; nada de mensagem interna ou pilha na resposta | `comum/TratadorDeErros.java` |
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
 
@@ -69,6 +73,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 |---|---|---|---|
 | Integração da API | JUnit 5 + MockMvc | Flyway V1–V3, health público, cadastro, login, limites (429), 401/403, CSRF, logout, renovação e vencimento do token, cabeçalhos | 20 |
 | Integração da API da coleta | JUnit 5 + MockMvc | Formato do contrato (horas "HH:mm", tipos em ordem), cache de 5 min, RN01–RN03 e RN07 com 422 por campo, CRUD, `atualizado_em`, 401/403, CSRF com sessão, painel | 19 |
+| Integração da API de reportes | JUnit 5 + MockMvc (fotos num `@TempDir`) | JPG com EXIF, PNG e WebP → JPEG sem metadados; GIF renomeado → 415; 6 MB → 413; RN04 (descrição e local) → 422; 11º do dia → 429; outro dono → 404; JSON sem autor; filtros do admin; resolver duas vezes → 409; painel | 17 |
 | Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
 | Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
@@ -111,6 +116,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: horários validados no service com erro em `horarios.<tipo>`; `atualizado_em` gravado pelo service (mudança só nos horários ou no trajeto não dispara o `@PreUpdate`); o painel já conta os reportes.
 - Problemas e soluções: o teste "POST sem CSRF" passou com 201: o resource server ignora o CSRF quando acha token, e o nosso vem do cookie. O `CsrfFilter` voltou a exigir o token em toda escrita.
 - Claude Code: Sonnet; sem correção humana.
+
+### Fase 05 — API de reportes (27/11)
+- Entregue: criar reporte (multipart `dados` + `foto`), meus reportes, detalhe e foto do cidadão; lista com filtros, detalhe e resolver do admin.
+- Decisões: WebP pelo TwelveMonkeys `imageio-webp`; foto apagada no rollback por `TransactionSynchronization`; erro de local em `errors.local`; descrição conferida também sem espaços (o CHECK do banco usa `btrim`).
+- Problemas e soluções: o MockMvc não aplica o limite do multipart, então o service também barra acima de 5 MB (413 com o tamanho); filtro inválido e parte `dados` ausente davam texto em inglês e viraram 400 em português.
+- Claude Code: Plan Mode (opusplan); sem correção humana.
 
 ## 10. Limitações e próximos passos
 

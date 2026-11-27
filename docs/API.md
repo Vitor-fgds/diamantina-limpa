@@ -65,7 +65,7 @@ Cache: as quatro listas mudam pouco; o frontend guarda por 5 minutos (TanStack Q
 
 | Método e caminho | Corpo | Resposta |
 |---|---|---|
-| `POST /api/reportes` | `multipart/form-data`: parte `dados` (JSON `{ "tipo", "descricao", "lat", "lng" }`) e parte `foto` (opcional) | 201 `Reporte` · 413 · 415 · 422 · 429 |
+| `POST /api/reportes` | `multipart/form-data`: parte `dados` (JSON `{ "tipo", "descricao", "lat", "lng" }`, enviada como `Blob` `application/json`) e parte `foto` (opcional) | 201 `Reporte` · 413 · 415 · 422 (`descricao`, `local`, `tipo`, `lat`, `lng`) · 429 |
 | `GET /api/reportes/meus` | – | `[Reporte]` só os da pessoa, do mais recente para o mais antigo |
 | `GET /api/reportes/{id}` | – | `Reporte` se for da pessoa (ou admin); senão 404 |
 | `GET /api/reportes/{id}/foto` | – | `image/jpeg` se for da pessoa (ou admin); senão 404. `Cache-Control: private` |

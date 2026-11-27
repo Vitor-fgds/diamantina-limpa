@@ -17,7 +17,7 @@ import java.util.Arrays;
 
 /**
  * RN05: confere a foto pelo conteúdo, recusa imagens gigantes antes de decodificar, reduz para 1600 px e regrava
- * em JPEG (sem copiar EXIF/GPS). WebP depende de um leitor ImageIO (TwelveMonkeys, na Fase 5); sem ele → 415.
+ * em JPEG (sem copiar EXIF/GPS). WebP é lido pelo TwelveMonkeys (imageio-webp).
  */
 @Component
 public class ProcessadorDeImagem {

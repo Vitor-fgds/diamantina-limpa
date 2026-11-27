@@ -2,6 +2,7 @@ package br.ufvjm.diamantina.comum;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -11,11 +12,13 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.util.LinkedHashMap;
@@ -46,8 +49,28 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
             HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        return ResponseEntity.badRequest()
-                .body(problema(HttpStatus.BAD_REQUEST, "Requisição inválida", "Não entendemos os dados enviados."));
+        return naoEntendemos();
+    }
+
+    /** Falta a parte "dados" do multipart ou um parâmetro veio com valor que não existe (ex.: ?status=XYZ). */
+    @Override
+    protected ResponseEntity<Object> handleMissingServletRequestPart(
+            MissingServletRequestPartException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return naoEntendemos();
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(
+            TypeMismatchException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return naoEntendemos();
+    }
+
+    /** Ex.: a parte "dados" enviada sem Content-Type application/json. */
+    @Override
+    protected ResponseEntity<Object> handleHttpMediaTypeNotSupported(
+            HttpMediaTypeNotSupportedException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(problema(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                "Formato não aceito", "Não entendemos os dados enviados."));
     }
 
     @Override
@@ -105,6 +128,11 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
                 "Algo deu errado do nosso lado. Tente de novo em instantes.");
         corpo.setProperty("ocorrencia", ocorrencia);
         return ResponseEntity.internalServerError().body(corpo);
+    }
+
+    private static ResponseEntity<Object> naoEntendemos() {
+        return ResponseEntity.badRequest()
+                .body(problema(HttpStatus.BAD_REQUEST, "Requisição inválida", "Não entendemos os dados enviados."));
     }
 
     private static ProblemDetail validacao(Map<String, String> erros) {
