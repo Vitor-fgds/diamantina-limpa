@@ -1,0 +1,103 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Provedores } from '../../Provedores';
+import { criarQueryClient } from '../../api/queryClient';
+import { rotas as rotasApp } from '../../rotas';
+import type { Ponto, Rota } from '../../tipos/api';
+
+// O Leaflet não roda no jsdom: o mapa vira uma lista simples dos pinos.
+vi.mock('./MapaLeaflet', () => ({
+  default: ({ pontos }: { pontos: Ponto[] }) => <p data-testid="mapa">{pontos.length} pontos no mapa</p>,
+}));
+
+const horario = { dias: ['SEG' as const, 'QUA' as const], inicio: '07:00', fim: '19:00' };
+const pontos: Ponto[] = [
+  { id: 1, nome: 'Ecoponto Mercado Velho', endereco: 'Praça Barão de Guaicuí, s/n', bairro: 'Centro', lat: -18.247, lng: -43.6006,
+    tipos: ['reciclavel', 'vidro'], horarios: [{ tipo: 'reciclavel', ...horario }, { tipo: 'vidro', ...horario }], acessibilidade: 'PLANO', ativo: true },
+  { id: 2, nome: 'Contêiner do Bom Jesus', endereco: 'Rua do Bonfim, 48', bairro: 'Bom Jesus', lat: -18.24, lng: -43.595,
+    tipos: ['comum'], horarios: [{ tipo: 'comum', ...horario }], acessibilidade: 'RAMPA', ativo: true },
+  { id: 3, nome: 'Contêiner do Arraial', endereco: 'Rua do Arraial, 77', bairro: 'Arraial dos Forros', lat: -18.245, lng: -43.59,
+    tipos: ['vidro'], horarios: [{ tipo: 'vidro', ...horario }], acessibilidade: 'PLANO', ativo: false },
+];
+const rotas: Rota[] = [
+  { id: 7, nome: 'Coleta seletiva Centro', tipo: 'reciclavel', dias: ['TER', 'QUI'], inicio: '08:00', fim: '12:00', bairros: ['Centro', 'Palha'], trajeto: [[-18.25, -43.6], [-18.26, -43.6]] },
+];
+
+function abrir(caminho: string) {
+  const dados: Record<string, unknown> = { '/api/pontos': pontos, '/api/rotas': rotas };
+  vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(url in dados
+    ? new Response(JSON.stringify(dados[url]), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    : new Response(JSON.stringify({ title: 'Não autorizado', status: 401 }), { status: 401, headers: { 'Content-Type': 'application/problem+json' } }))));
+  const roteador = createMemoryRouter(rotasApp, { initialEntries: [caminho] });
+  render(<Provedores cliente={criarQueryClient()}><RouterProvider router={roteador} /></Provedores>);
+  return roteador;
+}
+
+const busca = (r: ReturnType<typeof abrir>) => r.state.location.search;
+
+describe('página do mapa', () => {
+  beforeEach(() => { vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lista os pontos com o título, o resumo e o inativo sem link', async () => {
+    abrir('/mapa');
+    expect(await screen.findByRole('heading', { name: '2 pontos de coleta' })).toBeInTheDocument();
+    expect(screen.getByText('Mostrando: Comum, Reciclável, Vidro e Eletrônico.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ecoponto Mercado Velho' })).toHaveAttribute('href', '/mapa?ponto=1');
+    expect(screen.queryByRole('link', { name: 'Contêiner do Arraial' })).toBeNull();
+    expect(screen.getByText('Em manutenção. Use outro ponto por perto.')).toBeInTheDocument();
+    expect(await screen.findByTestId('mapa')).toHaveTextContent('3 pontos no mapa');
+  });
+
+  it('chips mudam a URL; nenhum tipo mostra o erro; voltar desfaz', async () => {
+    const r = abrir('/mapa?tipos=comum');
+    expect(await screen.findByRole('heading', { name: '1 ponto de coleta' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Comum' }));
+    expect(busca(r)).toBe('?tipos=');
+    expect(screen.getByText('Erro: escolha pelo menos um tipo.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Nenhum tipo marcado', level: 2 })).toBeInTheDocument();
+    await act(() => r.navigate(-1));
+    expect(busca(r)).toBe('?tipos=comum');
+    expect(await screen.findByRole('heading', { name: '1 ponto de coleta' })).toBeInTheDocument();
+  });
+
+  it('detalhe do ponto: horários, como chegar em outra aba e reportar aqui', async () => {
+    const r = abrir('/mapa?ponto=1');
+    expect(await screen.findByRole('heading', { name: 'Ecoponto Mercado Velho', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dias e horários' })).toBeInTheDocument();
+    const chegar = screen.getByRole('link', { name: /Como chegar/ });
+    expect(chegar).toHaveAttribute('target', '_blank');
+    expect(chegar.getAttribute('href')).toContain('route=%3B-18.247%2C-43.6006');
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar à lista' }));
+    expect(busca(r)).toBe('');
+    fireEvent.click(await screen.findByRole('link', { name: 'Ecoponto Mercado Velho' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reportar problema aqui' }));
+    // Visitante: o reporte pede para entrar e depois volta com o local.
+    expect(r.state.location.pathname).toBe('/entrar');
+    expect(decodeURIComponent(busca(r))).toContain('voltar=/reportar?lat=-18.247&lng=-43.6006');
+  });
+
+  it('link de rota abre o detalhe da rota', async () => {
+    abrir('/mapa?modo=rotas&tipos=reciclavel&rota=7');
+    expect(await screen.findByRole('heading', { name: 'Coleta seletiva Centro', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText('Terça e quinta-feira')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver pontos de Reciclável' })).toHaveAttribute('href', '/mapa?tipos=reciclavel');
+  });
+
+  it('perto de mim com a permissão negada avisa e mantém a lista', async () => {
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_ok: unknown, erro: () => void) => erro() } });
+    abrir('/mapa?perto=1');
+    expect(await screen.findByText(/sem permissão para usar a sua localização/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver todos os pontos' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ecoponto Mercado Velho' })).toBeInTheDocument();
+  });
+
+  it('perto de mim longe de Diamantina usa o Centro e mostra as distâncias', async () => {
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (ok: (p: unknown) => void) => ok({ coords: { latitude: -19.9, longitude: -43.9 } }) } });
+    abrir('/mapa?perto=1');
+    expect(await screen.findByText(/você parece estar longe de Diamantina/)).toBeInTheDocument();
+    expect(screen.getByText('Os 2 pontos mais próximos que aceitam: Comum, Reciclável, Vidro e Eletrônico.')).toBeInTheDocument();
+    expect(screen.getAllByText('de você')).toHaveLength(2);
+  });
+});

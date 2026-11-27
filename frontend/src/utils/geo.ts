@@ -44,7 +44,8 @@ export function bairroMaisProximo(c: Coordenada): string {
   return melhor.nome;
 }
 
-/** Link "Como chegar" no OpenStreetMap (abre em outra aba). */
-export function linkComoChegar(destino: Coordenada): string {
-  return `https://www.openstreetmap.org/directions?to=${destino.lat}%2C${destino.lng}#map=17/${destino.lat}/${destino.lng}`;
+/** Link "Como chegar" no OpenStreetMap, a pé (abre em outra aba). Com a origem ("Perto de mim"), já traça o caminho. */
+export function linkComoChegar(destino: Coordenada, origem?: Coordenada | null): string {
+  const de = origem ? `${origem.lat}%2C${origem.lng}` : '';
+  return `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${de}%3B${destino.lat}%2C${destino.lng}`;
 }

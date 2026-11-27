@@ -36,10 +36,33 @@ Veja o que pode ir em cada coleta, os dias do caminhão e como preparar o lixo.
 ![Página de um tipo de coleta](manual/img/02-tipo-coleta.png)
 
 ### Ver pontos e rotas no mapa
-<!-- Fase 8: filtros por tipo, Pontos e Rotas, detalhe do ponto, Como chegar -->
+Veja onde entregar cada tipo de lixo e por onde passa o caminhão.
+
+1. No menu, toque em **Mapa**.
+2. Escolha **Pontos** (onde entregar) ou **Rotas** (caminho do caminhão).
+3. Toque nos tipos (**Comum**, **Reciclável**, **Vidro**, **Eletrônico**) para mostrar ou esconder cada um.
+4. Toque em um pino ou em um nome da lista para ver endereço, dias e horários.
+5. No ponto, toque em **Como chegar** para abrir o caminho no OpenStreetMap, ou em **Reportar problema aqui**.
+6. No celular, toque em **Mostrar lista** para ver a lista; **Voltar à lista** fecha o detalhe.
+
+Cada tipo tem cor, ícone e traço próprios; a **Legenda** explica. O botão voltar do navegador desfaz o último filtro.
+
+![Mapa no celular](manual/img/04-mapa.png)
+
+Se der errado: "Nenhum tipo marcado" aparece quando todos os tipos estão desligados. Marque pelo menos um.
 
 ### Encontrar o ponto mais perto de você
-<!-- Fase 8 -->
+Veja os 3 pontos mais próximos que aceitam os tipos marcados.
+
+1. No mapa, toque em **Perto de mim**.
+2. Quando o navegador perguntar, toque em **Permitir**.
+3. Veja a lista com a distância de cada ponto e o seu lugar no mapa.
+
+A sua localização fica só no seu aparelho.
+
+![Perto de mim](manual/img/06-perto-de-mim.png)
+
+Se der errado: sem permissão, libere a localização nas configurações do navegador e toque em **Tentar de novo**, ou toque em **Ver todos os pontos**.
 
 ## Para quem tem conta
 

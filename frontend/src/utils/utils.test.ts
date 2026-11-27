@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { diaDeHoje, formatarDataHora, formatarDataLonga, formatarDias, formatarDistancia, formatarFaixa, formatarHora, formatarTamanho, listarComE } from './formatar';
-import { bairroMaisProximo, distanciaMetros, emDiamantina, pontosMaisPerto } from './geo';
+import { bairroMaisProximo, distanciaMetros, emDiamantina, linkComoChegar, pontosMaisPerto } from './geo';
 import { buscarItens, normalizar, resolverBusca } from './busca';
 import { requisitosSenha, senhaValida, validarFoto } from './validar';
 import type { ItemDescarte, Ponto } from '../tipos/api';
@@ -39,6 +39,10 @@ const ponto = (id: number, lat: number, lng: number, tipos: Ponto['tipos'], ativ
 });
 
 describe('geo', () => {
+  it('como chegar, com e sem origem', () => {
+    expect(linkComoChegar({ lat: -18.24705, lng: -43.60062 })).toBe('https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=%3B-18.24705%2C-43.60062');
+    expect(linkComoChegar({ lat: -18.2, lng: -43.6 }, { lat: -18.3, lng: -43.5 })).toBe('https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=-18.3%2C-43.5%3B-18.2%2C-43.6');
+  });
   it('distância e cidade', () => {
     const d = distanciaMetros({ lat: -18.2494, lng: -43.6006 }, { lat: -18.25648, lng: -43.60152 });
     expect(d).toBeGreaterThan(780);

@@ -195,7 +195,7 @@ No fim, sirva o protótipo (npx -y serve docs/prototipo -l 5050) e compare cada 
 
 ---
 
-## [ ] Fase 8 — Mapa · `fase/08-mapa` · **Plan Mode** (opusplan)
+## [x] Fase 8 — Mapa · `fase/08-mapa` · **Plan Mode** (opusplan)
 
 ```
 Fase 8. Use as skills mapa-leaflet, dl-identidade, react-padroes e vercel-react-best-practices. Implemente a tela /mapa igual ao protótipo: pontos e rotas diferenciados por cor, ícone e traço; filtros por tipo (chips) e alternância Pontos/Rotas com estado na URL; painel lateral no computador e painel inferior no celular com lista, detalhe do ponto (Como chegar, Reportar problema aqui) e detalhe da rota; "Perto de mim" com todos os estados; controles de zoom e legenda; lista equivalente sempre acessível. A página do mapa e o Leaflet carregam sob demanda (lazy).

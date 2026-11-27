@@ -49,6 +49,8 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Observer (cache do TanStack Query) | `frontend/src/api/publico.ts`, `sessao/useSessao.ts` | Telas assinam a mesma chave (`sessao`, `pontos`); mudou o cache, todas se atualizam |
 | Guarda de rota (Proxy) | `frontend/src/sessao/RotaProtegida.tsx` | Um ponto só decide quem entra em cada área; as páginas não repetem a checagem |
 | View model (Presentation Model) | `frontend/src/paginas/publico/modelos.ts` | As telas recebem textos e links prontos de funções puras; o JSX só desenha e a lógica é testada sem navegador |
+| Estado na URL (máquina de estados pura) | `frontend/src/paginas/mapa/filtros.ts` | `lerFiltros` → transição (`selecionarPonto`, `alternarTipo`...) → `escreverFiltros`; o link é compartilhável e o voltar do navegador desfaz |
+| Carga sob demanda (Lazy Loading / Proxy virtual) | `frontend/src/rotas.tsx`, `paginas/mapa/PaginaMapa.tsx` | A página do mapa e, dentro dela, o Leaflet (156 KB) só baixam quando usados; a lista aparece antes do mapa |
 
 ## 5. Refatorações
 
@@ -83,10 +85,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
 | Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
-| Unidade do frontend | Vitest | Utilitários (formatação, distância, busca, validações) e `voltarSeguro` | 22 |
+| Unidade do frontend | Vitest | Utilitários (formatação, distância, Como chegar, busca, validações) e `voltarSeguro` | 23 |
 | Cliente da API | Vitest (`fetch` simulado) | `X-XSRF-TOKEN`, pedido de `/api/auth/csrf`, ProblemDetail → `ErroApi`, 401 → sessão expirada, nova tentativa com token velho, falha de rede | 7 |
 | Rotas | Vitest + Testing Library (`createMemoryRouter`) | Visitante → `/entrar?voltar=`, cidadão no admin → 404, admin com menu, 404 pública, `/mapa/rota/:id` | 8 |
 | Telas públicas | Vitest + Testing Library (`fetch` simulado) | Cartões dos tipos, caminhão de hoje, página de tipo, sugestões e resultado da busca; teclado nas sugestões (setas, Esc, Enter), "Nada encontrado" | 6 |
+| Filtros do mapa | Vitest | URL ↔ estado (padrões, inválidos, `tipos=` vazio), transições, rótulo do pino, títulos, enquadramento | 12 |
+| Tela do mapa | Vitest + Testing Library (Leaflet simulado) | Lista e inativo, chips e voltar do navegador, detalhe do ponto (Como chegar, Reportar aqui), rota, Perto de mim negado e longe | 6 |
 
 ## 8. Usabilidade e acessibilidade
 
@@ -143,6 +147,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: a busca roda no aparelho sobre `GET /api/itens` e o termo fica na URL (`?q=`), então voltar refaz a busca; listas do cadastro seguem a ordem do id, como no protótipo.
 - Problemas e soluções: a regra que nega a leitura do protótipo também bloqueava o `sed`; os trechos foram lidos pelo servidor local (`npx serve`). No jsdom, `scrollTo` foi simulado no setup dos testes.
 - Claude Code: Sonnet; 1 decisão humana (como ler o protótipo).
+
+### Fase 08 — Mapa (27/11)
+- Entregue: `/mapa` com pinos e rotas por cor, ícone e traço; chips de tipo e Pontos/Rotas na URL; painel lateral (computador) e inferior (celular) com lista, detalhe do ponto e da rota; "Perto de mim" com todos os estados; zoom, legenda e crédito do OpenStreetMap.
+- Decisões: pinos são botões do design system numa camada sobre o Leaflet (teclado e leitor de tela); a lista do painel é o equivalente do mapa; o Leaflet fica num segundo nível de carga sob demanda, com "Tentar de novo" se falhar.
+- Problemas e soluções: o enquadramento animado era cortado pelo redimensionamento inicial (passou a ser sem animação, como no protótipo); a legenda cobria pinos (a folga direita mede a legenda); o React Compiler barrou um `lazy` criado no render (trocado por `use()` com promessa que se refaz após falha).
+- Claude Code: Plan Mode (Opus no plano, Sonnet na execução); protótipo lido pelo Playwright.
 
 ## 10. Limitações e próximos passos
 
