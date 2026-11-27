@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: diamantina-limpa
+  datasource:
+    url: "${DB_URL:jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME:diamantina}}"
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: America/Sao_Paulo
+  jackson:
+    time-zone: America/Sao_Paulo
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: ${PORT:24080}   # o Render injeta PORT; localmente vem do .env (PORTA_API)
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+dl:
+  jwt-secret: ${JWT_SECRET}
+  cookie-seguro: ${COOKIE_SECURE:true}
+  upload-dir: ${UPLOAD_DIR}
+  seed-demo: ${DL_SEED_DEMO:false}
+  demo-senha: ${DEMO_SENHA:}
+  admin:
+    nome: ${ADMIN_NOME}
+    email: ${ADMIN_EMAIL}
+    senha: ${ADMIN_SENHA}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  jpa:
+    properties:
+      hibernate.session.events.log.LOG_QUERIES_SLOWER_THAN_MS: 200
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+logging:
+  level:
+    org.hibernate.SQL_SLOW: info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: ${DB_URL_TESTE}
+dl:
+  seed-demo: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+server:
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
