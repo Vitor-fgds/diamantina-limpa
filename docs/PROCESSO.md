@@ -44,6 +44,10 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Strategy | `seguranca/ResolvedorDeTokenDoCookie.java` (`BearerTokenResolver`) | Troca de onde o resource server lê o token (cookie em vez do cabeçalho) sem mexer no resto |
 | Observer (sincronização da transação) | `reporte/ReporteService.java` (`TransactionSynchronization.afterCompletion`) | A foto gravada antes do banco é apagada se a transação desfizer; o service não precisa de try/catch em volta do commit |
 | Injeção de Dependência / Singleton | Beans por construtor (`AdminBootstrap`, `SeedDemo`, `ProcessadorDeImagem`) | Classes testáveis; o teste do seed monta a sua instância com outra pasta |
+| Adapter (front) | `frontend/src/Provedores.tsx` (`ProvedorLink` → `Link` do React Router) | O design system não conhece o router; os links dele viram navegação sem recarregar |
+| Provider/Context | `frontend/src/avisos/ProvedorAvisos.tsx`, `Provedores.tsx` | Aviso flutuante e dados ficam disponíveis a qualquer página sem passar props |
+| Observer (cache do TanStack Query) | `frontend/src/api/publico.ts`, `sessao/useSessao.ts` | Telas assinam a mesma chave (`sessao`, `pontos`); mudou o cache, todas se atualizam |
+| Guarda de rota (Proxy) | `frontend/src/sessao/RotaProtegida.tsx` | Um ponto só decide quem entra em cada área; as páginas não repetem a checagem |
 
 ## 5. Refatorações
 
@@ -65,6 +69,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | A08:2025 Integridade de dados (upload) | Foto conferida pelos bytes iniciais (nome e `Content-Type` ignorados); largura e altura lidas antes de decodificar (até 8000 px e 40 MP); regravada em JPEG sem EXIF/GPS; nome UUID e caminho confinado em `UPLOAD_DIR`; 5 MB no multipart e no service | `reporte/ProcessadorDeImagem.java`, `ArmazenamentoDeFotos.java` |
 | A06:2025 Design inseguro (abuso) | 10 reportes por dia por pessoa, contados no banco no fuso de Brasília (429 + `Retry-After` até a meia-noite) | `reporte/ReporteService.java` |
 | A10:2025 Tratamento de exceções | Erro inesperado vira 500 genérico com id de ocorrência no log; nada de mensagem interna ou pilha na resposta | `comum/TratadorDeErros.java` |
+| A01:2025 Controle de acesso (redirecionamento aberto) | O `voltar` do /entrar só aceita caminho do próprio site (recusa `https://`, `//`, `/\` e caracteres de controle); sessão só no cookie HttpOnly, nada no `localStorage`; cidadão em rota de admin vê 404 | `frontend/src/sessao/voltar.ts`, `RotaProtegida.tsx` |
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
 
 ## 7. Testes
@@ -77,7 +82,9 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
 | Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
-| Componentes | Vitest + Testing Library | Design system e página provisória | 11 |
+| Unidade do frontend | Vitest | Utilitários (formatação, distância, busca, validações) e `voltarSeguro` | 22 |
+| Cliente da API | Vitest (`fetch` simulado) | `X-XSRF-TOKEN`, pedido de `/api/auth/csrf`, ProblemDetail → `ErroApi`, 401 → sessão expirada, nova tentativa com token velho, falha de rede | 7 |
+| Rotas | Vitest + Testing Library (`createMemoryRouter`) | Visitante → `/entrar?voltar=`, cidadão no admin → 404, admin com menu, 404 pública, `/mapa/rota/:id` | 8 |
 
 ## 8. Usabilidade e acessibilidade
 
@@ -122,6 +129,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: WebP pelo TwelveMonkeys `imageio-webp`; foto apagada no rollback por `TransactionSynchronization`; erro de local em `errors.local`; descrição conferida também sem espaços (o CHECK do banco usa `btrim`).
 - Problemas e soluções: o MockMvc não aplica o limite do multipart, então o service também barra acima de 5 MB (413 com o tamanho); filtro inválido e parte `dados` ausente davam texto em inglês e viraram 400 em português.
 - Claude Code: Plan Mode (opusplan); sem correção humana.
+
+### Fase 06 — Base do frontend (27/11)
+- Entregue: roteador com todas as rotas (mapa e admin sob demanda), layouts público e do admin, 404, `api/cliente.ts`, hooks de dados e de sessão, `RotaProtegida`, aviso flutuante, título, foco no h1 e anúncio da troca de página.
+- Decisões: o cliente tenta de novo uma vez quando o token CSRF está velho (trocado no login); erros 4xx não são repetidos pelo TanStack Query.
+- Problemas e soluções: no StrictMode o efeito de foco rodava duas vezes e focava o h1 na primeira carga; ao sair, a guarda mandava para `/entrar?voltar=` antes da navegação (o router usa transições) e passou a navegar com `flushSync` antes de limpar a sessão; `.conteudo` e `.secao` no mesmo elemento zeravam a margem lateral.
+- Claude Code: Sonnet; sem correção humana.
 
 ## 10. Limitações e próximos passos
 
