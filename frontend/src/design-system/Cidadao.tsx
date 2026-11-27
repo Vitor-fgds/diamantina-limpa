@@ -1,4 +1,4 @@
-import { useId, useRef, type ChangeEvent } from 'react';
+import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { cx, limparId, type NomeIcone } from './tipos';
 import { Icone } from './Icone';
 import { Botao } from './Botao';
@@ -188,10 +188,12 @@ export interface ItemReporteProps {
 
 /** Linha da lista "Meus reportes" e da lista do administrador. */
 export function ItemReporte({ href, protocolo, tipo, icone, data, status, miniatura }: ItemReporteProps) {
+  // Foto que não carrega (arquivo apagado) volta para o ícone do tipo.
+  const [semFoto, setSemFoto] = useState(false);
   return (
     <article className="item-reporte">
       <div className="item-reporte__miniatura" aria-hidden="true">
-        {miniatura ? <img src={miniatura} alt="" /> : <Icone nome={icone} />}
+        {miniatura && !semFoto ? <img src={miniatura} alt="" onError={() => setSemFoto(true)} /> : <Icone nome={icone} />}
       </div>
       <div className="item-reporte__corpo">
         <p className="item-reporte__protocolo">{protocolo}</p>

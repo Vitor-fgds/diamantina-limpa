@@ -12,6 +12,8 @@ public interface ReporteRepository extends JpaRepository<Reporte, Long> {
 
     boolean existsByProtocolo(String protocolo);
 
+    Optional<Reporte> findByProtocolo(String protocolo);
+
     /** Cidadão: só o próprio (de outro → vazio → 404, RN09). */
     Optional<Reporte> findByIdAndAutorId(Long id, Long autorId);
 

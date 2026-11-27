@@ -9,6 +9,7 @@ import { tipoReporte } from '../../conteudo/cidade';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { bairroMaisProximo } from '../../utils/geo';
 import MapaMiniSobDemanda from '../cidadao/MapaMiniSobDemanda';
+import { FotoDoReporte } from '../cidadao/FotoDoReporte';
 import { tempoDoReporte } from '../cidadao/modelos';
 import NaoEncontradaAdmin from './NaoEncontradaAdmin';
 import { MigalhasAdmin } from './partes';
@@ -74,12 +75,7 @@ export default function ReporteDetalhe() {
             <h2 className="subtitulo" id="ar-desc">O que foi relatado</h2>
             <p className="paragrafo">{r.descricao}</p>
           </section>
-          {r.fotoUrl ? (
-            <section className="pilha" aria-labelledby="ar-foto">
-              <h2 className="subtitulo" id="ar-foto">Foto</h2>
-              <img className="detalhe__foto" src={r.fotoUrl} alt={`Foto enviada com o reporte ${r.protocolo}`} />
-            </section>
-          ) : null}
+          {r.fotoUrl ? <FotoDoReporte url={r.fotoUrl} protocolo={r.protocolo} idTitulo="ar-foto" /> : null}
           <section className="pilha" aria-labelledby="ar-andamento">
             <h2 className="subtitulo" id="ar-andamento">Andamento</h2>
             <LinhaDoTempo itens={tempoDoReporte(r)} rotuloLista="Andamento do reporte" />

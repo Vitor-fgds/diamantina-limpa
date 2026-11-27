@@ -31,10 +31,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Dados de demonstração (3 cidadãos e 9 reportes de classpath:seed/demo.json), só com DL_SEED_DEMO=true.
- * Idempotente: não faz nada se DL-2026-0001 já existe. Roda depois do AdminBootstrap (resolvidos ficam com o admin).
+ * Idempotente: se DL-2026-0001 já existe, só recria as fotos de demonstração que sumiram de UPLOAD_DIR (no plano
+ * gratuito do Render o disco é apagado a cada reinício). Roda depois do AdminBootstrap (resolvidos ficam com o admin).
  */
 @Component
 @Order(2)
@@ -43,6 +45,7 @@ public class SeedDemo implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(SeedDemo.class);
     static final String PRIMEIRO_PROTOCOLO = "DL-2026-0001";
+    private static final Pattern SENHA_VALIDA = Pattern.compile("^(?=.*\\p{L})(?=.*\\d).{8,72}$");
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Demo(List<UsuarioDemo> usuarios, List<ReporteDemo> reportes) {
@@ -88,10 +91,16 @@ public class SeedDemo implements ApplicationRunner {
     /** Devolve true se carregou os dados agora. */
     public boolean carregar() {
         if (reportes.existsByProtocolo(PRIMEIRO_PROTOCOLO)) {
+            restaurarFotos();
             return false;
         }
         if (props.demoSenha() == null || props.demoSenha().isBlank()) {
             log.warn("DL_SEED_DEMO=true, mas DEMO_SENHA está vazia: os dados de demonstração não foram criados.");
+            return false;
+        }
+        if (!SENHA_VALIDA.matcher(props.demoSenha()).matches()) {
+            // As contas de demonstração ficam num site público: senha fraca não entra (mesma regra do cadastro, RN10).
+            log.warn("DEMO_SENHA precisa ter de 8 a 72 caracteres, com letras e números: os dados de demonstração não foram criados.");
             return false;
         }
         var demo = lerDemo();
@@ -104,6 +113,25 @@ public class SeedDemo implements ApplicationRunner {
         }
         log.info("Dados de demonstração criados: {} cidadãos e {} reportes.", demo.usuarios().size(), demo.reportes().size());
         return true;
+    }
+
+    /** Recria, com o mesmo nome do banco, as fotos de demonstração que não estão mais em UPLOAD_DIR. Devolve quantas. */
+    public int restaurarFotos() {
+        int restauradas = 0;
+        for (var r : lerDemo().reportes()) {
+            if (r.foto() == null) {
+                continue;
+            }
+            var arquivo = reportes.findByProtocolo(r.protocolo()).map(Reporte::getFotoArquivo).orElse(null);
+            if (arquivo != null && !fotos.existe(arquivo)) {
+                fotos.salvarComo(arquivo, processador.processar(lerFoto(r.foto())));
+                restauradas++;
+            }
+        }
+        if (restauradas > 0) {
+            log.info("Fotos de demonstração recriadas: {}.", restauradas);
+        }
+        return restauradas;
     }
 
     private void inserir(Demo demo, List<String> gravadas) {
