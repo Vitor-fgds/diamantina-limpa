@@ -7,10 +7,11 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 /**
  * Limites de tentativa em memória (RN11 e RN12) com janela deslizante.
@@ -48,11 +49,7 @@ public class LimitadorDeTentativas {
 
     public void registrar(String chave) {
         var agora = relogio.instant();
-        tentativas.merge(chave, List.of(agora), (atual, nova) -> {
-            var junta = new ArrayList<>(atual);
-            junta.addAll(nova);
-            return List.copyOf(junta);
-        });
+        tentativas.merge(chave, List.of(agora), (atual, nova) -> Stream.concat(atual.stream(), nova.stream()).toList());
     }
 
     public void zerar(String chave) {
@@ -64,7 +61,7 @@ public class LimitadorDeTentativas {
         tentativas.clear();
     }
 
-    @Scheduled(fixedDelay = 10, timeUnit = java.util.concurrent.TimeUnit.MINUTES)
+    @Scheduled(fixedDelay = 10, timeUnit = TimeUnit.MINUTES)
     void descartarVencidas() {
         var corte = relogio.instant().minus(MAIOR_JANELA);
         tentativas.keySet().forEach(chave ->

@@ -119,7 +119,7 @@ export default function ReporteDetalhe() {
         titulo={`Marcar o reporte ${r.protocolo} como resolvido?`}
         confirmar="Marcar como resolvido"
         perigo={false}
-        campo={{ rotulo: 'Observação', dica: 'Só a equipe vê esta observação.', valor: obs, maxLength: 300, onMudar: setObs }}
+        campo={{ rotulo: 'Observação', dica: 'A pessoa que enviou o reporte vê esta resposta em Meus reportes.', valor: obs, maxLength: 300, onMudar: setObs }}
         onCancelar={() => setDialogo(false)}
         onConfirmar={confirmar}
       >

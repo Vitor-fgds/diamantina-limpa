@@ -21,6 +21,18 @@ export interface MapaLeafletProps {
 
 const opcoes = (className: string): L.PathOptions => ({ className, interactive: false });
 
+/** Classe extra da rota: destaca a escolhida e apaga as outras; sem escolha, nenhuma. */
+function modificadorRota(id: number, escolhida: number | null): string {
+  if (escolhida === null) return '';
+  return id === escolhida ? ' rota--sel' : ' rota--fundo';
+}
+
+/** Ordem dos pinos: o escolhido por cima, depois os ativos, os inativos embaixo. */
+function camadaPino(selecionado: boolean, ativo: boolean): number {
+  if (selecionado) return 3;
+  return ativo ? 2 : 1;
+}
+
 /** Folga do enquadramento: o painel lateral (computador) ou o painel inferior por cima do mapa (celular). */
 function folga(mapa: L.Map, computador: boolean) {
   const area = mapa.getContainer().parentElement;
@@ -66,29 +78,29 @@ function CamadaPinos({ mapa, estado, pontos, voce, inicioRota, onAbrirPonto }: C
   }, [mapa]);
 
   const visivel = mapa.getBounds().pad(0.2);
-  const xy = (lat: number, lng: number) => mapa.latLngToContainerPoint([lat, lng]);
+  const posicao = (lat: number, lng: number) => {
+    const { x, y } = mapa.latLngToContainerPoint([lat, lng]);
+    return { left: Math.round(x), top: Math.round(y) };
+  };
   const lista = estado.modo === 'pontos' ? pontosVisiveis(pontos, estado.tipos).filter((p) => visivel.contains([p.lat, p.lng])) : [];
-  const inicio = inicioRota ? xy(inicioRota[0], inicioRota[1]) : null;
-  const aqui = voce ? xy(voce.lat, voce.lng) : null;
 
   return (
     <div className="mapa-camada" role="group" aria-label="Pontos no mapa">
-      {inicio ? (
-        <span className="rota-inicio" style={{ left: Math.round(inicio.x), top: Math.round(inicio.y) }} aria-hidden="true">
+      {inicioRota ? (
+        <span className="rota-inicio" style={posicao(inicioRota[0], inicioRota[1])} aria-hidden="true">
           <span className="rota-inicio__icone"><Icone nome="caminhao" /></span>Início
         </span>
       ) : null}
       {lista.map((p) => {
         const sel = p.id === estado.ponto;
         const { tipo, extras, rotulo } = pino(p, estado.tipos, sel);
-        const { x, y } = xy(p.lat, p.lng);
         return (
-          <div key={p.id} className="pino" style={{ left: Math.round(x), top: Math.round(y), zIndex: sel ? 3 : p.ativo ? 2 : 1 }}>
+          <div key={p.id} className="pino" style={{ ...posicao(p.lat, p.lng), zIndex: camadaPino(sel, p.ativo) }}>
             <MarcadorMapa tipo={tipo} nome={p.nome} extras={extras} inativo={!p.ativo} selecionado={sel} aria-label={rotulo} onClick={() => onAbrirPonto(p)} />
           </div>
         );
       })}
-      {aqui ? <span className="voce" style={{ left: Math.round(aqui.x), top: Math.round(aqui.y) }} /> : null}
+      {voce ? <span className="voce" style={posicao(voce.lat, voce.lng)} /> : null}
     </div>
   );
 }
@@ -138,7 +150,7 @@ export default function MapaLeaflet({ estado, pontos, rotas, voce, pertoLista, c
           eventHandlers={{ tileerror: (e) => { (e as L.TileErrorEvent).tile.style.visibility = 'hidden'; } }}
         />
         {rotasNoMapa.map((r) => {
-          const mod = estado.rota === null ? '' : r.id === estado.rota ? ' rota--sel' : ' rota--fundo';
+          const mod = modificadorRota(r.id, estado.rota);
           // O Leaflet só lê className ao criar a linha: a chave muda junto com a classe.
           return [
             <Polyline key={`c${r.id}${mod}`} positions={r.trajeto} pathOptions={opcoes(`rota rota-casca${mod}`)} />,

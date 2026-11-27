@@ -92,8 +92,8 @@ A `main` só muda por `bash scripts/publicar.sh main`, que copia da `dev` os cam
 | 8 | `fase/08-mapa` | Mapa com pontos, rotas, filtros e Perto de mim |
 | 9 | `fase/09-cidadao` | Entrar, criar conta, reportar, meus reportes |
 | 10 | `fase/10-admin` | Painel, pontos, rotas e reportes do administrador |
-| 11 | `fase/11-revisao` | Segurança, acessibilidade, responsividade + piloto do SUS |
-| 12 | `fase/12-producao` | Ajustes do piloto, Docker de produção, manual e processo, `main` |
+| 11 | `fase/11-revisao` | Segurança, acessibilidade e responsividade |
+| 12 | `fase/12-producao` | Docker de produção, manual e processo, `main` |
 | 13 | `fase/13-render` | Tutorial do Render e publicação |
 
 ## Skills do Claude Code

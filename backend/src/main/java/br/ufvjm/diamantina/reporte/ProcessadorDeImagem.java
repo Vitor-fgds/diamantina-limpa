@@ -50,10 +50,9 @@ public class ProcessadorDeImagem {
             } finally {
                 leitor.dispose();
             }
-        } catch (IOException | RuntimeException e) {
-            if (e instanceof ArquivoInvalido a) {
-                throw a;
-            }
+        } catch (ArquivoInvalido e) {
+            throw e;
+        } catch (IOException | RuntimeException e) { // arquivo corrompido ou ilegível
             throw ArquivoInvalido.tipoNaoAceito();
         }
     }

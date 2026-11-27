@@ -28,8 +28,9 @@ class FiltroRenovacaoSessao extends OncePerRequestFilter {
             throws ServletException, IOException {
         var autenticacao = SecurityContextHolder.getContextHolderStrategy().getContext().getAuthentication();
         if (autenticacao instanceof JwtAuthenticationToken token && jwt.precisaRenovar(token.getToken().getIssuedAt())) {
-            var perfil = Perfil.valueOf(token.getToken().getClaimAsString(ServicoJwt.CLAIM_PERFIL));
-            var novo = jwt.emitir(Long.valueOf(token.getToken().getSubject()), perfil);
+            var atual = token.getToken();
+            var perfil = Perfil.valueOf(atual.getClaimAsString(ServicoJwt.CLAIM_PERFIL));
+            var novo = jwt.emitir(Long.valueOf(atual.getSubject()), perfil);
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.criar(novo).toString());
         }
         chain.doFilter(request, response);

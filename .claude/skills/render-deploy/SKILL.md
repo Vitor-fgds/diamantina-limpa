@@ -32,7 +32,7 @@ GitHub (branch main) ──deploy automático──> serviço
 ## O que o código precisa ter (Fase 12 já deixa pronto)
 
 - `server.port=${PORT:24080}`: o Render injeta `PORT` (padrão 10000) e espera um servidor em `0.0.0.0`. Não defina `PORT` no `render.yaml`.
-- `server.forward-headers-strategy=framework`: o HTTPS termina no proxy do Render; sem isso o cookie Secure e os IPs saem errados.
+- `server.forward-headers-strategy=native`: o HTTPS termina no proxy do Render. O Tomcat só aceita `X-Forwarded-*` de proxy interno e pega o IP que o proxy acrescentou (o `framework` pegava o 1º, forjável). Na Fase 13, confira no log "Login recusado ... (IP x)" se é o IP do cliente; se for da Cloudflare, defina `SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER=CF-Connecting-IP`.
 - Perfil `prod` (o Dockerfile já liga): sem Swagger, HSTS, compressão.
 - `/actuator/health` respondendo `UP` sem login (é o `healthCheckPath`; precisa responder 2xx).
 - Datasource: `url: ${DB_URL:jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME:diamantina}}`. Local usa `DB_URL`;
