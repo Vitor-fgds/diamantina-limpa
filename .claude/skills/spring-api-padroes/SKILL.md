@@ -47,7 +47,7 @@ dl:
   admin: { nome: ${ADMIN_NOME}, email: ${ADMIN_EMAIL}, senha: ${ADMIN_SENHA} }
 ```
 - Perfis: `dev` (Swagger e logs de SQL lentos), `test` (`DB_URL_TESTE`, seed desligado), `prod`
-  (`server.forward-headers-strategy: framework`, `server.compression.enabled: true`).
+  (`server.forward-headers-strategy: native`, `server.compression.enabled: true`).
 - Sem valor padrão para segredo. `PropriedadesDl` valida no start: `JWT_SECRET` com 32+ bytes, e-mail do admin
   válido, senha do admin forte no perfil prod. Falhou → a aplicação não sobe e diz qual variável falta.
 
@@ -101,7 +101,7 @@ O frontend liga cada chave ao campo da tela.
   fixo (mesmo tempo de resposta) e devolve a mesma mensagem genérica.
 - **Limites**: `LimitadorDeTentativas` em memória (janela deslizante com `ConcurrentHashMap`; limpeza periódica):
   login 5/min por IP+e-mail, cadastro 5/h por IP. Reportes: 10 por dia por autor contando no banco (fuso de
-  Brasília). IP = `request.getRemoteAddr()` (no prod, com `forward-headers-strategy`, já é o do cliente).
+  Brasília). IP = `request.getRemoteAddr()`; no prod, `forward-headers-strategy: native` (RemoteIpValve: só confia em proxy interno e lê o `X-Forwarded-For` da direita). Nunca `framework`: ele usa o 1º valor, que o cliente forja.
 - **Cabeçalhos**: CSP `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:
   https://tile.openstreetmap.org; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self';
   form-action 'self'; object-src 'none'` · `X-Frame-Options: DENY` · `Referrer-Policy: strict-origin-when-cross-origin`

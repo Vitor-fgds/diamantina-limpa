@@ -88,6 +88,10 @@ spring:
     activate:
       on-profile: prod
 server:
-  forward-headers-strategy: framework
+  # native = RemoteIpValve do Tomcat: só aceita X-Forwarded-* vindo de proxy interno (rede privada) e lê o IP da
+  # direita para a esquerda (o que o proxy acrescentou). "framework" pegava o 1º valor, que o cliente escolhe, e
+  # furava o limite de tentativas de login e cadastro. Se no Render o IP sair de um proxy da Cloudflare, defina
+  # SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER=CF-Connecting-IP (sem mudar código).
+  forward-headers-strategy: native
   compression:
     enabled: true

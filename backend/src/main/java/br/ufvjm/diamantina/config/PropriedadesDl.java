@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -26,7 +28,11 @@ public record PropriedadesDl(
     public record Admin(
             @NotBlank(message = "defina ADMIN_NOME") String nome,
             @NotBlank(message = "defina ADMIN_EMAIL") @Email(message = "ADMIN_EMAIL não é um e-mail válido") String email,
-            @NotBlank(message = "defina ADMIN_SENHA") String senha) {
+            // Mesma regra do cadastro (RN10): a conta mais poderosa não pode ter senha mais fraca que a de um cidadão.
+            @NotBlank(message = "defina ADMIN_SENHA")
+            @Size(min = 8, max = 72, message = "ADMIN_SENHA precisa ter de 8 a 72 caracteres")
+            @Pattern(regexp = "^(?=.*\\p{L})(?=.*\\d).+$", message = "ADMIN_SENHA precisa ter letras e números")
+            String senha) {
     }
 
     public PropriedadesDl {
