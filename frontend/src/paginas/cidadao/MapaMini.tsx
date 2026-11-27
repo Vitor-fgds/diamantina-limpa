@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
-import { Botao, Icone, PinReporte } from '../../design-system';
+import { Botao, Icone, PinReporte, type NomeIcone } from '../../design-system';
 import type { Coordenada } from '../../utils/geo';
 
 export interface MapaMiniProps {
@@ -19,13 +19,15 @@ export interface MapaMiniProps {
   rotuloPin?: string;
   /** Muda quando o mapa deve ir até a posição (ex.: "Usar minha localização"). */
   centralizar?: number;
+  /** Ícone do pino (o editor de ponto do administrador usa "local"). */
+  icone?: NomeIcone;
 }
 
 /** Pixels por passo das setas: 16 px ≈ 10 m no zoom 17, como no protótipo. */
 const PASSO = 16;
 const PASSO_LONGO = 64;
 
-export default function MapaMini({ modo, posicao, zoom, onMover, rotuloPin, centralizar = 0 }: MapaMiniProps) {
+export default function MapaMini({ modo, posicao, zoom, onMover, rotuloPin, centralizar = 0, icone = 'megafone' }: MapaMiniProps) {
   const editar = modo === 'editar';
   const [mapa, setMapa] = useState<L.Map | null>(null);
   const [, redesenhar] = useReducer((x: number) => x + 1, 0);
@@ -120,6 +122,7 @@ export default function MapaMini({ modo, posicao, zoom, onMover, rotuloPin, cent
             {editar ? (
               <PinReporte
                 aria-label={rotuloPin}
+                icone={icone}
                 arrastando={arrastando}
                 onPointerDown={apertar}
                 onPointerMove={mover}
@@ -129,7 +132,7 @@ export default function MapaMini({ modo, posicao, zoom, onMover, rotuloPin, cent
               />
             ) : (
               <span className="pin-reporte pin-reporte--estatico" aria-hidden="true">
-                <span className="pin-reporte__corpo"><Icone nome="megafone" /></span>
+                <span className="pin-reporte__corpo"><Icone nome={icone} /></span>
                 <span className="pin-reporte__ponta" />
               </span>
             )}

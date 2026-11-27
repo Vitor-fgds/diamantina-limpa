@@ -4,7 +4,7 @@ import { useSair, useSessao } from '../sessao/useSessao';
 
 const ITENS: ReadonlyArray<{ rotulo: string; href: string; icone: NomeIcone }> = [
   { rotulo: 'Painel', href: '/admin', icone: 'painel' },
-  { rotulo: 'Pontos', href: '/admin/pontos', icone: 'ponto' },
+  { rotulo: 'Pontos de coleta', href: '/admin/pontos', icone: 'local' },
   { rotulo: 'Rotas', href: '/admin/rotas', icone: 'rota' },
   { rotulo: 'Reportes', href: '/admin/reportes', icone: 'megafone' },
 ];

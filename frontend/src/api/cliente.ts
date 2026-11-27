@@ -24,6 +24,21 @@ const METODOS_SEGUROS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 let aoExpirar: (() => void) | null = null;
 
+/**
+ * As listas públicas vêm com Cache-Control de 5 minutos. Depois de uma escrita (salvar ponto, excluir rota...),
+ * este navegador ignora a cópia guardada por 5 minutos, para quem mudou ver a mudança na hora.
+ */
+const CACHE_HTTP_MS = 5 * 60 * 1000;
+const CHAVE_REVALIDAR = 'dl-revalidar-ate';
+
+/** Guardado no localStorage (só um horário) para valer também depois de recarregar e em outras abas. */
+function revalidarAte(): number {
+  try { return Number(localStorage.getItem(CHAVE_REVALIDAR)) || 0; } catch { return 0; }
+}
+function marcarEscrita(): void {
+  try { localStorage.setItem(CHAVE_REVALIDAR, String(Date.now() + CACHE_HTTP_MS)); } catch { /* sem armazenamento: vale o cache normal */ }
+}
+
 /** O App registra aqui o que fazer quando uma chamada fora de /api/auth recebe 401 (limpar a sessão e ir para /entrar). */
 export function definirAoExpirar(fn: (() => void) | null): void {
   aoExpirar = fn;
@@ -81,7 +96,8 @@ export async function requisitar<T>(caminho: string, { metodo = 'GET', corpo, si
       const token = await garantirCsrf(forcarCsrf);
       if (token) cabecalhos.set('X-XSRF-TOKEN', token);
     }
-    return { method: metodo, headers: cabecalhos, body, credentials: 'same-origin', signal };
+    const cache: RequestCache | undefined = METODOS_SEGUROS.has(metodo) && Date.now() < revalidarAte() ? 'no-cache' : undefined;
+    return { method: metodo, headers: cabecalhos, body, credentials: 'same-origin', signal, ...(cache ? { cache } : {}) };
   };
 
   let resposta: Response;
@@ -101,6 +117,7 @@ export async function requisitar<T>(caminho: string, { metodo = 'GET', corpo, si
     if (resposta.status === 401 && !caminho.startsWith('/api/auth/')) aoExpirar?.();
     throw new ErroApi(await lerProblema(resposta));
   }
+  if (!METODOS_SEGUROS.has(metodo)) marcarEscrita();
   if (resposta.status === 204) return undefined as T;
   const tipo = resposta.headers.get('Content-Type') ?? '';
   return (tipo.includes('json') ? await resposta.json() : undefined) as T;

@@ -50,6 +50,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Guarda de rota (Proxy) | `frontend/src/sessao/RotaProtegida.tsx` | Um ponto só decide quem entra em cada área; as páginas não repetem a checagem |
 | View model (Presentation Model) | `frontend/src/paginas/publico/modelos.ts`, `paginas/cidadao/modelos.ts` | As telas recebem textos e links prontos de funções puras; o JSX só desenha e a lógica é testada sem navegador |
 | Estado na URL (máquina de estados pura) | `frontend/src/paginas/mapa/filtros.ts` | `lerFiltros` → transição (`selecionarPonto`, `alternarTipo`...) → `escreverFiltros`; o link é compartilhável e o voltar do navegador desfaz |
+| Reducer + validador puro | `frontend/src/paginas/admin/modelos.ts` (`redutorPonto`, `validarPonto`, `redutorRota`, `validarRota`) | Formulários de ponto e rota com grupos dinâmicos (horários por tipo, trajeto clicado) num `useReducer`; a validação devolve erros por campo e a lista do resumo na ordem da página, e os 422 do servidor entram na mesma estrutura |
 | Carga sob demanda (Lazy Loading / Proxy virtual) | `frontend/src/rotas.tsx`, `paginas/mapa/PaginaMapa.tsx`, `paginas/cidadao/MapaMiniSobDemanda.tsx` | O mapa, as telas do cidadão (formulários) e o Leaflet (156 KB) só baixam quando usados; se o mapa pequeno falhar, um aviso ocupa o lugar dele (Error Boundary) |
 
 ## 5. Refatorações
@@ -57,6 +58,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Fase | O que mudou | Motivo | Resultado |
 |---|---|---|---|
 | 09 | Telas do cidadão (react-hook-form + zod) passaram a carregar sob demanda em `rotas.tsx` | O pacote do Início passou de 500 KB e o Vite avisou | Pacote principal 566 → 416 KB |
+| 10 | Cliente da API passou a revalidar os GETs por 5 min depois de uma escrita (`cache: 'no-cache'`) | Depois de salvar, a lista e o mapa vinham da cópia de 5 min do navegador (`Cache-Control` público) | Ponto, rota e situação aparecem na hora para quem mudou |
 | 09 | `.pagina-form` deixou de zerar o recuo lateral de `.conteudo` (vinha do protótipo) | Entrar e Criar conta encostavam na borda do celular | Margem de 16 px de 320 a 1920 px |
 
 ## 6. Segurança (OWASP Top 10)
@@ -87,12 +89,14 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
 | Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
 | Unidade do frontend | Vitest | Utilitários (formatação, distância, Como chegar, busca, validações), `voltarSeguro` e destino depois de entrar | 25 |
-| Cliente da API | Vitest (`fetch` simulado) | `X-XSRF-TOKEN`, pedido de `/api/auth/csrf`, ProblemDetail → `ErroApi`, 401 → sessão expirada, nova tentativa com token velho, falha de rede | 7 |
+| Cliente da API | Vitest (`fetch` simulado) | `X-XSRF-TOKEN`, pedido de `/api/auth/csrf`, ProblemDetail → `ErroApi`, 401 → sessão expirada, nova tentativa com token velho, falha de rede, revalidação após escrita | 8 |
 | Rotas | Vitest + Testing Library (`createMemoryRouter`) | Visitante → `/entrar?voltar=`, cidadão no admin → 404, admin com menu, 404 pública, `/mapa/rota/:id` | 8 |
 | Telas públicas | Vitest + Testing Library (`fetch` simulado) | Cartões dos tipos, caminhão de hoje, página de tipo, sugestões e resultado da busca; teclado nas sugestões (setas, Esc, Enter), "Nada encontrado" | 6 |
 | Filtros do mapa | Vitest | URL ↔ estado (padrões, inválidos, `tipos=` vazio), transições, rótulo do pino, títulos, enquadramento | 12 |
 | Tela do mapa | Vitest + Testing Library (Leaflet simulado) | Lista e inativo, chips e voltar do navegador, detalhe do ponto (Como chegar, Reportar aqui), rota, Perto de mim negado e longe | 6 |
 | Telas do cidadão | Vitest + Testing Library (`fetch` e mapa simulados) | Regras e mensagens da conta e do reporte, corpo multipart, resumo e linha do tempo; login com erro e voltar, sessão expirada, e-mail em uso no campo, reporte em 4 etapas (foto recusada, texto mantido ao voltar, envio), reporte de outra pessoa → 404 | 10 |
+| Lógica do admin | Vitest | Mensagens e ordem de `validarPonto`/`validarRota`, 422 do servidor nos campos, redutores (horários, trajeto, bairros do trajeto), corpo do envio, filtros ↔ URL, contadores | 10 |
+| Telas do admin | Vitest + Testing Library (`fetch` e mapa simulados) | Inativar com diálogo e foco no "Reativar", busca e "Limpar filtros", resumo de erros com foco e 422 no campo, resolver com observação, confirmação ao sair com mudanças, 404 do admin | 6 |
 
 ## 8. Usabilidade e acessibilidade
 
@@ -161,6 +165,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: regras dos formulários num `superRefine` do zod (as mensagens do protótipo valem sempre, inclusive "as senhas não são iguais"); um só formulário para as 4 etapas, então voltar não perde nada; mapa pequeno compartilhado entre reporte e detalhe.
 - Problemas e soluções: o React Compiler barrou `handleSubmit` criado no render (passou para dentro do evento); o pacote principal passou de 500 KB (telas do cidadão sob demanda).
 - Claude Code: Sonnet; protótipo lido pelo Playwright; roteiro criar conta → reportar com foto → meus reportes → sair → entrar conferido em 390 e 1440 px.
+
+### Fase 10 — Área do administrador (27/11)
+- Entregue: Painel, Pontos (busca e filtros na URL, inativar/reativar), formulário de ponto (mapa, horários por tipo, resumo de erros), Rotas (excluir), editor de rota (cliques, desfazer, limpar, linha ao vivo no traço do tipo, Enter no mapa), Reportes (filtros) e detalhe (autor, foto, mapa, resolver com observação).
+- Decisões: formulários com `useReducer` e validadores puros do protótipo (em vez de react-hook-form); 422 do servidor no mesmo resumo; confirmação ao sair com mudanças; foco levado ao novo botão quando o antigo some.
+- Problemas e soluções: depois de salvar, as listas vinham do cache HTTP de 5 min; o cliente passou a revalidar por 5 min após uma escrita.
+- Claude Code: Plan Mode; telas comparadas com o protótipo em 390 e 1440 px pelo Playwright; revisão web-design-guidelines.
 
 ## 10. Limitações e próximos passos
 
