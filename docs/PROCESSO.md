@@ -48,15 +48,16 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Provider/Context | `frontend/src/avisos/ProvedorAvisos.tsx`, `Provedores.tsx` | Aviso flutuante e dados ficam disponíveis a qualquer página sem passar props |
 | Observer (cache do TanStack Query) | `frontend/src/api/publico.ts`, `sessao/useSessao.ts` | Telas assinam a mesma chave (`sessao`, `pontos`); mudou o cache, todas se atualizam |
 | Guarda de rota (Proxy) | `frontend/src/sessao/RotaProtegida.tsx` | Um ponto só decide quem entra em cada área; as páginas não repetem a checagem |
-| View model (Presentation Model) | `frontend/src/paginas/publico/modelos.ts` | As telas recebem textos e links prontos de funções puras; o JSX só desenha e a lógica é testada sem navegador |
+| View model (Presentation Model) | `frontend/src/paginas/publico/modelos.ts`, `paginas/cidadao/modelos.ts` | As telas recebem textos e links prontos de funções puras; o JSX só desenha e a lógica é testada sem navegador |
 | Estado na URL (máquina de estados pura) | `frontend/src/paginas/mapa/filtros.ts` | `lerFiltros` → transição (`selecionarPonto`, `alternarTipo`...) → `escreverFiltros`; o link é compartilhável e o voltar do navegador desfaz |
-| Carga sob demanda (Lazy Loading / Proxy virtual) | `frontend/src/rotas.tsx`, `paginas/mapa/PaginaMapa.tsx` | A página do mapa e, dentro dela, o Leaflet (156 KB) só baixam quando usados; a lista aparece antes do mapa |
+| Carga sob demanda (Lazy Loading / Proxy virtual) | `frontend/src/rotas.tsx`, `paginas/mapa/PaginaMapa.tsx`, `paginas/cidadao/MapaMiniSobDemanda.tsx` | O mapa, as telas do cidadão (formulários) e o Leaflet (156 KB) só baixam quando usados; se o mapa pequeno falhar, um aviso ocupa o lugar dele (Error Boundary) |
 
 ## 5. Refatorações
 
 | Fase | O que mudou | Motivo | Resultado |
 |---|---|---|---|
-| <!-- ex.: 11 --> | | | |
+| 09 | Telas do cidadão (react-hook-form + zod) passaram a carregar sob demanda em `rotas.tsx` | O pacote do Início passou de 500 KB e o Vite avisou | Pacote principal 566 → 416 KB |
+| 09 | `.pagina-form` deixou de zerar o recuo lateral de `.conteudo` (vinha do protótipo) | Entrar e Criar conta encostavam na borda do celular | Margem de 16 px de 320 a 1920 px |
 
 ## 6. Segurança (OWASP Top 10)
 
@@ -85,12 +86,13 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
 | Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415 | 7 |
-| Unidade do frontend | Vitest | Utilitários (formatação, distância, Como chegar, busca, validações) e `voltarSeguro` | 23 |
+| Unidade do frontend | Vitest | Utilitários (formatação, distância, Como chegar, busca, validações), `voltarSeguro` e destino depois de entrar | 25 |
 | Cliente da API | Vitest (`fetch` simulado) | `X-XSRF-TOKEN`, pedido de `/api/auth/csrf`, ProblemDetail → `ErroApi`, 401 → sessão expirada, nova tentativa com token velho, falha de rede | 7 |
 | Rotas | Vitest + Testing Library (`createMemoryRouter`) | Visitante → `/entrar?voltar=`, cidadão no admin → 404, admin com menu, 404 pública, `/mapa/rota/:id` | 8 |
 | Telas públicas | Vitest + Testing Library (`fetch` simulado) | Cartões dos tipos, caminhão de hoje, página de tipo, sugestões e resultado da busca; teclado nas sugestões (setas, Esc, Enter), "Nada encontrado" | 6 |
 | Filtros do mapa | Vitest | URL ↔ estado (padrões, inválidos, `tipos=` vazio), transições, rótulo do pino, títulos, enquadramento | 12 |
 | Tela do mapa | Vitest + Testing Library (Leaflet simulado) | Lista e inativo, chips e voltar do navegador, detalhe do ponto (Como chegar, Reportar aqui), rota, Perto de mim negado e longe | 6 |
+| Telas do cidadão | Vitest + Testing Library (`fetch` e mapa simulados) | Regras e mensagens da conta e do reporte, corpo multipart, resumo e linha do tempo; login com erro e voltar, sessão expirada, e-mail em uso no campo, reporte em 4 etapas (foto recusada, texto mantido ao voltar, envio), reporte de outra pessoa → 404 | 10 |
 
 ## 8. Usabilidade e acessibilidade
 
@@ -153,6 +155,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: pinos são botões do design system numa camada sobre o Leaflet (teclado e leitor de tela); a lista do painel é o equivalente do mapa; o Leaflet fica num segundo nível de carga sob demanda, com "Tentar de novo" se falhar.
 - Problemas e soluções: o enquadramento animado era cortado pelo redimensionamento inicial (passou a ser sem animação, como no protótipo); a legenda cobria pinos (a folga direita mede a legenda); o React Compiler barrou um `lazy` criado no render (trocado por `use()` com promessa que se refaz após falha).
 - Claude Code: Plan Mode (Opus no plano, Sonnet na execução); protótipo lido pelo Playwright.
+
+### Fase 09 — Conta e reportes do cidadão (27/11)
+- Entregue: Entrar (avisos de saída, sessão expirada e motivo do voltar), Criar conta (requisitos ao vivo, erros do servidor nos campos), Reportar (4 etapas no celular, página única no computador, local por arrasto, toque, setas ou localização, foto com prévia), sucesso com protocolo, Meus reportes e detalhe com linha do tempo, foto e mapa.
+- Decisões: regras dos formulários num `superRefine` do zod (as mensagens do protótipo valem sempre, inclusive "as senhas não são iguais"); um só formulário para as 4 etapas, então voltar não perde nada; mapa pequeno compartilhado entre reporte e detalhe.
+- Problemas e soluções: o React Compiler barrou `handleSubmit` criado no render (passou para dentro do evento); o pacote principal passou de 500 KB (telas do cidadão sob demanda).
+- Claude Code: Sonnet; protótipo lido pelo Playwright; roteiro criar conta → reportar com foto → meus reportes → sair → entrar conferido em 390 e 1440 px.
 
 ## 10. Limitações e próximos passos
 

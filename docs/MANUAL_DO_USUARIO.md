@@ -67,13 +67,41 @@ Se der errado: sem permissão, libere a localização nas configurações do nav
 ## Para quem tem conta
 
 ### Criar conta e entrar
-<!-- Fase 9 -->
+Com a conta você reporta problemas e acompanha cada um deles.
+
+1. Toque em **Entrar** no alto da tela. Sem conta, toque em **Criar conta**.
+2. Escreva nome, e-mail e senha. A lista **A senha precisa ter:** marca cada regra cumprida.
+3. Repita a senha e toque em **Criar conta**. Você já entra na conta.
+4. Nas próximas vezes, escreva e-mail e senha e toque em **Entrar**.
+
+![Criar conta](manual/img/07-criar-conta.png)
+
+Se der errado: "E-mail ou senha incorretos." pede para conferir os dois. Depois de 60 minutos sem uso, a sessão expira: entre de novo e você volta para onde estava.
 
 ### Reportar um problema
-<!-- Fase 9 -->
+Conte para a prefeitura sobre lixo acumulado, lixeira quebrada ou descarte irregular.
+
+1. No menu, toque em **Reportar** (ou em **Reportar problema aqui**, no ponto do mapa, que já traz o local).
+2. Arraste o marcador até o local ou toque no mapa. Também dá para tocar em **Usar minha localização**.
+3. Escolha o tipo do problema.
+4. Descreva o que aconteceu, com um ponto de referência (de 10 a 500 caracteres).
+5. Se quiser, toque em **Escolher foto** ou **Tirar foto**.
+6. Toque em **Enviar reporte** e guarde o número do protocolo.
+
+No celular, cada passo tem uma tela: use **Continuar** e **Voltar**, sem perder o que já escreveu. Só você vê o seu reporte; ele não aparece no mapa público.
+
+![Reportar problema](manual/img/08-reportar.png)
+
+Se der errado: a foto precisa ser JPG, PNG ou WebP de até 5 MB. O local precisa ficar em Diamantina.
 
 ### Acompanhar os seus reportes
-<!-- Fase 9 -->
+Veja se cada reporte ainda está aberto ou já foi resolvido.
+
+1. Toque no seu nome no alto da tela e em **Meus reportes**.
+2. Toque no tipo do reporte para ver o detalhe: descrição, andamento, foto e local.
+3. Quando a prefeitura resolver, o selo muda para **Resolvido** e aparece a data.
+
+![Meus reportes](manual/img/09-meus-reportes.png)
 
 ## Para o administrador
 

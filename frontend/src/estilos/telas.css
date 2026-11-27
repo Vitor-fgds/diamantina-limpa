@@ -206,7 +206,7 @@
 }
 
 /* ===== Tela: entrar, criar conta, reportar problema, meus reportes e detalhe ===== */
-.pagina-form { padding: var(--espaco-5) 0 var(--espaco-7); }
+.pagina-form { padding-top: var(--espaco-5); padding-bottom: var(--espaco-7); } /* só topo e base: o recuo lateral vem de .conteudo */
 .form-estreito { width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--espaco-4); }
 .form-caixa { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); background: var(--cor-superficie); border: var(--borda-1) solid var(--cor-linha); }
 .demo { border: var(--borda-1) dashed var(--cor-borda-campo); padding: var(--espaco-3); font: var(--texto-apoio); }
