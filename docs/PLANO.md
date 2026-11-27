@@ -14,8 +14,11 @@ CSS do protótipo, fontes, 40 ícones, logos, textos das páginas estáticas e u
 | 3 | Fase 5 — API de reportes | Fase 6 — Base do frontend |
 | 4 | Fase 7 — Telas públicas | Fase 8 — Mapa |
 | 5 | Fase 9 — Conta e reportes do cidadão | Fase 10 — Área do administrador |
-| 6 | Fase 11 — Revisão de segurança, acessibilidade e responsividade | **Piloto do SUS** (manual, 3 a 5 pessoas) |
-| 7 | Fase 12 — Ajustes do piloto e produção | Fase 13 — Render |
+| 6 | Fase 11 — Revisão de segurança, acessibilidade e responsividade | Fase 12 — Produção |
+| 7 | Fase 13 — Render | Folga para correções |
+
+O teste SUS com usuários não faz parte do plano: é aplicado depois da Fase 13, no endereço público
+(roteiro em `docs/usabilidade/TESTE_SUS.md`, nota com `node scripts/sus.mjs`).
 
 Atrasou? As fases 11 a 13 não podem ser cortadas. Se faltar fôlego, a Fase 10 entrega primeiro Reportes e
 Pontos e deixa o editor de rotas para o começo da 11.
@@ -64,7 +67,7 @@ claude                              # na raiz do repositório
 | `dl-identidade` (projeto) | Telas fiéis ao protótipo, tom de voz, mapa de linhas | 6–10, 12 |
 | `react-padroes` (projeto) | Rotas, dados, formulários, responsivo, acessibilidade | 6–10, 12 |
 | `mapa-leaflet` (projeto) | Mapa com pinos, rotas, filtros, "Perto de mim", editores | 8–10 |
-| `usabilidade-sus` (projeto) | Heurísticas, checklist responsivo, piloto do SUS | 7–12 |
+| `usabilidade-sus` (projeto) | Heurísticas, checklist responsivo, auditoria (o teste SUS vem depois do plano) | 7–11 |
 | `render-deploy` (projeto) | Render sem pegadinhas (plano gratuito, banco, porta, `render.yaml`) | 12, 13 |
 | `context7` | Documentação atual (Boot 4, Security 7, React Router 8, Vite 8, zod 4) | 1–13 |
 | `security-guidance` | Alerta de código inseguro enquanto edita | 3–13 |
@@ -248,20 +251,15 @@ Use a skill usabilidade-sus (seção Auditoria). Com o Playwright MCP, percorra 
 Use o agente code-simplifier nas pastas backend/.../reporte, backend/.../seguranca e frontend/src/paginas/mapa; não mude comportamento. Registre as refatorações em docs/PROCESSO.md. Rode os testes no fim.
 ```
 
-**Depois da fase: piloto do SUS (você, 1 a 2 horas).** Siga `docs/usabilidade/TESTE_SUS.md` com 3 a 5
-pessoas que não participaram do projeto, anote os problemas e preencha `docs/usabilidade/resultados.csv`.
-`node scripts/sus.mjs` dá a nota. Meta: 80 ou mais.
-
 ---
 
-## [ ] Fase 12 — Ajustes do piloto e produção · `fase/12-producao` · Sonnet
+## [ ] Fase 12 — Produção · `fase/12-producao` · Sonnet
 
 ```
-Fase 12. Use as skills usabilidade-sus, docker-ambiente, spring-api-padroes, documentacao e render-deploy (só a parte que vale para Docker).
-1. Corrija os problemas do piloto listados em docs/usabilidade/TESTE_SUS.md (seção Resultados) e registre em docs/PROCESSO.md com a nota obtida.
-2. Produção: Dockerfile multi-stage na raiz e docker-compose.yml (db + app) da skill docker-ambiente; Spring servindo o build do React com fallback da SPA; perfil prod (sem Swagger, HSTS, cookie Secure configurável, server.port=${PORT:24080}, forward-headers-strategy=native, compressão, cache longo em /assets).
-3. docs/produto/README.md (vira o README da main): início rápido só com Git e Docker, Windows e Linux/macOS, contas de demonstração, solução de problemas. Revise scripts/publicar/main.txt.
-4. Manual: capture com o Playwright as telas da seção Capturas da skill documentacao (390 px) em docs/manual/img/ e complete docs/MANUAL_DO_USUARIO.md. Complete docs/PROCESSO.md (todas as seções).
+Fase 12. Use as skills docker-ambiente, spring-api-padroes, documentacao e render-deploy (só a parte que vale para Docker).
+1. Produção: Dockerfile multi-stage na raiz e docker-compose.yml (db + app) da skill docker-ambiente; Spring servindo o build do React com fallback da SPA; perfil prod (sem Swagger, HSTS, cookie Secure configurável, server.port=${PORT:24080}, forward-headers-strategy=native, compressão, cache longo em /assets).
+2. docs/produto/README.md (vira o README da main): início rápido só com Git e Docker, Windows e Linux/macOS, contas de demonstração, solução de problemas. Revise scripts/publicar/main.txt.
+3. Manual: capture com o Playwright as telas da seção Capturas da skill documentacao (390 px) em docs/manual/img/ e complete docs/MANUAL_DO_USUARIO.md. Complete docs/PROCESSO.md (todas as seções).
 Validação obrigatória: docker compose stop; depois, num projeto isolado e banco zerado, docker compose -f docker-compose.yml -p dl-teste --env-file .env up -d --build. Os dois containers ficam healthy; http://localhost:24080 abre o Início; login do admin; reporte com foto; frontend e backend com testes passando. No fim: docker compose -p dl-teste down -v (só o projeto de teste). Liste o que eu devo testar à mão.
 ```
 
@@ -291,13 +289,12 @@ Não use a CLI do Render nem faça push.
 
 **Depois do merge** (você): `bash scripts/publicar.sh main && git push origin main` e siga
 `deploy/render/README.md`. Verifique no endereço público: mapa, login, reporte com foto, HTTPS (cadeado),
-sessão que expira após 60 min parada. Faça o teste SUS final no endereço público (abra o site 2 minutos antes: no
-plano gratuito ele adormece).
+sessão que expira após 60 min parada.
 
 ---
 
 ## Entrega dos documentos
 
-Ao final, `docs/PROCESSO.md` (processo, padrões, refatorações, segurança, testes, SUS) e
+Ao final, `docs/PROCESSO.md` (processo, padrões, refatorações, segurança, testes) e
 `docs/MANUAL_DO_USUARIO.md` (com imagens em `docs/manual/img/`) estão prontos para converter em PDF.
 Exemplo com Pandoc: `pandoc docs/MANUAL_DO_USUARIO.md -o manual.pdf --resource-path=docs`.

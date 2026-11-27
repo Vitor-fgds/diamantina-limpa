@@ -105,7 +105,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 
 ## 8. Usabilidade e acessibilidade
 
-<!-- Fase 11: problemas da auditoria (gravidade · tela · correção). Fase 12: nota do piloto do SUS, participantes, tarefas, principais problemas e correções. Fase 13: nota do teste final, se houver. -->
+<!-- Fase 11: problemas da auditoria (gravidade · tela · correção). Depois do plano: nota do teste SUS, participantes, tarefas, principais problemas e correções. -->
 
 ## 9. Diário das fases
 

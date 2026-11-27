@@ -1,6 +1,6 @@
 ---
 name: usabilidade-sus
-description: Garantir boa nota no teste SUS (System Usability Scale) e responsividade completa no Diamantina Limpa — checklist de usabilidade por tela, auditoria com Playwright em várias larguras, zoom e teclado, e condução do piloto com usuários. Use ao construir telas (fases 7–10), na revisão (Fase 11) e nos ajustes do piloto (Fase 12).
+description: Garantir boa nota no teste SUS (System Usability Scale) e responsividade completa no Diamantina Limpa — checklist de usabilidade por tela, auditoria com Playwright em várias larguras, zoom e teclado, e condução do piloto com usuários. Use ao construir telas (fases 7–10), na revisão (Fase 11) e no teste com usuários depois do plano.
 ---
 
 # Usabilidade e SUS
@@ -48,10 +48,10 @@ ou mais perguntas (Q1–Q10 em `docs/usabilidade/TESTE_SUS.md`).
 6. Classifique: **alta** (impede a tarefa), **média** (atrasa ou confunde), **baixa** (incômodo). Corrija alta e
    média; registre tudo em `docs/PROCESSO.md` §8.
 
-## Piloto com pessoas (entre as fases 11 e 12)
+## Teste com pessoas (depois da Fase 13, fora do plano)
 
 Roteiro, tarefas, questionário e cálculo: `docs/usabilidade/TESTE_SUS.md`; respostas em
-`docs/usabilidade/resultados.csv`; nota com `node scripts/sus.mjs`. Na Fase 12, leia a seção "Resultados" e
-corrija os problemas altos e médios antes da produção.
+`docs/usabilidade/resultados.csv`; nota com `node scripts/sus.mjs`. Depois do teste, leia a seção "Resultados",
+corrija os problemas altos e médios e registre a nota em `docs/PROCESSO.md` §8.
 
 Lembrete: "Perto de mim" e "Usar minha localização" só funcionam em `https://` ou `http://localhost`.
