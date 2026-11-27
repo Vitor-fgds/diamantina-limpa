@@ -19,3 +19,12 @@ export function useRotas() {
 export function useItens() {
   return useQuery({ queryKey: chaves.itens, queryFn: ({ signal }) => api.get<ItemDescarte[]>('/api/itens', signal), staleTime: CINCO_MINUTOS });
 }
+
+/** Junta o estado de várias listas: carregando se alguma carrega, erro se alguma falhou, e um "Tentar de novo" só para as que falharam. */
+export function estadoDe(...consultas: ReadonlyArray<{ isPending: boolean; isError: boolean; refetch: () => unknown }>) {
+  return {
+    carregando: consultas.some((c) => c.isPending && !c.isError),
+    erro: consultas.some((c) => c.isError),
+    tentar: () => { for (const c of consultas) if (c.isError) void c.refetch(); },
+  };
+}

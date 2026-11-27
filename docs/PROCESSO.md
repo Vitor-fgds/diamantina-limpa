@@ -48,6 +48,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Provider/Context | `frontend/src/avisos/ProvedorAvisos.tsx`, `Provedores.tsx` | Aviso flutuante e dados ficam disponíveis a qualquer página sem passar props |
 | Observer (cache do TanStack Query) | `frontend/src/api/publico.ts`, `sessao/useSessao.ts` | Telas assinam a mesma chave (`sessao`, `pontos`); mudou o cache, todas se atualizam |
 | Guarda de rota (Proxy) | `frontend/src/sessao/RotaProtegida.tsx` | Um ponto só decide quem entra em cada área; as páginas não repetem a checagem |
+| View model (Presentation Model) | `frontend/src/paginas/publico/modelos.ts` | As telas recebem textos e links prontos de funções puras; o JSX só desenha e a lógica é testada sem navegador |
 
 ## 5. Refatorações
 
@@ -85,6 +86,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | Unidade do frontend | Vitest | Utilitários (formatação, distância, busca, validações) e `voltarSeguro` | 22 |
 | Cliente da API | Vitest (`fetch` simulado) | `X-XSRF-TOKEN`, pedido de `/api/auth/csrf`, ProblemDetail → `ErroApi`, 401 → sessão expirada, nova tentativa com token velho, falha de rede | 7 |
 | Rotas | Vitest + Testing Library (`createMemoryRouter`) | Visitante → `/entrar?voltar=`, cidadão no admin → 404, admin com menu, 404 pública, `/mapa/rota/:id` | 8 |
+| Telas públicas | Vitest + Testing Library (`fetch` simulado) | Cartões dos tipos, caminhão de hoje, página de tipo, sugestões e resultado da busca; teclado nas sugestões (setas, Esc, Enter), "Nada encontrado" | 6 |
 
 ## 8. Usabilidade e acessibilidade
 
@@ -135,6 +137,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Decisões: o cliente tenta de novo uma vez quando o token CSRF está velho (trocado no login); erros 4xx não são repetidos pelo TanStack Query.
 - Problemas e soluções: no StrictMode o efeito de foco rodava duas vezes e focava o h1 na primeira carga; ao sair, a guarda mandava para `/entrar?voltar=` antes da navegação (o router usa transições) e passou a navegar com `flushSync` antes de limpar a sessão; `.conteudo` e `.secao` no mesmo elemento zeravam a margem lateral.
 - Claude Code: Sonnet; sem correção humana.
+
+### Fase 07 — Telas públicas (27/11)
+- Entregue: Início (busca com sugestões, caminhão de hoje, cartões dos tipos, como funciona), página de cada tipo e "Onde descarto isso?" com resultado, "Nada encontrado" e "Mais buscados", todas com dados da API e estados de carregando e erro.
+- Decisões: a busca roda no aparelho sobre `GET /api/itens` e o termo fica na URL (`?q=`), então voltar refaz a busca; listas do cadastro seguem a ordem do id, como no protótipo.
+- Problemas e soluções: a regra que nega a leitura do protótipo também bloqueava o `sed`; os trechos foram lidos pelo servidor local (`npx serve`). No jsdom, `scrollTo` foi simulado no setup dos testes.
+- Claude Code: Sonnet; 1 decisão humana (como ler o protótipo).
 
 ## 10. Limitações e próximos passos
 
