@@ -24,6 +24,8 @@ export default defineConfig({
     // O Spring Boot serve estes arquivos (Fase 12 copia dist/ para o JAR).
     outDir: 'dist',
     sourcemap: false,
+    // Fontes sempre como arquivo: embutidas em data: seriam barradas pela CSP (font-src 'self').
+    assetsInlineLimit: (arquivo) => (/\.woff2?$/.test(arquivo) ? false : undefined),
   },
   test: {
     environment: 'jsdom',

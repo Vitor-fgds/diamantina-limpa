@@ -5,6 +5,7 @@ frontend
 Dockerfile
 .dockerignore
 render.yaml
+deploy/render/README.md
 docker-compose.yml
 .env.producao.example .env.example
 .gitignore
