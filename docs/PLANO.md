@@ -231,7 +231,7 @@ criar rota, resolver um reporte e ver o resultado em "Meus reportes" do cidadão
 
 ---
 
-## [ ] Fase 11 — Revisão de segurança, acessibilidade e responsividade · `fase/11-revisao` · Sonnet
+## [x] Fase 11 — Revisão de segurança, acessibilidade e responsividade · `fase/11-revisao` · Sonnet
 
 Rode em sessões separadas (`/clear` entre elas) e peça correção só do que for real:
 

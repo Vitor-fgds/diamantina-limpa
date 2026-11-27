@@ -177,6 +177,12 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 - Problemas e soluções: depois de salvar, as listas vinham do cache HTTP de 5 min; o cliente passou a revalidar por 5 min após uma escrita.
 - Claude Code: Plan Mode; telas comparadas com o protótipo em 390 e 1440 px pelo Playwright; revisão web-design-guidelines.
 
+### Fase 11 — Revisão (27/11)
+- Entregue: auditoria de padrões inseguros (IP real atrás do proxy, regra de senha no `ADMIN_SENHA`), dica da observação ao resolver corrigida, simplificação de `reporte/`, `seguranca/` e `paginas/mapa/`.
+- Decisões: perfil prod com `forward-headers-strategy: native` (só confia em proxy interno); refatorações sem mudar comportamento, conferidas pelo diff e pelos testes.
+- Problemas e soluções: com `framework`, trocar o `X-Forwarded-For` driblava o limite de login; novo teste em Tomcat real cobre o caso.
+- Claude Code: Sonnet, sem Plan Mode; dois agentes code-simplifier em paralelo (backend e frontend), diffs revistos antes do commit.
+
 ## 10. Limitações e próximos passos
 
 <!-- Fase 12: o que ficou de fora (de docs/REQUISITOS.md) e o que faria a seguir. -->
