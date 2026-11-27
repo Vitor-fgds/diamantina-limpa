@@ -10,7 +10,8 @@ import type { Ponto, Rota } from '../../tipos/api';
 import { pontosMaisPerto } from '../../utils/geo';
 import ConteudoPainel from './ConteudoPainel';
 import {
-  alternarPerto, alternarTipo, escreverFiltros, idLinkPonto, idLinkRota, lerFiltros, mudarModo, resumoLista, resumoPerto, selecionarPonto, tituloLista, voltarLista,
+  alternarPerto, alternarTipo, escreverFiltros, idLinkPonto, idLinkRota, lerFiltros, mudarModo, pontoEscolhido, resumoLista, resumoPerto, rotaEscolhida, selecionarPonto,
+  tituloLista, voltarLista,
   type EstadoMapa, type ModoMapa,
 } from './filtros';
 import type { MapaLeafletProps } from './MapaLeaflet';
@@ -73,8 +74,8 @@ export default function PaginaMapa() {
   const voce = perto?.estado === 'ok' ? perto : null;
   const pertoLista = useMemo(() => (voce ? pontosMaisPerto(voce, pontos, estado.tipos) : NENHUM), [voce, pontos, estado.tipos]);
 
-  const pontoSel = estado.ponto !== null ? pontos.find((p) => p.id === estado.ponto) : undefined;
-  const rotaSel = estado.rota !== null ? rotas.find((r) => r.id === estado.rota) : undefined;
+  const pontoSel = pontoEscolhido(estado, pontos);
+  const rotaSel = rotaEscolhida(estado, rotas);
 
   // Painel inferior (celular): começa recolhido; abre até o meio ao escolher ponto, rota ou "Perto de mim".
   const comFoco = estado.ponto !== null || estado.rota !== null || estado.perto;
@@ -106,11 +107,19 @@ export default function PaginaMapa() {
 
   let titulo: string;
   let resumo: string | null = null;
-  if (dados.carregando || dados.erro) titulo = 'Pontos de coleta';
-  else if (pontoSel) titulo = pontoSel.nome;
-  else if (rotaSel) titulo = rotaSel.nome;
-  else if (estado.perto) { titulo = 'Perto de você'; resumo = voce ? resumoPerto(pertoLista.length, estado.tipos) : null; }
-  else { titulo = tituloLista(estado.modo, estado.tipos, pontos, rotas); resumo = resumoLista(estado.tipos); }
+  if (dados.carregando || dados.erro) {
+    titulo = 'Pontos de coleta';
+  } else if (pontoSel) {
+    titulo = pontoSel.nome;
+  } else if (rotaSel) {
+    titulo = rotaSel.nome;
+  } else if (estado.perto) {
+    titulo = 'Perto de você';
+    if (voce) resumo = resumoPerto(pertoLista.length, estado.tipos);
+  } else {
+    titulo = tituloLista(estado.modo, estado.tipos, pontos, rotas);
+    resumo = resumoLista(estado.tipos);
+  }
 
   const nenhum = estado.tipos.length === 0;
 

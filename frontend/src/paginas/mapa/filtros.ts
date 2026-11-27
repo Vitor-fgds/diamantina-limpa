@@ -24,7 +24,8 @@ function lerId(valor: string | null): number | null {
   return Number.isSafeInteger(n) && n > 0 ? n : null;
 }
 
-function emOrdem(tipos: Iterable<string>): TipoColeta[] {
+/** Só os tipos conhecidos, na ordem de ORDEM_TIPOS. */
+export function emOrdem(tipos: Iterable<string>): TipoColeta[] {
   const s = new Set(tipos);
   return ORDEM_TIPOS.filter((t) => s.has(t));
 }
@@ -34,10 +35,14 @@ export function lerFiltros(params: URLSearchParams): EstadoMapa {
   const brutoTipos = params.get('tipos');
   const tipos = brutoTipos === null ? [...ORDEM_TIPOS] : emOrdem(brutoTipos.split(','));
   const rota = lerId(params.get('rota'));
+  // A rota vale mais que o ponto; um id escolhido define o modo (por isso nunca sobra ponto em rotas, nem rota em pontos).
   const ponto = rota === null ? lerId(params.get('ponto')) : null;
-  const modo: ModoMapa = rota !== null ? 'rotas' : ponto !== null ? 'pontos' : params.get('modo') === 'rotas' ? 'rotas' : 'pontos';
+  let modo: ModoMapa;
+  if (rota !== null) modo = 'rotas';
+  else if (ponto !== null) modo = 'pontos';
+  else modo = params.get('modo') === 'rotas' ? 'rotas' : 'pontos';
   const perto = modo === 'pontos' && params.get('perto') === '1';
-  return { modo, tipos, ponto: modo === 'pontos' ? ponto : null, rota: modo === 'rotas' ? rota : null, perto };
+  return { modo, tipos, ponto, rota, perto };
 }
 
 /** URL mínima: omite o que é padrão (modo pontos, todos os tipos). */
@@ -62,6 +67,15 @@ export function hrefMapa(e: EstadoMapa): string {
 export const idLinkPonto = (id: number) => `mapa-ponto-${id}`;
 export const idLinkRota = (id: number) => `mapa-rota-${id}`;
 
+/** Ponto e rota escolhidos na URL, se existem nos dados. */
+export function pontoEscolhido(e: EstadoMapa, pontos: ReadonlyArray<Ponto>): Ponto | undefined {
+  return e.ponto === null ? undefined : pontos.find((p) => p.id === e.ponto);
+}
+
+export function rotaEscolhida(e: EstadoMapa, rotas: ReadonlyArray<Rota>): Rota | undefined {
+  return e.rota === null ? undefined : rotas.find((r) => r.id === e.rota);
+}
+
 /* ---------- transições (iguais ao protótipo) ---------- */
 
 /** Abre o ponto (mantém o "Perto de mim", que dá a distância); se nenhum tipo dele está marcado, marca o primeiro. */
@@ -82,8 +96,8 @@ export function mudarModo(e: EstadoMapa, modo: ModoMapa): EstadoMapa {
 /** Marca ou desmarca um tipo; fecha o ponto ou a rota que deixou de aparecer. */
 export function alternarTipo(e: EstadoMapa, tipo: TipoColeta, marcado: boolean, dados: { pontos: ReadonlyArray<Ponto>; rotas: ReadonlyArray<Rota> }): EstadoMapa {
   const tipos = marcado ? emOrdem([...e.tipos, tipo]) : e.tipos.filter((t) => t !== tipo);
-  const p = e.ponto !== null ? dados.pontos.find((x) => x.id === e.ponto) : undefined;
-  const r = e.rota !== null ? dados.rotas.find((x) => x.id === e.rota) : undefined;
+  const p = pontoEscolhido(e, dados.pontos);
+  const r = rotaEscolhida(e, dados.rotas);
   return {
     ...e,
     tipos,
@@ -127,7 +141,7 @@ export function pino(p: Ponto, tipos: ReadonlyArray<TipoColeta>, selecionado: bo
 export function tituloLista(modo: ModoMapa, tipos: ReadonlyArray<TipoColeta>, pontos: ReadonlyArray<Ponto>, rotas: ReadonlyArray<Rota>): string {
   if (!tipos.length) return 'Nenhum tipo marcado';
   if (modo === 'rotas') {
-    const n = rotas.filter((r) => tipos.includes(r.tipo)).length;
+    const n = rotasVisiveis(rotas, tipos, null).length;
     return plural(n, 'rota do caminhão', 'rotas do caminhão');
   }
   const n = pontosVisiveis(pontos, tipos).filter((p) => p.ativo).length;
@@ -151,8 +165,8 @@ export function coordenadasAlvo(
   pertoLista: ReadonlyArray<{ ponto: Ponto }>,
 ): Array<[number, number]> {
   let c: Array<[number, number]> = [];
-  const pSel = e.ponto !== null ? pontos.find((p) => p.id === e.ponto) : undefined;
-  const rSel = e.rota !== null ? rotas.find((r) => r.id === e.rota) : undefined;
+  const pSel = pontoEscolhido(e, pontos);
+  const rSel = rotaEscolhida(e, rotas);
   if (perto && e.perto) c = [[perto.lat, perto.lng], ...pertoLista.map(({ ponto }): [number, number] => [ponto.lat, ponto.lng])];
   else if (pSel) c = [[pSel.lat, pSel.lng]];
   else if (rSel) c = [...rSel.trajeto];

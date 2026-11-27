@@ -2,14 +2,13 @@
 import { useNavigate } from 'react-router';
 import { Aviso, Botao, Carregando, EstadoVazio, Icone, Ligacao, MensagemErro, NOME_TIPO, SeloStatus, SeloTipo } from '../../design-system';
 import { ACESSO } from '../../conteudo/cidade';
-import { ORDEM_TIPOS } from '../../conteudo/tipos-coleta';
 import type { Ponto, Rota } from '../../tipos/api';
 import { formatarDias, formatarDistancia, formatarFaixa, formatarHorario, listarComE, maiuscula } from '../../utils/formatar';
 import { distanciaMetros, linkComoChegar } from '../../utils/geo';
-import { hrefMapa, idLinkPonto, idLinkRota, pontosVisiveis, rotasVisiveis, selecionarPonto, selecionarRota, type EstadoMapa } from './filtros';
+import { emOrdem, hrefMapa, idLinkPonto, idLinkRota, pontosVisiveis, rotasVisiveis, selecionarPonto, selecionarRota, type EstadoMapa } from './filtros';
 import type { EstadoPerto } from './usePertoDeMim';
 
-export interface PertoNaLista { ponto: Ponto; metros: number }
+interface PertoNaLista { ponto: Ponto; metros: number }
 
 interface Props {
   estado: EstadoMapa;
@@ -26,8 +25,9 @@ interface Props {
   sairPerto: () => void;
 }
 
-const tiposDe = (p: Ponto) => ORDEM_TIPOS.filter((t) => p.tipos.includes(t));
-
+function LinhaEndereco({ p }: { p: Ponto }) {
+  return <p className="cartao__linha"><Icone nome="local" tamanho={20} /><span>{p.endereco} · {p.bairro}</span></p>;
+}
 
 function CartaoPonto({ p, estado, metros }: { p: Ponto; estado: EstadoMapa; metros?: number }) {
   if (!p.ativo) {
@@ -35,21 +35,26 @@ function CartaoPonto({ p, estado, metros }: { p: Ponto; estado: EstadoMapa; metr
       <article className="cartao cartao-lista cartao-inativo">
         <div className="selos"><SeloStatus status="inativo" /></div>
         <h3 className="cartao__titulo">{p.nome}</h3>
-        <p className="cartao__linha"><Icone nome="local" tamanho={20} /><span>{p.endereco} · {p.bairro}</span></p>
+        <LinhaEndereco p={p} />
         <p className="cartao__linha"><Icone nome="pausa" tamanho={20} /><span>Em manutenção. Use outro ponto por perto.</span></p>
       </article>
     );
   }
   return (
     <article className="cartao cartao--link cartao-lista">
-      <div className="selos">{tiposDe(p).map((t) => <SeloTipo key={t} tipo={t} />)}</div>
+      <div className="selos">{emOrdem(p.tipos).map((t) => <SeloTipo key={t} tipo={t} />)}</div>
       <h3 className="cartao__titulo"><Ligacao id={idLinkPonto(p.id)} href={hrefMapa(selecionarPonto(estado, p))}>{p.nome}</Ligacao></h3>
-      <p className="cartao__linha"><Icone nome="local" tamanho={20} /><span>{p.endereco} · {p.bairro}</span></p>
+      <LinhaEndereco p={p} />
       {metros !== undefined ? (
         <p className="cartao__linha distancia"><Icone nome="seta" tamanho={20} /><span><span className="forte">{formatarDistancia(metros)}</span> de você</span></p>
       ) : null}
     </article>
   );
+}
+
+/** Todos os pontos dos tipos marcados, sem distância. */
+function ListaPontos({ pontos, estado }: { pontos: ReadonlyArray<Ponto>; estado: EstadoMapa }) {
+  return pontosVisiveis(pontos, estado.tipos).map((p) => <CartaoPonto key={p.id} p={p} estado={estado} />);
 }
 
 function DetalhePonto({ p, perto }: { p: Ponto; perto: EstadoPerto | null }) {
@@ -59,12 +64,12 @@ function DetalhePonto({ p, perto }: { p: Ponto; perto: EstadoPerto | null }) {
   return (
     <div className="detalhe">
       <div className="selos">
-        {tiposDe(p).map((t) => <SeloTipo key={t} tipo={t} />)}
+        {emOrdem(p.tipos).map((t) => <SeloTipo key={t} tipo={t} />)}
         <SeloStatus status={p.ativo ? 'ativo' : 'inativo'} />
       </div>
       {!p.ativo ? <Aviso estado="aviso">este ponto está em manutenção e não recebe lixo agora. Use outro ponto por perto.</Aviso> : null}
       <div className="detalhe__bloco">
-        <p className="cartao__linha"><Icone nome="local" tamanho={20} /><span>{p.endereco} · {p.bairro}</span></p>
+        <LinhaEndereco p={p} />
         {origem ? (
           <p className="cartao__linha distancia"><Icone nome="seta" tamanho={20} /><span className="forte">{formatarDistancia(distanciaMetros(origem, p))} de você</span></p>
         ) : null}
@@ -115,9 +120,47 @@ function DetalheRota({ r, estado }: { r: Rota; estado: EstadoMapa }) {
   );
 }
 
-export default function ConteudoPainel(props: Props) {
-  const { estado, pontos, rotas, carregando, erro, tentar, pontoSel, rotaSel, perto, pertoLista } = props;
+interface PertoProps extends Pick<Props, 'estado' | 'pontos' | 'pertoLista' | 'tentarPerto' | 'sairPerto'> {
+  perto: EstadoPerto;
+}
 
+/** "Perto de mim": pedindo permissão, negada (com a lista completa) ou os pontos mais próximos. */
+function ConteudoPerto({ perto, estado, pontos, pertoLista, tentarPerto, sairPerto }: PertoProps) {
+  switch (perto.estado) {
+    case 'pedindo':
+      return (
+        <>
+          <Aviso estado="info">o navegador vai pedir para usar a sua localização. Toque em “Permitir”.</Aviso>
+          <Carregando texto="Procurando onde você está…" cartoes={2} />
+        </>
+      );
+    case 'negada':
+      return (
+        <>
+          <Aviso estado="aviso">
+            sem permissão para usar a sua localização. Para ver os pontos mais perto, libere a localização nas configurações do navegador. O mapa e a lista abaixo continuam funcionando.
+          </Aviso>
+          <div className="painel-acoes">
+            <Botao variante="secundario" onClick={tentarPerto}>Tentar de novo</Botao>
+            <Botao variante="secundario" onClick={sairPerto}>Ver todos os pontos</Botao>
+          </div>
+          <ListaPontos pontos={pontos} estado={estado} />
+        </>
+      );
+    case 'ok':
+      return (
+        <>
+          {perto.longe ? <Aviso estado="info">você parece estar longe de Diamantina. As distâncias abaixo contam a partir da Rua da Quitanda, no Centro.</Aviso> : null}
+          {estado.tipos.length > 0 && pertoLista.length === 0 ? (
+            <EstadoVazio icone="local" nivelTitulo={3} titulo="Nenhum ponto por perto" texto="Nenhum ponto ativo aceita os tipos marcados. Marque outros tipos acima." />
+          ) : null}
+          {pertoLista.map((r) => <CartaoPonto key={r.ponto.id} p={r.ponto} estado={estado} metros={r.metros} />)}
+        </>
+      );
+  }
+}
+
+export default function ConteudoPainel({ estado, pontos, rotas, carregando, erro, tentar, pontoSel, rotaSel, perto, pertoLista, tentarPerto, sairPerto }: Props) {
   if (carregando) return <Carregando texto="Carregando pontos de coleta…" cartoes={3} />;
   if (erro) {
     return (
@@ -129,8 +172,7 @@ export default function ConteudoPainel(props: Props) {
   if (pontoSel) return <DetalhePonto p={pontoSel} perto={perto} />;
   if (rotaSel) return <DetalheRota r={rotaSel} estado={estado} />;
 
-  const semFiltro = estado.tipos.length === 0;
-  const vazioSemFiltro = semFiltro ? (
+  const vazioSemFiltro = estado.tipos.length === 0 ? (
     <EstadoVazio icone="mapa" nivelTitulo={3} titulo="Nenhum tipo marcado" texto="Marque pelo menos um tipo de coleta acima para ver os pontos e as rotas." />
   ) : null;
 
@@ -151,45 +193,14 @@ export default function ConteudoPainel(props: Props) {
     );
   }
 
-  if (perto) {
-    return (
-      <>
-        {vazioSemFiltro}
-        {perto.estado === 'pedindo' ? (
-          <>
-            <Aviso estado="info">o navegador vai pedir para usar a sua localização. Toque em “Permitir”.</Aviso>
-            <Carregando texto="Procurando onde você está…" cartoes={2} />
-          </>
-        ) : null}
-        {perto.estado === 'negada' ? (
-          <>
-            <Aviso estado="aviso">
-              sem permissão para usar a sua localização. Para ver os pontos mais perto, libere a localização nas configurações do navegador. O mapa e a lista abaixo continuam funcionando.
-            </Aviso>
-            <div className="painel-acoes">
-              <Botao variante="secundario" onClick={props.tentarPerto}>Tentar de novo</Botao>
-              <Botao variante="secundario" onClick={props.sairPerto}>Ver todos os pontos</Botao>
-            </div>
-            {pontosVisiveis(pontos, estado.tipos).map((p) => <CartaoPonto key={p.id} p={p} estado={estado} />)}
-          </>
-        ) : null}
-        {perto.estado === 'ok' ? (
-          <>
-            {perto.longe ? <Aviso estado="info">você parece estar longe de Diamantina. As distâncias abaixo contam a partir da Rua da Quitanda, no Centro.</Aviso> : null}
-            {!semFiltro && pertoLista.length === 0 ? (
-              <EstadoVazio icone="local" nivelTitulo={3} titulo="Nenhum ponto por perto" texto="Nenhum ponto ativo aceita os tipos marcados. Marque outros tipos acima." />
-            ) : null}
-            {pertoLista.map((r) => <CartaoPonto key={r.ponto.id} p={r.ponto} estado={estado} metros={r.metros} />)}
-          </>
-        ) : null}
-      </>
-    );
-  }
-
   return (
     <>
       {vazioSemFiltro}
-      {pontosVisiveis(pontos, estado.tipos).map((p) => <CartaoPonto key={p.id} p={p} estado={estado} />)}
+      {perto ? (
+        <ConteudoPerto perto={perto} estado={estado} pontos={pontos} pertoLista={pertoLista} tentarPerto={tentarPerto} sairPerto={sairPerto} />
+      ) : (
+        <ListaPontos pontos={pontos} estado={estado} />
+      )}
     </>
   );
 }

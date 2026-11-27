@@ -60,6 +60,10 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | 09 | Telas do cidadão (react-hook-form + zod) passaram a carregar sob demanda em `rotas.tsx` | O pacote do Início passou de 500 KB e o Vite avisou | Pacote principal 566 → 416 KB |
 | 10 | Cliente da API passou a revalidar os GETs por 5 min depois de uma escrita (`cache: 'no-cache'`) | Depois de salvar, a lista e o mapa vinham da cópia de 5 min do navegador (`Cache-Control` público) | Ponto, rota e situação aparecem na hora para quem mudou |
 | 09 | `.pagina-form` deixou de zerar o recuo lateral de `.conteudo` (vinha do protótipo) | Entrar e Criar conta encostavam na borda do celular | Margem de 16 px de 320 a 1920 px |
+| 11 | `reporte/`: `ProcessadorDeImagem` com dois `catch` no lugar de `instanceof`; `ReporteService` ganhou `inicioDo(dia)` e a constante `RAIO_DA_TERRA_METROS` | Tratamento de erro escondido e conta de data repetida; número mágico | Mesmo comportamento, código mais direto; testes do backend passando |
+| 11 | `seguranca/`: `RespostasDeSeguranca.commence` escolhe só a mensagem e escreve uma vez; `LimitadorDeTentativas.registrar` com `Stream.concat`; variável local em `FiltroRenovacaoSessao` | Chamadas quase iguais e cópias de lista à mão | Menos linhas, a lista continua imutável |
+| 11 | `paginas/mapa/filtros.ts`: `pontoEscolhido`/`rotaEscolhida` (antes três `find` iguais), `lerFiltros` sem ternário triplo nem testes redundantes, `tituloLista` usa `rotasVisiveis` | Mesma busca e o mesmo critério de "visível" escritos em vários lugares | Uma fonte só para cada regra |
+| 11 | `paginas/mapa/`: `ConteudoPainel` com `LinhaEndereco`, `ListaPontos` e `ConteudoPerto` (`switch` por estado); `MapaLeaflet` com `posicao`, `modificadorRota` e `camadaPino`; `usePertoDeMim` sem condição redundante nem limpeza duplicada | Marcação repetida (endereço ×3, lista ×2) e ternários aninhados | Marcação, classes e textos iguais; 92 testes do frontend passando |
 
 ## 6. Segurança (OWASP Top 10)
 
@@ -77,6 +81,7 @@ problemas. Primeira versão desenvolvida em uma semana, em 14 fases, com Claude 
 | A10:2025 Tratamento de exceções | Erro inesperado vira 500 genérico com id de ocorrência no log; nada de mensagem interna ou pilha na resposta | `comum/TratadorDeErros.java` |
 | A01:2025 Controle de acesso (redirecionamento aberto) | O `voltar` do /entrar só aceita caminho do próprio site (recusa `https://`, `//`, `/\` e caracteres de controle); sessão só no cookie HttpOnly, nada no `localStorage`; cidadão em rota de admin vê 404 | `frontend/src/sessao/voltar.ts`, `RotaProtegida.tsx` |
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
+| A07:2025 Falhas de autenticação (achado na Fase 11, auditoria de padrões inseguros) | O perfil prod usava `forward-headers-strategy: framework`, que toma o 1º IP do `X-Forwarded-For` (escolhido pelo cliente): trocando o cabeçalho a cada tentativa, o limite de login e cadastro nunca disparava. Agora é `native` (RemoteIpValve: só confia em proxy interno e lê da direita), com teste em Tomcat real; `ADMIN_SENHA` passou a seguir a regra de senha do cadastro | `application.yml`, `config/PropriedadesDl.java`, `seguranca/IpAtrasDoProxyHttpRealTests.java` |
 
 ## 7. Testes
 

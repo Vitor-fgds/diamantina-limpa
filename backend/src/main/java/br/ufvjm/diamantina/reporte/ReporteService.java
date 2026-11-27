@@ -39,6 +39,7 @@ public class ReporteService {
     static final double CENTRO_LAT = -18.2494;
     static final double CENTRO_LNG = -43.6006;
     static final double RAIO_METROS = 15_000;
+    private static final double RAIO_DA_TERRA_METROS = 6_371_000;
 
     private final ReporteRepository reportes;
     private final UsuarioRepository usuarios;
@@ -132,12 +133,14 @@ public class ReporteService {
     private void conferirLimiteDiario(Long autorId) {
         var agora = OffsetDateTime.now(relogio);
         var hoje = LocalDate.now(relogio);
-        var inicio = hoje.atStartOfDay(relogio.getZone()).toOffsetDateTime();
-        if (reportes.countByAutorIdAndCriadoEmGreaterThanEqual(autorId, inicio) >= LIMITE_POR_DIA) {
-            var amanha = hoje.plusDays(1).atStartOfDay(relogio.getZone()).toOffsetDateTime();
+        if (reportes.countByAutorIdAndCriadoEmGreaterThanEqual(autorId, inicioDo(hoje)) >= LIMITE_POR_DIA) {
             throw new LimiteExcedido("você já enviou 10 reportes hoje. Tente de novo amanhã.",
-                    Duration.between(agora, amanha));
+                    Duration.between(agora, inicioDo(hoje.plusDays(1))));
         }
+    }
+
+    private OffsetDateTime inicioDo(LocalDate dia) {
+        return dia.atStartOfDay(relogio.getZone()).toOffsetDateTime();
     }
 
     /** RN04: até 15 km do centro (haversine, a mesma conta de frontend/src/utils/geo.ts). */
@@ -145,12 +148,11 @@ public class ReporteService {
         if (!Double.isFinite(lat) || !Double.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
             return false;
         }
-        double r = 6_371_000;
         double dLat = Math.toRadians(lat - CENTRO_LAT);
         double dLng = Math.toRadians(lng - CENTRO_LNG);
         double s = Math.pow(Math.sin(dLat / 2), 2)
                 + Math.cos(Math.toRadians(CENTRO_LAT)) * Math.cos(Math.toRadians(lat)) * Math.pow(Math.sin(dLng / 2), 2);
-        return 2 * r * Math.asin(Math.min(1, Math.sqrt(s))) <= RAIO_METROS;
+        return 2 * RAIO_DA_TERRA_METROS * Math.asin(Math.min(1, Math.sqrt(s))) <= RAIO_METROS;
     }
 
     /** RN05: confere, regrava e guarda a foto; se a transação desfizer, o arquivo é apagado. */

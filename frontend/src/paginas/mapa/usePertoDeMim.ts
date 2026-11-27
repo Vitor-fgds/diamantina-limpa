@@ -23,23 +23,24 @@ export function usePertoDeMim(ativo: boolean) {
     if (!ativo) return undefined;
     let valendo = true;
     const fim = (valor: EstadoPerto) => { if (valendo) setResultado({ tentativa, valor }); };
-    if (!('geolocation' in navigator) || !navigator.geolocation) {
+    if (!navigator.geolocation) {
       fim({ estado: 'negada' });
-      return () => { valendo = false; };
+    } else {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const aqui: Coordenada = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          fim(emDiamantina(aqui) ? { estado: 'ok', ...aqui, longe: false } : { estado: 'ok', ...LOCAL_EXEMPLO, longe: true });
+        },
+        () => fim({ estado: 'negada' }),
+        { timeout: 10000, maximumAge: 60000 },
+      );
     }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const aqui: Coordenada = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        fim(emDiamantina(aqui) ? { estado: 'ok', ...aqui, longe: false } : { estado: 'ok', ...LOCAL_EXEMPLO, longe: true });
-      },
-      () => fim({ estado: 'negada' }),
-      { timeout: 10000, maximumAge: 60000 },
-    );
     return () => { valendo = false; };
   }, [ativo, tentativa]);
 
   const tentar = useCallback(() => setTentativa((n) => n + 1), []);
+  if (!ativo) return { perto: null, tentar };
   // Resultado de outra tentativa (ou de antes de sair) não vale: enquanto não chega o novo, está "pedindo".
-  const perto: EstadoPerto | null = !ativo ? null : resultado && resultado.tentativa === tentativa ? resultado.valor : { estado: 'pedindo' };
+  const perto: EstadoPerto = resultado?.tentativa === tentativa ? resultado.valor : { estado: 'pedindo' };
   return { perto, tentar };
 }

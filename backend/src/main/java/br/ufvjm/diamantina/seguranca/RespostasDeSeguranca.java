@@ -38,12 +38,12 @@ class RespostasDeSeguranca implements AuthenticationEntryPoint, AccessDeniedHand
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex)
             throws IOException {
+        var detalhe = SEM_SESSAO;
         if (ex instanceof OAuth2AuthenticationException) { // token vencido, adulterado ou ilegível
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.apagar().toString());
-            escrever(request, response, HttpStatus.UNAUTHORIZED, "Não autenticado", SESSAO_EXPIROU);
-        } else {
-            escrever(request, response, HttpStatus.UNAUTHORIZED, "Não autenticado", SEM_SESSAO);
+            detalhe = SESSAO_EXPIROU;
         }
+        escrever(request, response, HttpStatus.UNAUTHORIZED, "Não autenticado", detalhe);
     }
 
     @Override
