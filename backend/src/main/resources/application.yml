@@ -2,6 +2,7 @@ spring:
   application:
     name: diamantina-limpa
   datasource:
+    # Docker local: DB_URL. Render: DATABASE_URL (postgresql://...) vira DB_URL em config/UrlDoBancoDoRender.java.
     url: "${DB_URL:jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME:diamantina}}"
     username: ${DB_USER}
     password: ${DB_PASSWORD}

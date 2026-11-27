@@ -11,7 +11,9 @@ avisar a prefeitura de um problema, como lixo acumulado ou um contêiner cheio.
 
 ## Como acessar
 
-<!-- Fase 13: endereço público no Render. Funciona no navegador do celular e do computador, sem instalar nada. -->
+Abra o endereço público do site no navegador do celular ou do computador (por exemplo, `https://diamantina-limpa.onrender.com`; o endereço exato fica na descrição do repositório). Não é preciso instalar nada.
+
+Na versão de demonstração, o primeiro acesso depois de um tempo parado leva cerca de 1 minuto.
 
 ## Para todo mundo (sem conta)
 

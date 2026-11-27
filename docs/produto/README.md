@@ -42,7 +42,7 @@ Abra o `.env` num editor de texto e preencha:
 | Variável | O que colocar |
 |---|---|
 | `JWT_SECRET` | O valor que o comando acima gerou (obrigatório) |
-| `POSTGRES_PASSWORD` | Uma senha qualquer para o banco |
+| `POSTGRES_PASSWORD` | Uma senha sua para o banco (obrigatório) |
 | `ADMIN_EMAIL` e `ADMIN_SENHA` | O seu login de administrador (senha com 8+ caracteres, letras e números) |
 | `DEMO_SENHA` | Senha das 3 contas de demonstração (mesma regra), ou `DL_SEED_DEMO=false` para não criá-las |
 

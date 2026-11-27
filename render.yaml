@@ -28,13 +28,11 @@ services:
     healthCheckPath: /actuator/health
     autoDeployTrigger: commit   # cada publicação na main gera um deploy novo
     envVars:
-      # Banco: o Render preenche sozinho a partir do banco acima (rede privada).
-      - key: DB_HOST
-        fromDatabase: { name: diamantina-db, property: host }
-      - key: DB_PORT
-        fromDatabase: { name: diamantina-db, property: port }
-      - key: DB_NAME
-        fromDatabase: { name: diamantina-db, property: database }
+      # Banco: o Render preenche sozinho a partir do banco acima (endereço interno, rede privada).
+      # O Blueprint só entrega o endereço inteiro (postgresql://...); a aplicação converte para JDBC
+      # (config/UrlDoBancoDoRender.java). Usuário e senha vêm separados.
+      - key: DATABASE_URL
+        fromDatabase: { name: diamantina-db, property: connectionString }
       - key: DB_USER
         fromDatabase: { name: diamantina-db, property: user }
       - key: DB_PASSWORD

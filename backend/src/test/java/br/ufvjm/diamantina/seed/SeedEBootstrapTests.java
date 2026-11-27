@@ -81,8 +81,28 @@ class SeedEBootstrapTests {
     }
 
     @Test
+    void seedRecriaAsFotosQueSumiram() throws IOException {
+        var seed = novoSeed("senha1234");
+        assertThat(seed.carregar()).isTrue();
+        var pasta = uploads.resolve("reportes");
+        try (var arquivos = Files.list(pasta)) {
+            for (var f : arquivos.toList()) {
+                Files.delete(f); // o disco do Render foi apagado no reinício
+            }
+        }
+
+        assertThat(seed.carregar()).isFalse();
+
+        var comFoto = jdbc.queryForList("select foto_arquivo from reporte where foto_arquivo is not null", String.class);
+        assertThat(comFoto).hasSize(4).allMatch(n -> Files.isRegularFile(pasta.resolve(n)));
+        assertThat(seed.restaurarFotos()).isZero();
+    }
+
+    @Test
     void seedSemDemoSenhaNaoCriaNada() {
         assertThat(novoSeed("").carregar()).isFalse();
+        assertThat(novoSeed("1234").carregar()).isFalse();
+        assertThat(novoSeed("senhasemnumero").carregar()).isFalse();
         assertThat(reportes.count()).isZero();
     }
 

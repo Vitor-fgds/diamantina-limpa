@@ -177,3 +177,13 @@ describe('telas do cidadão', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /não existe/i })).toBeInTheDocument();
   });
 });
+
+describe('foto que sumiu do servidor', () => {
+  it('troca a imagem quebrada por "Sem foto"', async () => {
+    const { FotoDoReporte } = await import('./FotoDoReporte');
+    render(<FotoDoReporte url="/api/reportes/1/foto" protocolo="DL-2026-0001" idTitulo="f" />);
+    fireEvent.error(screen.getByRole('img', { name: 'Foto enviada com o reporte DL-2026-0001' }));
+    expect(screen.getByText(/Sem foto/)).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+});

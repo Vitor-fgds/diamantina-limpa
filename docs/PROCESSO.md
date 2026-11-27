@@ -120,6 +120,8 @@ Lições:
 | A01:2025 Controle de acesso (redirecionamento aberto) | O `voltar` do /entrar só aceita caminho do próprio site (recusa `https://`, `//`, `/\` e caracteres de controle); sessão só no cookie HttpOnly, nada no `localStorage`; cidadão em rota de admin vê 404 | `frontend/src/sessao/voltar.ts`, `RotaProtegida.tsx` |
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
 | A02:2025 Configuração incorreta (produção) | Imagem com usuário sem privilégios e só o JRE; perfil prod sem Swagger; HSTS de 1 ano em HTTPS; banco sem porta publicada e site só em 127.0.0.1; fontes servidas como arquivo para a CSP continuar `font-src 'self'` | `Dockerfile`, `docker-compose.yml`, `seguranca/ConfiguracaoSeguranca.java`, `frontend/vite.config.ts` |
+| A02:2025 Configuração incorreta (Render) | Banco só na rede privada (`ipAllowList: []`); `JWT_SECRET` gerado pelo Render; senhas pedidas na criação (`sync: false`), nunca no `render.yaml`; `COOKIE_SECURE=true` | `render.yaml` |
+| A07:2025 Falhas de autenticação (achado na Fase 13, auditoria de padrões inseguros) | `.env.example` da `main` vinha com a senha do banco `troque-esta-senha` (agora vazia: o compose não sobe sem ela) e `DEMO_SENHA` não tinha regra, então as contas de demonstração do site público podiam ter senha trivial (agora a mesma regra do cadastro; fora dela o seed não cria as contas) | `.env.producao.example`, `seed/SeedDemo.java` |
 | A07:2025 Falhas de autenticação (achado na Fase 11, auditoria de padrões inseguros) | O perfil prod usava `forward-headers-strategy: framework`, que toma o 1º IP do `X-Forwarded-For` (escolhido pelo cliente): trocando o cabeçalho a cada tentativa, o limite de login e cadastro nunca disparava. Agora é `native` (RemoteIpValve: só confia em proxy interno e lê da direita), com teste em Tomcat real; `ADMIN_SENHA` passou a seguir a regra de senha do cadastro | `application.yml`, `config/PropriedadesDl.java`, `seguranca/IpAtrasDoProxyHttpRealTests.java` |
 
 ## 7. Testes
@@ -130,15 +132,15 @@ Lições:
 | Integração da API da coleta | JUnit 5 + MockMvc | Formato do contrato (horas "HH:mm", tipos em ordem), cache de 5 min, RN01–RN03 e RN07 com 422 por campo, CRUD, `atualizado_em`, 401/403, CSRF com sessão, painel | 19 |
 | Integração da API de reportes | JUnit 5 + MockMvc (fotos num `@TempDir`) | JPG com EXIF, PNG e WebP → JPEG sem metadados; GIF renomeado → 415; 6 MB → 413; RN04 (descrição e local) → 422; 11º do dia → 429; outro dono → 404; JSON sem autor; filtros do admin; resolver duas vezes → 409; painel | 17 |
 | Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
-| Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente | 12 |
-| Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415, fallback da SPA (rota do React × API × arquivo) | 9 |
+| Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente, fotos de demonstração recriadas, `DEMO_SENHA` fraca recusada | 13 |
+| Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415, fallback da SPA (rota do React × API × arquivo), `DATABASE_URL` do Render → JDBC | 12 |
 | Unidade do frontend | Vitest | Utilitários (formatação, distância, Como chegar, busca, validações), `voltarSeguro` e destino depois de entrar | 25 |
 | Cliente da API | Vitest (`fetch` simulado) | `X-XSRF-TOKEN`, pedido de `/api/auth/csrf`, ProblemDetail → `ErroApi`, 401 → sessão expirada, nova tentativa com token velho, falha de rede, revalidação após escrita | 8 |
 | Rotas | Vitest + Testing Library (`createMemoryRouter`) | Visitante → `/entrar?voltar=`, cidadão no admin → 404, admin com menu, 404 pública, `/mapa/rota/:id` | 8 |
 | Telas públicas | Vitest + Testing Library (`fetch` simulado) | Cartões dos tipos, caminhão de hoje, página de tipo, sugestões e resultado da busca; teclado nas sugestões (setas, Esc, Enter), "Nada encontrado" | 6 |
 | Filtros do mapa | Vitest | URL ↔ estado (padrões, inválidos, `tipos=` vazio), transições, rótulo do pino, títulos, enquadramento | 12 |
 | Tela do mapa | Vitest + Testing Library (Leaflet simulado) | Lista e inativo, chips e voltar do navegador, detalhe do ponto (Como chegar, Reportar aqui), rota, Perto de mim negado e longe | 6 |
-| Telas do cidadão | Vitest + Testing Library (`fetch` e mapa simulados) | Regras e mensagens da conta e do reporte, corpo multipart, resumo e linha do tempo; login com erro e voltar, sessão expirada, e-mail em uso no campo, reporte em 4 etapas (foto recusada, texto mantido ao voltar, envio), reporte de outra pessoa → 404 | 10 |
+| Telas do cidadão | Vitest + Testing Library (`fetch` e mapa simulados) | Regras e mensagens da conta e do reporte, corpo multipart, resumo e linha do tempo; login com erro e voltar, sessão expirada, e-mail em uso no campo, reporte em 4 etapas (foto recusada, texto mantido ao voltar, envio), reporte de outra pessoa → 404, foto que sumiu vira "Sem foto" | 11 |
 | Lógica do admin | Vitest | Mensagens e ordem de `validarPonto`/`validarRota`, 422 do servidor nos campos, redutores (horários, trajeto, bairros do trajeto), corpo do envio, filtros ↔ URL, contadores | 10 |
 | Telas do admin | Vitest + Testing Library (`fetch` e mapa simulados) | Inativar com diálogo e foco no "Reativar", busca e "Limpar filtros", resumo de erros com foco e 422 no campo, resolver com observação, confirmação ao sair com mudanças, 404 do admin | 6 |
 
@@ -238,6 +240,13 @@ Auditoria da Fase 11 com Playwright: 23 telas (públicas, cidadão e admin) em 8
 - Problemas e soluções: no build, o Vite embutia fontes pequenas como `data:` e a CSP as barrava (fontes agora sempre em arquivo). As capturas revelaram o texto do Início colado na borda (`.destaque__grade` zerava o recuo do `.conteudo`) e o **Entrar** caindo para a segunda linha no celular; corrigidos no CSS e conferidos de 320 a 1440 px.
 - Validação: projeto isolado `dl-teste` com banco zerado, dois containers healthy, login do admin, reporte com foto, testes do backend e do frontend passando.
 - Claude Code: Sonnet, sem Plan Mode; capturas e roteiro pelo Playwright.
+
+### Fase 13 — Render (27/11)
+- Entregue: `render.yaml` corrigido, conversão de `DATABASE_URL` para JDBC, fotos de demonstração recriadas a cada subida, "Sem foto" no lugar de imagem quebrada, tutorial do Render reescrito, auditoria de padrões inseguros.
+- Decisões: a aplicação lê o endereço do banco no formato do Render (`config/UrlDoBancoDoRender.java`, um `EnvironmentPostProcessor`) em vez de montar a URL no `render.yaml`; o Docker local continua com `DB_URL`.
+- Problemas e soluções: a documentação atual do Blueprint só aceita `connectionString`, `user`, `password` e `database` em `fromDatabase`; o `render.yaml` usava `host` e `port` e falharia na criação. O `Workflow` do plugin insecure-defaults não existe nesta versão do Claude Code: a auditoria foi feita à mão com as 6 categorias do plugin.
+- Validação: imagem rodando como no Render (`PORT=10000`, `DATABASE_URL`, 512 MB, container novo a cada subida): 273 MB em uso, fotos recriadas, login com cookie `Secure` atrás do proxy.
+- Claude Code: Sonnet, sem Plan Mode; documentação do Render lida por um agente web-fetch.
 
 ## 10. Limitações e próximos passos
 

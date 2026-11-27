@@ -37,6 +37,20 @@ public class ArmazenamentoDeFotos {
         }
     }
 
+    /** Grava o JPEG com um nome que já está no banco (o seed recria fotos apagadas). */
+    public void salvarComo(String nome, byte[] jpeg) {
+        try {
+            Files.createDirectories(pasta);
+            Files.write(caminho(nome), jpeg);
+        } catch (IOException e) {
+            throw new UncheckedIOException("não foi possível gravar a foto", e);
+        }
+    }
+
+    public boolean existe(String nome) {
+        return Files.isRegularFile(caminho(nome));
+    }
+
     /** Usado quando o banco falha depois de gravar o arquivo. */
     public void apagar(String nome) {
         try {

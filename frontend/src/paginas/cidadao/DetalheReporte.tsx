@@ -8,6 +8,7 @@ import { tipoReporte } from '../../conteudo/cidade';
 import { bairroMaisProximo } from '../../utils/geo';
 import NaoEncontrada from '../publico/NaoEncontrada';
 import MapaMiniSobDemanda from './MapaMiniSobDemanda';
+import { FotoDoReporte } from './FotoDoReporte';
 import { tempoDoReporte } from './modelos';
 
 function Migalhas({ atual }: { atual: string }) {
@@ -64,12 +65,7 @@ export default function DetalheReporte() {
             <LinhaDoTempo itens={tempoDoReporte(r)} rotuloLista="Andamento do reporte" />
             {r.observacaoAdmin ? <p className="paragrafo">Resposta da prefeitura: {r.observacaoAdmin}</p> : null}
           </section>
-          {r.fotoUrl ? (
-            <section className="pilha" aria-labelledby="detalhe-foto">
-              <h2 className="subtitulo" id="detalhe-foto">Foto</h2>
-              <img className="detalhe__foto" src={r.fotoUrl} alt={`Foto enviada com o reporte ${r.protocolo}`} />
-            </section>
-          ) : null}
+          {r.fotoUrl ? <FotoDoReporte url={r.fotoUrl} protocolo={r.protocolo} idTitulo="detalhe-foto" /> : null}
         </div>
         <section className="pilha detalhe__mapa" aria-labelledby="detalhe-local">
           <h2 className="subtitulo" id="detalhe-local">Local</h2>

@@ -35,9 +35,10 @@ GitHub (branch main) ──deploy automático──> serviço
 - `server.forward-headers-strategy=native`: o HTTPS termina no proxy do Render. O Tomcat só aceita `X-Forwarded-*` de proxy interno e pega o IP que o proxy acrescentou (o `framework` pegava o 1º, forjável). Na Fase 13, confira no log "Login recusado ... (IP x)" se é o IP do cliente; se for da Cloudflare, defina `SERVER_TOMCAT_REMOTEIP_REMOTEIPHEADER=CF-Connecting-IP`.
 - Perfil `prod` (o Dockerfile já liga): sem Swagger, HSTS, compressão.
 - `/actuator/health` respondendo `UP` sem login (é o `healthCheckPath`; precisa responder 2xx).
-- Datasource: `url: ${DB_URL:jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME:diamantina}}`. Local usa `DB_URL`;
-  no Render o Blueprint entrega `DB_HOST/PORT/NAME/USER/PASSWORD`. O `connectionString` do Render é `postgresql://...`
-  e o JDBC não aceita esse formato direto; por isso não usamos.
+- Datasource: `url: ${DB_URL:jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME:diamantina}}`. Local usa `DB_URL`.
+  No Render, `fromDatabase` só oferece `connectionString`, `connectionPoolString`, `user`, `password` e `database`
+  (`host`/`port` valem só para `fromService`). O Blueprint entrega `DATABASE_URL` (`postgresql://...`, que o JDBC não
+  aceita) e `config/UrlDoBancoDoRender.java` converte para `DB_URL`; `DB_USER`/`DB_PASSWORD` vêm separados.
 
 ## `render.yaml` (raiz; vai para a main)
 
@@ -45,7 +46,7 @@ GitHub (branch main) ──deploy automático──> serviço
   (só rede privada).
 - `services`: web, `runtime: docker`, `plan: free`, `branch: main`, `healthCheckPath: /actuator/health`,
   `autoDeployTrigger: commit`.
-- Variáveis: `fromDatabase` (host, port, database, user, password), `generateValue: true` para o `JWT_SECRET`,
+- Variáveis: `fromDatabase` (`connectionString` → `DATABASE_URL`, `user`, `password`), `generateValue: true` para o `JWT_SECRET`,
   `sync: false` para `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_SENHA`, `DEMO_SENHA` (o painel pergunta na criação),
   valores fixos para `COOKIE_SECURE=true`, `DL_SEED_DEMO`, `UPLOAD_DIR`, `JAVA_TOOL_OPTIONS`.
 - Nunca ponha senha real no arquivo. Região não muda depois de criada.
