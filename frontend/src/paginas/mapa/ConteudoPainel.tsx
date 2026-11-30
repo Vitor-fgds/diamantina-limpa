@@ -5,6 +5,7 @@ import { ACESSO } from '../../conteudo/cidade';
 import type { Ponto, Rota } from '../../tipos/api';
 import { formatarDias, formatarDistancia, formatarFaixa, formatarHorario, listarComE, maiuscula } from '../../utils/formatar';
 import { distanciaMetros, linkComoChegar } from '../../utils/geo';
+import { MENSAGEM_FALHA } from '../../utils/localizacao';
 import { emOrdem, hrefMapa, idLinkPonto, idLinkRota, pontosVisiveis, rotasVisiveis, selecionarPonto, selecionarRota, type EstadoMapa } from './filtros';
 import type { EstadoPerto } from './usePertoDeMim';
 
@@ -138,7 +139,7 @@ function ConteudoPerto({ perto, estado, pontos, pertoLista, tentarPerto, sairPer
       return (
         <>
           <Aviso estado="aviso">
-            sem permissão para usar a sua localização. Para ver os pontos mais perto, libere a localização nas configurações do navegador. O mapa e a lista abaixo continuam funcionando.
+            {MENSAGEM_FALHA[perto.falha]} Você também pode buscar um endereço acima. O mapa e a lista abaixo continuam funcionando.
           </Aviso>
           <div className="painel-acoes">
             <Botao variante="secundario" onClick={tentarPerto}>Tentar de novo</Botao>

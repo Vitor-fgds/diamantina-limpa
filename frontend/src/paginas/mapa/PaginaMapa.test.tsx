@@ -85,12 +85,21 @@ describe('página do mapa', () => {
     expect(screen.getByRole('link', { name: 'Ver pontos de Reciclável' })).toHaveAttribute('href', '/mapa?tipos=reciclavel');
   });
 
+  const erroGeo = (code: number) => ({ code, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+
   it('perto de mim com a permissão negada avisa e mantém a lista', async () => {
-    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_ok: unknown, erro: () => void) => erro() } });
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_ok: unknown, erro: (e: unknown) => void) => erro(erroGeo(1)) } });
     abrir('/mapa?perto=1');
-    expect(await screen.findByText(/sem permissão para usar a sua localização/)).toBeInTheDocument();
+    expect(await screen.findByText(/o navegador está bloqueando a sua localização/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ver todos os pontos' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Ecoponto Mercado Velho' })).toBeInTheDocument();
+  });
+
+  it('perto de mim sem GPS não diz que é falta de permissão', async () => {
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_ok: unknown, erro: (e: unknown) => void) => erro(erroGeo(2)) } });
+    abrir('/mapa?perto=1');
+    expect(await screen.findByText(/o aparelho não conseguiu descobrir onde você está/)).toBeInTheDocument();
+    expect(screen.queryByText(/bloqueando/)).not.toBeInTheDocument();
   });
 
   it('perto de mim longe de Diamantina usa o Centro e mostra as distâncias', async () => {

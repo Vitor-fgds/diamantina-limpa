@@ -1,11 +1,12 @@
 /** "Perto de mim": pede a posição ao navegador. A posição fica só na memória da página; nada vai ao servidor. */
 import { useCallback, useEffect, useState } from 'react';
 import { LOCAL_EXEMPLO } from '../../conteudo/cidade';
-import { emDiamantina, type Coordenada } from '../../utils/geo';
+import { emDiamantina } from '../../utils/geo';
+import { pedirLocalizacao, type FalhaLocalizacao } from '../../utils/localizacao';
 
 export type EstadoPerto =
   | { estado: 'pedindo' }
-  | { estado: 'negada' }
+  | { estado: 'negada'; falha: FalhaLocalizacao }
   | { estado: 'ok'; lat: number; lng: number; longe: boolean };
 
 /** Estado da localização enquanto `ativo` (perto=1 na URL). `tentar` pede de novo. */
@@ -23,18 +24,10 @@ export function usePertoDeMim(ativo: boolean) {
     if (!ativo) return undefined;
     let valendo = true;
     const fim = (valor: EstadoPerto) => { if (valendo) setResultado({ tentativa, valor }); };
-    if (!navigator.geolocation) {
-      fim({ estado: 'negada' });
-    } else {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const aqui: Coordenada = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          fim(emDiamantina(aqui) ? { estado: 'ok', ...aqui, longe: false } : { estado: 'ok', ...LOCAL_EXEMPLO, longe: true });
-        },
-        () => fim({ estado: 'negada' }),
-        { timeout: 10000, maximumAge: 60000 },
-      );
-    }
+    void pedirLocalizacao().then((r) => {
+      if (!r.ok) { fim({ estado: 'negada', falha: r.falha }); return; }
+      fim(emDiamantina(r.posicao) ? { estado: 'ok', ...r.posicao, longe: false } : { estado: 'ok', ...LOCAL_EXEMPLO, longe: true });
+    });
     return () => { valendo = false; };
   }, [ativo, tentativa]);
 
