@@ -12,7 +12,6 @@ import { useRotas } from '../../api/publico';
 import { useAvisos } from '../../avisos/useAvisos';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import type { Rota, TipoColeta } from '../../tipos/api';
-import { bairroMaisProximo } from '../../utils/geo';
 import { LimiteMapa } from '../cidadao/MapaMiniSobDemanda';
 import NaoEncontradaAdmin from './NaoEncontradaAdmin';
 import { formularioRota, nomesDeBairros, paraRotaRequest, redutorRota, textoTrajeto, validarRota, type CamposRota } from './modelos';
@@ -98,7 +97,7 @@ function Formulario({ rota }: { rota: Rota | null }) {
           <p className="local-texto" aria-live="polite">{textoTrajeto(n, rf.tipo)}</p>
           {n > 0 ? (
             <ol className="so-leitor" aria-label="Pontos do trajeto, na ordem do caminhão">
-              {rf.trajeto.map(([lat, lng], i) => <li key={i}>Ponto {i + 1}, perto de {bairroMaisProximo({ lat, lng })}</li>)}
+              {rf.trajeto.map(([lat, lng], i) => <li key={i}>Ponto {i + 1}: latitude {lat.toLocaleString('pt-BR')}, longitude {lng.toLocaleString('pt-BR')}</li>)}
             </ol>
           ) : null}
           {c.trajeto ? <ErroLinha texto={c.trajeto} /> : null}

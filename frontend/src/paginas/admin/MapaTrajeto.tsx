@@ -19,7 +19,11 @@ export interface MapaTrajetoProps {
   onMapa?: (mapa: L.Map | null) => void;
 }
 
-const opcoes = (className: string): L.PathOptions => ({ className, interactive: false });
+/**
+ * Classe e "não clicável" vão como props da Polyline (entram no construtor do Leaflet). Em `pathOptions` elas
+ * só chegam via setStyle, que não aplica className: em produção as rotas ficavam no azul padrão.
+ */
+const opcoes = (className: string): L.PolylineOptions => ({ className, interactive: false });
 
 export default function MapaTrajeto({ trajeto, tipo, onSomar, onMapa }: MapaTrajetoProps) {
   const [mapa, setMapa] = useState<L.Map | null>(null);
@@ -82,9 +86,9 @@ export default function MapaTrajeto({ trajeto, tipo, onSomar, onMapa }: MapaTraj
           eventHandlers={{ tileerror: (e) => { (e as L.TileErrorEvent).tile.style.visibility = 'hidden'; } }}
         />
         {n > 1 ? [
-          <Polyline key="casca" positions={pontos} pathOptions={opcoes('rota rota-casca')} />,
-          <Polyline key={`tinta-${cls}`} positions={pontos} pathOptions={opcoes(`rota rota-tinta ${cls}`)} />,
-          <Polyline key={`cor-${cls}`} positions={pontos} pathOptions={opcoes(`rota rota-cor ${cls}`)} />,
+          <Polyline key="casca" positions={pontos} {...opcoes('rota rota-casca')} />,
+          <Polyline key={`tinta-${cls}`} positions={pontos} {...opcoes(`rota rota-tinta ${cls}`)} />,
+          <Polyline key={`cor-${cls}`} positions={pontos} {...opcoes(`rota rota-cor ${cls}`)} />,
         ] : null}
       </MapContainer>
       <div className="mapa-camada">

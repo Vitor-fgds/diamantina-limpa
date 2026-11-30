@@ -127,7 +127,7 @@ Mantenha os pontos do mapa público em dia.
 1. Em **Pontos de coleta**, busque pelo nome ou pela rua, ou filtre por tipo e situação.
 2. Toque em **Novo ponto** ou em **Editar** no ponto.
 3. Marque o local: toque no mapa, use **Buscar o endereço no mapa** ou toque em **Usar minha localização**. Arraste o marcador para ajustar.
-4. Preencha nome, endereço e bairro (nada é preenchido sozinho) e marque os tipos de coleta.
+4. Preencha nome, endereço e bairro (nada é preenchido sozinho) e marque os tipos de coleta. Bairro fora da lista: escolha **Outro (não está na lista)** e, se souber, escreva o nome.
 5. Para cada tipo, escolha os dias e o horário. Use **Adicionar horário** se houver mais de um.
 6. Toque em **Cadastrar ponto** (ou **Salvar alterações**).
 

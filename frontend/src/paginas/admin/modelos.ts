@@ -11,7 +11,6 @@ import type {
 } from '../../tipos/api';
 import { normalizar } from '../../utils/busca';
 import { formatarDataLonga, formatarDias, formatarFaixa, listarComE, maiuscula, ORDEM_DIAS, plural } from '../../utils/formatar';
-import { bairroMaisProximo } from '../../utils/geo';
 
 export interface ErroCampo { id: string; mensagem: string }
 
@@ -19,6 +18,9 @@ export interface ErroCampo { id: string; mensagem: string }
 const r5 = (x: number) => Math.round(x * 100000) / 100000;
 const ordenarDias = (dias: ReadonlyArray<CodigoDia>) => ORDEM_DIAS.filter((d) => dias.includes(d));
 const nomeTipo = (t: TipoColeta) => NOME_TIPO[t];
+
+/** Opção para ponto fora dos bairros da lista; o admin pode escrever o nome (opcional). */
+export const BAIRRO_OUTRO = 'Outro';
 
 export function nomesDeBairros(): string[] {
   return BAIRROS.map((b) => b.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -47,6 +49,8 @@ export interface FormPonto {
   nome: string;
   endereco: string;
   bairro: string;
+  /** Nome escrito quando o bairro é "Outro" (pode ficar vazio). */
+  bairroOutro: string;
   lat: number;
   lng: number;
   /** O local já foi marcado (no ponto novo, começa no centro sem marcação). */
@@ -67,15 +71,19 @@ export function formularioPonto(p?: Ponto | null): FormPonto {
     p.tipos.forEach((t) => { tipos[t] = true; });
     p.horarios.forEach((h, i) => horarios.push({ id: `h${i + 1}`, tipo: h.tipo, dias: [...h.dias], inicio: h.inicio, fim: h.fim }));
   }
+  // Bairro fora da lista (escrito à mão antes) volta como "Outro" + o nome no campo.
+  const conhecido = !p || nomesDeBairros().includes(p.bairro);
   return {
-    id: p?.id ?? null, nome: p?.nome ?? '', endereco: p?.endereco ?? '', bairro: p?.bairro ?? '',
+    id: p?.id ?? null, nome: p?.nome ?? '', endereco: p?.endereco ?? '',
+    bairro: !p ? '' : conhecido ? p.bairro : BAIRRO_OUTRO,
+    bairroOutro: p && !conhecido && p.bairro !== BAIRRO_OUTRO ? p.bairro : '',
     lat: p?.lat ?? CENTRO.lat, lng: p?.lng ?? CENTRO.lng, posOk: !!p,
     tipos, horarios, seq: horarios.length, acess: p?.acessibilidade ?? 'PLANO', ativo: p?.ativo ?? true, servidor: {},
   };
 }
 
 export type AcaoPonto =
-  | { t: 'campo'; campo: 'nome' | 'endereco' | 'bairro'; valor: string }
+  | { t: 'campo'; campo: 'nome' | 'endereco' | 'bairro' | 'bairroOutro'; valor: string }
   | { t: 'acess'; valor: Acessibilidade }
   | { t: 'ativo'; valor: boolean }
   | { t: 'local'; lat: number; lng: number }
@@ -174,7 +182,7 @@ export function validarPonto(pf: FormPonto): Validacao<CamposPonto> {
 export function paraPontoRequest(pf: FormPonto): PontoRequest {
   const marcados = tiposMarcados(pf);
   return {
-    nome: pf.nome.trim(), endereco: pf.endereco.trim(), bairro: pf.bairro, lat: r5(pf.lat), lng: r5(pf.lng),
+    nome: pf.nome.trim(), endereco: pf.endereco.trim(), bairro: pf.bairro === BAIRRO_OUTRO ? pf.bairroOutro.trim().replace(/\s+/g, ' ') || BAIRRO_OUTRO : pf.bairro, lat: r5(pf.lat), lng: r5(pf.lng),
     acessibilidade: pf.acess, ativo: pf.ativo,
     horarios: pf.horarios
       .filter((h) => marcados.includes(h.tipo))
@@ -184,7 +192,7 @@ export function paraPontoRequest(pf: FormPonto): PontoRequest {
 }
 
 export function textoLocalPonto(pf: Pick<FormPonto, 'posOk' | 'lat' | 'lng'>): string {
-  return pf.posOk ? `Local marcado: perto de ${bairroMaisProximo(pf)}.` : 'Local ainda não marcado. Toque no mapa ou arraste o marcador.';
+  return pf.posOk ? 'Local marcado no mapa. Confira se o marcador está no lugar certo.' : 'Local ainda não marcado. Toque no mapa ou arraste o marcador.';
 }
 
 // ---------------------------------------------------------------- Formulário de rota
@@ -404,14 +412,14 @@ export function linhasRotas(rotas: ReadonlyArray<Rota>): LinhaTabela[] {
 }
 
 export const COLUNAS_REPORTES = [
-  { chave: 'tipo', rotulo: 'Reporte', principal: true }, { chave: 'local', rotulo: 'Local' },
+  { chave: 'tipo', rotulo: 'Reporte', principal: true },
   { chave: 'data', rotulo: 'Enviado em' }, { chave: 'situacao', rotulo: 'Situação' },
 ];
 
 export function linhasReportes(reportes: ReadonlyArray<ReporteAdmin>): LinhaTabela[] {
   return reportes.map((r) => {
     const celulas: Record<string, CelulaTabela> = {
-      tipo: { texto: tipoReporte(r.tipo).rotulo, apoio: r.protocolo }, local: `Perto de ${bairroMaisProximo(r)}`,
+      tipo: { texto: tipoReporte(r.tipo).rotulo, apoio: r.protocolo },
       data: formatarDataLonga(r.criadoEm), situacao: { status: statusReporte(r) },
     };
     return {
