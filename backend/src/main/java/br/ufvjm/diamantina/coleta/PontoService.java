@@ -34,7 +34,7 @@ public class PontoService {
 
     @Transactional(readOnly = true)
     public List<PontoDto> listar() {
-        return pontos.findAllByOrderByIdAsc().stream().map(PontoDto::de).toList();
+        return pontos.findAllByOrderByAtivoDescIdAsc().stream().map(PontoDto::de).toList();
     }
 
     @Transactional(readOnly = true)

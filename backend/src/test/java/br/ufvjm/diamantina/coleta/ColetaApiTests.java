@@ -169,6 +169,8 @@ class ColetaApiTests {
                 .andExpect(jsonPath("$.ativo").value(false));
         assertThat(atualizadoEm("ponto_coleta", 2)).isAfter(OffsetDateTime.parse("2025-01-01T00:00:00Z"));
         mvc.perform(get("/api/pontos/2")).andExpect(jsonPath("$.ativo").value(false));
+        // Lista: ativos primeiro, inativos no fim.
+        mvc.perform(get("/api/pontos")).andExpect(jsonPath("$[0].ativo").value(true)).andExpect(jsonPath("$[9].ativo").value(false));
         mvc.perform(comoAdmin(patch("/api/admin/pontos/2/situacao"), "{\"ativo\":true}"))
                 .andExpect(jsonPath("$.ativo").value(true));
         assertThat(jdbc.queryForObject("select count(*) from ponto_coleta", Integer.class)).isEqualTo(10);
