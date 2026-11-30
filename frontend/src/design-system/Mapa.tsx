@@ -50,23 +50,20 @@ export function MarcadorMapa({ tipo, nome, selecionado, inativo, problema, extra
   );
 }
 
-const TRACO_LEGENDA: Record<TipoColeta, { dash?: string; redondo?: boolean }> = {
-  comum: {},
-  reciclavel: { dash: '12 6' },
-  vidro: { dash: '0.1 9', redondo: true },
-  eletronico: { dash: '14 6 0.1 6', redondo: true },
-};
+/** Pontas redondas nos traços de pontos (os mesmos do mapa: tokens --traco-*). */
+const REDONDO: Record<TipoColeta, boolean> = { comum: false, reciclavel: false, vidro: true, eletronico: true };
 
-/** Amostra do traço de rota de um tipo (contorno Tinta + linha da cor). */
+/** Amostra do traço de rota de um tipo, igual à linha do mapa (contorno Tinta + linha da cor, mesmo tracejado). */
 export function TracoRota({ tipo }: { tipo: TipoColeta }) {
-  const t = TRACO_LEGENDA[tipo];
-  const x1 = t.redondo ? 5 : 2;
-  const comum = { x1, y1: 6, x2: 50, y2: 6, strokeDasharray: t.dash, strokeLinecap: t.redondo ? ('round' as const) : undefined };
+  const redondo = REDONDO[tipo];
+  // Reciclável termina num vão (16 9 16): sem um tiquinho de traço sobrando na ponta.
+  const comum = { x1: redondo ? 5 : 2, y1: 7, x2: tipo === 'reciclavel' ? 45 : 54, y2: 7, strokeLinecap: redondo ? ('round' as const) : undefined };
+  // var() não vale em atributo de apresentação do SVG: cor e tracejado vão no style.
+  const traco = `var(--traco-${tipo})`;
   return (
-    <svg className="legenda__traco" viewBox="0 0 52 12" aria-hidden="true">
-      {/* var() não vale em atributo de apresentação do SVG: a cor vai no style */}
-      <line {...comum} style={{ stroke: 'var(--cor-texto)' }} strokeWidth={8} />
-      <line {...comum} style={{ stroke: `var(--cor-${tipo})` }} strokeWidth={5} />
+    <svg className="legenda__traco" viewBox="0 0 56 14" aria-hidden="true">
+      <line {...comum} style={{ stroke: 'var(--cor-texto)', strokeDasharray: traco }} strokeWidth={10} />
+      <line {...comum} style={{ stroke: `var(--cor-${tipo})`, strokeDasharray: traco }} strokeWidth={7} />
     </svg>
   );
 }

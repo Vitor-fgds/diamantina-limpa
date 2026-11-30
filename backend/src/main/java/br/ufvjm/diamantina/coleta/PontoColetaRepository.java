@@ -10,7 +10,7 @@ import java.util.Optional;
 public interface PontoColetaRepository extends JpaRepository<PontoColeta, Long> {
 
     @EntityGraph(attributePaths = "horarios")
-    List<PontoColeta> findAllByOrderByIdAsc();
+    List<PontoColeta> findAllByOrderByAtivoDescIdAsc();
 
     @EntityGraph(attributePaths = "horarios")
     Optional<PontoColeta> findComHorariosById(Long id);

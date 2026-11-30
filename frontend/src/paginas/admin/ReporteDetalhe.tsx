@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Aviso, Botao, Carregando, Dialogo, Icone, LinhaDoTempo, MensagemErro, SeloStatus } from '../../design-system';
-import { useReporteAdmin, useResolverReporte } from '../../api/admin';
+import { useDescartarReporte, useReporteAdmin, useResolverReporte } from '../../api/admin';
 import { ErroApi } from '../../api/cliente';
 import { useAvisos } from '../../avisos/useAvisos';
 import { tipoReporte } from '../../conteudo/cidade';
@@ -10,7 +10,7 @@ import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { bairroMaisProximo } from '../../utils/geo';
 import MapaMiniSobDemanda from '../cidadao/MapaMiniSobDemanda';
 import { FotoDoReporte } from '../cidadao/FotoDoReporte';
-import { tempoDoReporte } from '../cidadao/modelos';
+import { seloDoReporte, tempoDoReporte } from '../cidadao/modelos';
 import NaoEncontradaAdmin from './NaoEncontradaAdmin';
 import { MigalhasAdmin } from './partes';
 import { focarDepois } from './apoio';
@@ -21,8 +21,10 @@ export default function ReporteDetalhe() {
   const { data: r, isPending, isError, error, refetch } = useReporteAdmin(id);
   const resolver = useResolverReporte();
   const { avisar } = useAvisos();
-  const [dialogo, setDialogo] = useState(false);
+  const descartar = useDescartarReporte();
+  const [dialogo, setDialogo] = useState<'resolver' | 'descartar' | null>(null);
   const [obs, setObs] = useState('');
+  const [erroMotivo, setErroMotivo] = useState('');
   useTituloPagina(r ? `Reporte ${r.protocolo}` : 'Reporte');
 
   if (!valido || (error instanceof ErroApi && error.status === 404)) return <NaoEncontradaAdmin />;
@@ -42,15 +44,27 @@ export default function ReporteDetalhe() {
   const local = `Perto de ${bairroMaisProximo(r)}`;
   const aberto = r.status === 'ABERTO';
 
+  const abrir = (qual: 'resolver' | 'descartar') => { setObs(''); setErroMotivo(''); setDialogo(qual); };
+  const conflito = (e: Error, acao: string) => {
+    avisar('erro', e instanceof ErroApi && e.status === 409 ? e.message : e.message || `não foi possível ${acao} o reporte. Tente de novo.`);
+    void refetch();
+  };
+
   const confirmar = () => {
     resolver.mutate({ id: r.id, observacao: obs }, {
       onSuccess: () => { focarDepois(); avisar('sucesso', 'reporte marcado como resolvido. A pessoa que o enviou verá a mudança em Meus reportes.'); },
-      onError: (e) => {
-        avisar('erro', e instanceof ErroApi && e.status === 409 ? 'este reporte já estava resolvido.' : e.message || 'não foi possível resolver o reporte. Tente de novo.');
-        void refetch();
-      },
+      onError: (e) => conflito(e, 'resolver'),
     });
-    setDialogo(false);
+    setDialogo(null);
+  };
+
+  const confirmarDescarte = () => {
+    if (!obs.trim()) { setErroMotivo('escreva o motivo do descarte.'); return; }
+    descartar.mutate({ id: r.id, motivo: obs }, {
+      onSuccess: () => { focarDepois(); avisar('sucesso', 'reporte descartado. Ele saiu da lista principal e a foto foi apagada.'); },
+      onError: (e) => conflito(e, 'descartar'),
+    });
+    setDialogo(null);
   };
 
   return (
@@ -61,12 +75,13 @@ export default function ReporteDetalhe() {
         <div className="pilha">
           <p className="protocolo-pequeno"><span className="so-leitor">Protocolo: </span>{r.protocolo}</p>
           <h1 className="titulo-secao">{tipo.rotulo}</h1>
-          <div><SeloStatus status={aberto ? 'aberto' : 'resolvido'} /></div>
+          <div><SeloStatus status={seloDoReporte(r.status)} /></div>
         </div>
       </div>
       {aberto ? (
         <div className="acoes">
-          <Botao variante="primario" icone="sucesso" carregando={resolver.isPending} onClick={() => { setObs(''); setDialogo(true); }}>Marcar como resolvido</Botao>
+          <Botao variante="primario" icone="sucesso" carregando={resolver.isPending} onClick={() => abrir('resolver')}>Marcar como resolvido</Botao>
+          <Botao variante="perigo" icone="excluir" carregando={descartar.isPending} onClick={() => abrir('descartar')}>Descartar (falso ou golpe)</Botao>
         </div>
       ) : null}
       <div className="detalhe__grade">
@@ -80,7 +95,7 @@ export default function ReporteDetalhe() {
             <h2 className="subtitulo" id="ar-andamento">Andamento</h2>
             <LinhaDoTempo itens={tempoDoReporte(r)} rotuloLista="Andamento do reporte" />
             {r.observacaoAdmin ? (
-              <div className="admin-obs"><p className="rotulo">Observação da equipe</p><p className="paragrafo">{r.observacaoAdmin}</p></div>
+              <div className="admin-obs"><p className="rotulo">{r.status === 'DESCARTADO' ? 'Motivo do descarte' : 'Observação da equipe'}</p><p className="paragrafo">{r.observacaoAdmin}</p></div>
             ) : null}
           </section>
         </div>
@@ -111,15 +126,29 @@ export default function ReporteDetalhe() {
       <div className="acoes acoes--bloco"><Link className="botao botao--secundario" to="/admin/reportes">Voltar aos reportes</Link></div>
 
       <Dialogo
-        aberto={dialogo}
+        aberto={dialogo === 'resolver'}
         titulo={`Marcar o reporte ${r.protocolo} como resolvido?`}
         confirmar="Marcar como resolvido"
         perigo={false}
-        campo={{ rotulo: 'Observação', dica: 'A pessoa que enviou o reporte vê esta resposta em Meus reportes.', valor: obs, maxLength: 300, onMudar: setObs }}
-        onCancelar={() => setDialogo(false)}
+        campo={{ rotulo: 'Observação', dica: 'A pessoa que enviou o reporte vê esta resposta em Meus reportes.', valor: obs, maxLength: 500, onMudar: setObs }}
+        onCancelar={() => setDialogo(null)}
         onConfirmar={confirmar}
       >
         O reporte passa a constar como resolvido, e a pessoa que o enviou vê a mudança em Meus reportes.
+      </Dialogo>
+      <Dialogo
+        aberto={dialogo === 'descartar'}
+        titulo={`Descartar o reporte ${r.protocolo}?`}
+        confirmar="Descartar reporte"
+        campo={{
+          rotulo: 'Motivo do descarte', obrigatorio: true, erro: erroMotivo, valor: obs, maxLength: 500,
+          dica: 'Ex.: foto de outra cidade, golpe, informação falsa. A pessoa que enviou vê este motivo.',
+          onMudar: (v) => { setObs(v); if (v.trim()) setErroMotivo(''); },
+        }}
+        onCancelar={() => setDialogo(null)}
+        onConfirmar={confirmarDescarte}
+      >
+        Use para reportes falsos, golpes ou fake news. Ele sai da lista principal (fica em “Descartados”), a foto é apagada e não dá para desfazer.
       </Dialogo>
     </>
   );

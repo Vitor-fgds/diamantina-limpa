@@ -32,7 +32,7 @@ Se der errado: apareceu "Nada encontrado"? Tente uma palavra mais simples ou toq
 Veja o que pode ir em cada coleta, os dias do caminhão e como preparar o lixo.
 
 1. No início, em **Tipos de coleta**, toque no cartão do tipo (Comum, Reciclável, Vidro ou Eletrônico).
-2. Confira **Dias e horários**, **Pode descartar**, **Não pode descartar** e **Como preparar**.
+2. Confira **Para onde vai**, **Por que separar**, **Dias e horários**, **Pode descartar**, **Não pode descartar** (cada item diz onde ele deve ir, em "Descarte em:"), **Como preparar** e **Cuidados e por quê**.
 3. Toque em **Ver pontos no mapa** ou **Ver rota do caminhão** para ver no mapa.
 
 ![Página de um tipo de coleta](manual/img/02-tipo-coleta.png)
@@ -66,7 +66,9 @@ A sua localização fica só no seu aparelho.
 
 ![Perto de mim](manual/img/06-perto-de-mim.png)
 
-Se der errado: sem permissão, libere a localização nas configurações do navegador e toque em **Tentar de novo**, ou toque em **Ver todos os pontos**.
+Sem GPS? Digite uma rua em **Buscar endereço**, toque em **Buscar** e escolha o lugar: as distâncias passam a contar a partir dele.
+
+Se der errado: o aviso diz o motivo. "O navegador está bloqueando": libere a localização no cadeado ao lado do endereço do site. "O aparelho não conseguiu descobrir onde você está": ligue o GPS. Depois, toque em **Tentar de novo**, ou toque em **Ver todos os pontos**.
 
 ## Para quem tem conta
 
@@ -124,8 +126,8 @@ Mantenha os pontos do mapa público em dia.
 
 1. Em **Pontos de coleta**, busque pelo nome ou pela rua, ou filtre por tipo e situação.
 2. Toque em **Novo ponto** ou em **Editar** no ponto.
-3. Toque no mapa para marcar o local e arraste o marcador para ajustar.
-4. Preencha nome, endereço e bairro e marque os tipos de coleta.
+3. Marque o local: toque no mapa, use **Buscar o endereço no mapa** ou toque em **Usar minha localização**. Arraste o marcador para ajustar.
+4. Preencha nome, endereço e bairro (nada é preenchido sozinho) e marque os tipos de coleta.
 5. Para cada tipo, escolha os dias e o horário. Use **Adicionar horário** se houver mais de um.
 6. Toque em **Cadastrar ponto** (ou **Salvar alterações**).
 
@@ -141,7 +143,7 @@ Mostre por onde e quando o caminhão passa.
 1. Em **Rotas**, toque em **Nova rota** ou em **Editar**.
 2. Toque no mapa na ordem em que o caminhão passa (pelo menos 2 pontos). Use **Desfazer último ponto** ou **Limpar trajeto** para corrigir.
 3. Dê um nome e escolha o tipo de coleta: a linha muda para a cor e o traço do tipo.
-4. Escolha os dias, o início e o fim. Toque em **Incluir os bairros do trajeto** ou marque os bairros.
+4. Escolha os dias, o início e o fim e marque os bairros por onde a rota passa.
 5. Toque em **Cadastrar rota** (ou **Salvar alterações**).
 
 Para apagar uma rota, toque em **Excluir** e confirme. Não dá para desfazer.
@@ -151,11 +153,13 @@ Para apagar uma rota, toque em **Excluir** e confirme. Não dá para desfazer.
 ### Resolver reportes
 Responda aos problemas enviados pela população.
 
-1. Em **Reportes**, filtre por situação (**Abertos**, **Resolvidos**) e pelo tipo de problema.
+1. Em **Reportes**, filtre por situação (**Abertos**, **Resolvidos**, **Descartados**) e pelo tipo de problema.
 2. Toque em **Abrir** para ver a descrição, a foto, o local e quem enviou.
 3. Toque em **Marcar como resolvido**, escreva uma observação se quiser e confirme.
 
 A pessoa que enviou vê o reporte como resolvido em **Meus reportes**.
+
+Reporte falso, golpe ou fake news: toque em **Descartar (falso ou golpe)**, escreva o motivo e toque em **Descartar reporte**. Ele sai da lista principal (fica em **Descartados**), a foto é apagada e a pessoa vê o motivo. Não dá para desfazer.
 
 ![Detalhe do reporte](manual/img/13-admin-reporte.png)
 

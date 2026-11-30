@@ -53,7 +53,7 @@ export type Perfil = 'USUARIO' | 'ADMIN';
 export interface Usuario { id: number; nome: string; email: string; perfil: Perfil }
 
 export type TipoReporte = 'LIXO_ACUMULADO' | 'LIXEIRA_DANIFICADA' | 'DESCARTE_IRREGULAR' | 'PONTO_CHEIO' | 'OUTRO';
-export type StatusReporte = 'ABERTO' | 'RESOLVIDO';
+export type StatusReporte = 'ABERTO' | 'RESOLVIDO' | 'DESCARTADO';
 
 export interface Reporte {
   id: number;
@@ -105,4 +105,11 @@ export interface Problema {
   detail?: string;
   /** Erros por campo: { "email": "já existe uma conta com este e-mail." } */
   errors?: Record<string, string>;
+}
+
+/** GET /api/enderecos?q= — resultado da busca de endereços em Diamantina. */
+export interface Endereco {
+  nome: string;
+  lat: number;
+  lng: number;
 }

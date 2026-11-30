@@ -104,6 +104,9 @@ class ColetaApiTests {
         mvc.perform(get("/api/itens")).andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(26)))
                 .andExpect(jsonPath("$[?(@.nome == 'Pilha')].tipo", contains("eletronico")));
+        // Busca de endereços é pública (sem login); texto curto nem sai para o Nominatim.
+        mvc.perform(get("/api/enderecos").param("q", "ab")).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.q").value("digite pelo menos 3 letras do endereço."));
     }
 
     @Test
@@ -169,6 +172,8 @@ class ColetaApiTests {
                 .andExpect(jsonPath("$.ativo").value(false));
         assertThat(atualizadoEm("ponto_coleta", 2)).isAfter(OffsetDateTime.parse("2025-01-01T00:00:00Z"));
         mvc.perform(get("/api/pontos/2")).andExpect(jsonPath("$.ativo").value(false));
+        // Lista: ativos primeiro, inativos no fim.
+        mvc.perform(get("/api/pontos")).andExpect(jsonPath("$[0].ativo").value(true)).andExpect(jsonPath("$[9].ativo").value(false));
         mvc.perform(comoAdmin(patch("/api/admin/pontos/2/situacao"), "{\"ativo\":true}"))
                 .andExpect(jsonPath("$.ativo").value(true));
         assertThat(jdbc.queryForObject("select count(*) from ponto_coleta", Integer.class)).isEqualTo(10);

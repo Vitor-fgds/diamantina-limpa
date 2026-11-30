@@ -293,6 +293,12 @@ sessão que expira após 60 min parada.
 
 ---
 
+## [x] Fase 14 — Ajustes do uso · `fase/14-ajustes-uso` · Opus
+
+Pedidos depois do uso: GPS do Perto de mim, busca por endereço, "Usar minha localização" no ponto, bairro sem
+preenchimento automático, cabeçalho, ativos primeiro, descartar reporte falso, cores das rotas, páginas de tipo
+mais informativas e "Não pode descartar" alinhado. **Depois do merge** (você): igual à Fase 13.
+
 ## Entrega dos documentos
 
 Ao final, `docs/PROCESSO.md` (processo, padrões, refatorações, segurança, testes) e

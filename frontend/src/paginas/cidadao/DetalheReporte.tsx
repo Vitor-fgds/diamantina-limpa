@@ -9,7 +9,7 @@ import { bairroMaisProximo } from '../../utils/geo';
 import NaoEncontrada from '../publico/NaoEncontrada';
 import MapaMiniSobDemanda from './MapaMiniSobDemanda';
 import { FotoDoReporte } from './FotoDoReporte';
-import { tempoDoReporte } from './modelos';
+import { seloDoReporte, tempoDoReporte } from './modelos';
 
 function Migalhas({ atual }: { atual: string }) {
   return (
@@ -51,7 +51,7 @@ export default function DetalheReporte() {
         <div className="pilha">
           <p className="protocolo-pequeno"><span className="so-leitor">Protocolo: </span>{r.protocolo}</p>
           <h1 className="titulo-secao">{tipo.rotulo}</h1>
-          <div><SeloStatus status={r.status === 'RESOLVIDO' ? 'resolvido' : 'aberto'} /></div>
+          <div><SeloStatus status={seloDoReporte(r.status)} /></div>
         </div>
       </div>
       <div className="detalhe__grade">
@@ -63,7 +63,9 @@ export default function DetalheReporte() {
           <section className="pilha" aria-labelledby="detalhe-andamento">
             <h2 className="subtitulo" id="detalhe-andamento">Andamento</h2>
             <LinhaDoTempo itens={tempoDoReporte(r)} rotuloLista="Andamento do reporte" />
-            {r.observacaoAdmin ? <p className="paragrafo">Resposta da prefeitura: {r.observacaoAdmin}</p> : null}
+            {r.observacaoAdmin ? (
+              <p className="paragrafo">{r.status === 'DESCARTADO' ? 'Motivo do descarte' : 'Resposta da prefeitura'}: {r.observacaoAdmin}</p>
+            ) : null}
           </section>
           {r.fotoUrl ? <FotoDoReporte url={r.fotoUrl} protocolo={r.protocolo} idTitulo="detalhe-foto" /> : null}
         </div>

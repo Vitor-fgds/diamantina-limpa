@@ -1,6 +1,6 @@
 /** Hooks dos dados públicos (sem login): tipos, pontos, rotas e itens de descarte. */
 import { useQuery } from '@tanstack/react-query';
-import type { ItemDescarte, Ponto, Rota, TipoColetaDto } from '../tipos/api';
+import type { Endereco, ItemDescarte, Ponto, Rota, TipoColetaDto } from '../tipos/api';
 import { api } from './cliente';
 import { chaves, CINCO_MINUTOS } from './chaves';
 
@@ -18,6 +18,17 @@ export function useRotas() {
 
 export function useItens() {
   return useQuery({ queryKey: chaves.itens, queryFn: ({ signal }) => api.get<ItemDescarte[]>('/api/itens', signal), staleTime: CINCO_MINUTOS });
+}
+
+/** Busca de endereços em Diamantina (o servidor consulta o OpenStreetMap). Só busca quando há termo enviado. */
+export function useBuscaEndereco(termo: string) {
+  return useQuery({
+    queryKey: ['enderecos', termo.toLowerCase()],
+    queryFn: ({ signal }) => api.get<Endereco[]>(`/api/enderecos?q=${encodeURIComponent(termo)}`, signal),
+    enabled: termo.length >= 3,
+    staleTime: Infinity,
+    retry: false,
+  });
 }
 
 /** Junta o estado de várias listas: carregando se alguma carrega, erro se alguma falhou, e um "Tentar de novo" só para as que falharam. */

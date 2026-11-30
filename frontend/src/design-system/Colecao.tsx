@@ -47,6 +47,7 @@ export function SeloTipo({ tipo, className }: SeloTipoProps) {
 const STATUS = {
   aberto: { icone: 'relogio', texto: 'Aberto' },
   resolvido: { icone: 'sucesso', texto: 'Resolvido' },
+  descartado: { icone: 'fechar', texto: 'Descartado' },
   ativo: { icone: 'ponto', texto: 'Ativo' },
   inativo: { icone: 'pausa', texto: 'Inativo' },
 } as const;
@@ -54,7 +55,7 @@ const STATUS = {
 export type Status = keyof typeof STATUS;
 
 export interface SeloStatusProps {
-  /** aberto/resolvido para reportes; ativo/inativo para pontos de coleta. */
+  /** aberto/resolvido/descartado para reportes; ativo/inativo para pontos de coleta. */
   status: Status;
   className?: string;
 }

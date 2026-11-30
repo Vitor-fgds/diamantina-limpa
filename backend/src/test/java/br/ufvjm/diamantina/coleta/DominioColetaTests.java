@@ -61,7 +61,7 @@ class DominioColetaTests {
 
     @Test
     void dezPontosEQuatroRotas() {
-        assertThat(pontos.findAllByOrderByIdAsc()).hasSize(10);
+        assertThat(pontos.findAllByOrderByAtivoDescIdAsc()).hasSize(10);
         assertThat(pontos.countByAtivoTrue()).isEqualTo(9);
         assertThat(rotas.findAllByOrderByIdAsc()).hasSize(4);
     }
@@ -90,7 +90,7 @@ class DominioColetaTests {
         var estatisticas = em.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
         em.clear();
         estatisticas.clear();
-        pontos.findAllByOrderByIdAsc().forEach(PontoDto::de);
+        pontos.findAllByOrderByAtivoDescIdAsc().forEach(PontoDto::de);
         assertThat(estatisticas.getPrepareStatementCount()).isEqualTo(1);
 
         em.clear();

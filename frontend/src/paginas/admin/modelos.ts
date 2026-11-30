@@ -3,6 +3,7 @@
  * filtros na URL e dados das tabelas. Portado do protótipo (linhas 3760–4323), com as mesmas mensagens.
  */
 import { NOME_TIPO, type CelulaTabela, type LinhaTabela, type NomeIcone, type Status } from '../../design-system';
+import { seloDoReporte } from '../cidadao/modelos';
 import { BAIRROS, CENTRO, tipoReporte, TIPOS_REPORTE } from '../../conteudo/cidade';
 import { ORDEM_TIPOS } from '../../conteudo/tipos-coleta';
 import type {
@@ -35,16 +36,6 @@ export function erroDeFaixa(inicio: string, fim: string): string {
   if (a < 0 || b < 0) return 'preencha o início e o fim.';
   if (b <= a) return 'o fim precisa ser depois do início.';
   return '';
-}
-
-/** Bairros por onde o trajeto passa, na ordem do trajeto, sem repetir. */
-export function bairrosDoTrajeto(trajeto: ReadonlyArray<[number, number]>): string[] {
-  const lista: string[] = [];
-  for (const [lat, lng] of trajeto) {
-    const b = bairroMaisProximo({ lat, lng });
-    if (!lista.includes(b)) lista.push(b);
-  }
-  return lista;
 }
 
 // ---------------------------------------------------------------- Formulário de ponto
@@ -106,7 +97,7 @@ export function redutorPonto(pf: FormPonto, a: AcaoPonto): FormPonto {
     case 'campo': return { ...s, [a.campo]: a.valor };
     case 'acess': return { ...s, acess: a.valor };
     case 'ativo': return { ...s, ativo: a.valor };
-    case 'local': return { ...s, lat: r5(a.lat), lng: r5(a.lng), posOk: true, bairro: s.bairro || bairroMaisProximo(a) };
+    case 'local': return { ...s, lat: r5(a.lat), lng: r5(a.lng), posOk: true };
     case 'tipo': {
       const n = { ...s, tipos: { ...s.tipos, [a.tipo]: a.marcado } };
       // Ao marcar um tipo, já aparece uma linha de horário para preencher.
@@ -226,7 +217,6 @@ export type AcaoRota =
   | { t: 'desfazer' }
   | { t: 'limpar' }
   | { t: 'bairro'; nome: string; marcado: boolean }
-  | { t: 'bairrosDoTrajeto' }
   | { t: 'servidor'; erros: Record<string, string> };
 
 export function redutorRota(rf: FormRota, a: AcaoRota): FormRota {
@@ -243,10 +233,6 @@ export function redutorRota(rf: FormRota, a: AcaoRota): FormRota {
     case 'bairro': {
       const outros = s.bairros.filter((b) => b !== a.nome);
       return { ...s, bairros: todos.filter((b) => (b === a.nome ? a.marcado : outros.includes(b))) };
-    }
-    case 'bairrosDoTrajeto': {
-      const novos = bairrosDoTrajeto(s.trajeto);
-      return { ...s, bairros: todos.filter((b) => novos.includes(b) || s.bairros.includes(b)) };
     }
   }
 }
@@ -339,7 +325,7 @@ export function lerFiltrosReportes(p: URLSearchParams): FiltrosReportesUrl {
   const status = p.get('status') ?? '';
   const tipo = p.get('tipo') ?? '';
   return {
-    status: status === 'ABERTO' || status === 'RESOLVIDO' ? status : '',
+    status: status === 'ABERTO' || status === 'RESOLVIDO' || status === 'DESCARTADO' ? status : '',
     tipo: TIPOS_REPORTE.some((t) => t.valor === tipo) ? (tipo as TipoReporte) : '',
   };
 }
@@ -358,7 +344,7 @@ export function semPrefixo(t: string): string {
   return maiuscula(t.replace(/^(de|das|do|dos|da)\s+/i, ''));
 }
 
-const statusReporte = (r: Pick<Reporte, 'status'>): Extract<Status, 'aberto' | 'resolvido'> => (r.status === 'RESOLVIDO' ? 'resolvido' : 'aberto');
+const statusReporte = (r: Pick<Reporte, 'status'>): Extract<Status, 'aberto' | 'resolvido' | 'descartado'> => seloDoReporte(r.status);
 
 export interface ContadorPainel { valor: number; rotulo: string; icone: NomeIcone; apoio: string; href: string }
 

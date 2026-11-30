@@ -28,10 +28,11 @@ Tipos em TypeScript: `frontend/src/tipos/api.ts`. Mudou algo aqui? Mude lá e no
 | Método e caminho | Resposta |
 |---|---|
 | `GET /api/tipos` | `[{ "id": "comum", "nome": "Comum", "resumo": "Resto de comida, papel sujo e tudo o que não dá para reciclar." }]` |
-| `GET /api/pontos` | `[Ponto]` todos, ativos e inativos (o mapa mostra inativo cinza) |
+| `GET /api/pontos` | `[Ponto]` todos: primeiro os ativos, depois os inativos (o mapa mostra inativo cinza) |
 | `GET /api/pontos/{id}` | `Ponto` ou 404 |
 | `GET /api/rotas` | `[Rota]` |
 | `GET /api/itens` | `[ItemDescarte]` (26 itens; a busca roda no navegador) |
+| `GET /api/enderecos?q=Rua da Quitanda` | `[{ "nome": "Rua da Quitanda, Diamantina", "lat": -18.24526, "lng": -43.59673 }]` até 5, só a 15 km do centro. O servidor consulta o Nominatim (OpenStreetMap): 1 consulta/s, cache de 24 h, 20 buscas/min por IP (429). `q` com 3–120 caracteres (422 em `errors.q`); Nominatim fora do ar → 503 |
 
 ```json
 // Ponto
@@ -79,6 +80,7 @@ escrita, o navegador de quem escreveu ignora a cópia guardada por 5 minutos (`c
   "criadoEm": "2026-11-03T09:05:00-03:00", "resolvidoEm": null, "observacaoAdmin": null }
 ```
 Tipos de reporte: `LIXO_ACUMULADO`, `LIXEIRA_DANIFICADA`, `DESCARTE_IRREGULAR`, `PONTO_CHEIO`, `OUTRO`.
+Status: `ABERTO`, `RESOLVIDO` ou `DESCARTADO` (falso/golpe; `observacaoAdmin` traz o motivo e `resolvidoEm` a data do descarte).
 
 ## Administrador (perfil ADMIN; qualquer outro → 403)
 
@@ -91,9 +93,10 @@ Tipos de reporte: `LIXO_ACUMULADO`, `LIXEIRA_DANIFICADA`, `DESCARTE_IRREGULAR`, 
 | `POST /api/admin/rotas` | `RotaRequest` | 201 `Rota` · 422 |
 | `PUT /api/admin/rotas/{id}` | `RotaRequest` | 200 `Rota` · 404 · 422 |
 | `DELETE /api/admin/rotas/{id}` | – | 204 · 404 |
-| `GET /api/admin/reportes?status=ABERTO&tipo=PONTO_CHEIO` | – | `[ReporteAdmin]` mais recentes primeiro (filtros opcionais) |
+| `GET /api/admin/reportes?status=ABERTO&tipo=PONTO_CHEIO` | – | `[ReporteAdmin]` mais recentes primeiro (filtros opcionais; sem `status`, os `DESCARTADO` ficam de fora) |
 | `GET /api/admin/reportes/{id}` | – | `ReporteAdmin` · 404 |
-| `PATCH /api/admin/reportes/{id}/resolver` | `{ "observacao": "Equipe retirou o colchão." }` (opcional, ≤ 500) | 200 `ReporteAdmin` · 409 já resolvido |
+| `PATCH /api/admin/reportes/{id}/resolver` | `{ "observacao": "Equipe retirou o colchão." }` (opcional, ≤ 500) | 200 `ReporteAdmin` · 409 já resolvido ou descartado |
+| `PATCH /api/admin/reportes/{id}/descartar` | `{ "motivo": "Foto de outra cidade." }` (obrigatório, ≤ 500) | 200 `ReporteAdmin` (status `DESCARTADO`, foto apagada) · 409 já encerrado · 422 sem motivo |
 
 `PontoRequest`: `{ nome, endereco, bairro, lat, lng, acessibilidade, ativo, horarios: [{ tipo, dias, inicio, fim }] }`
 (os tipos do ponto saem dos horários). Erros 422 de horário vêm em `errors["horarios.<tipo>"]`
