@@ -38,10 +38,12 @@ export default function BuscaEndereco({ rotulo = 'Buscar endereço', dica, onEsc
   return (
     <div className="busca-endereco" role="search" aria-label={rotulo}>
       <div className="busca-endereco__linha">
-        <CampoTexto id={id} busca rotulo={rotulo} dica={dica} erro={erroCampo} autoComplete="street-address" enterKeyHint="search"
+        <CampoTexto id={id} busca rotulo={rotulo} autoComplete="street-address" enterKeyHint="search" aria-describedby={dica ? `${id}-ajuda` : undefined}
           placeholder="Ex.: Rua da Quitanda" value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={tecla} />
         <Botao variante="secundario" icone="busca" carregando={isFetching} onClick={buscar}>Buscar</Botao>
       </div>
+      {dica ? <p className="campo__dica" id={`${id}-ajuda`}>{dica}</p> : null}
+      {erroCampo ? <p className="campo__erro" role="alert"><Icone nome="erro" /><span>Erro: {erroCampo}</span></p> : null}
       <div aria-live="polite">
         {isError && !isFetching ? (
           <p className="campo__erro"><Icone nome="erro" /><span>Erro: {error instanceof ErroApi ? error.message : 'a busca não respondeu. Tente de novo.'}</span></p>
