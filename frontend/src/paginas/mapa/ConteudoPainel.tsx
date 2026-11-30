@@ -151,6 +151,7 @@ function ConteudoPerto({ perto, estado, pontos, pertoLista, tentarPerto, sairPer
     case 'ok':
       return (
         <>
+          {perto.origem ? <Aviso estado="info">distâncias a partir do endereço buscado: {perto.origem}.</Aviso> : null}
           {perto.longe ? <Aviso estado="info">você parece estar longe de Diamantina. As distâncias abaixo contam a partir da Rua da Quitanda, no Centro.</Aviso> : null}
           {estado.tipos.length > 0 && pertoLista.length === 0 ? (
             <EstadoVazio icone="local" nivelTitulo={3} titulo="Nenhum ponto por perto" texto="Nenhum ponto ativo aceita os tipos marcados. Marque outros tipos acima." />

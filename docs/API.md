@@ -32,6 +32,7 @@ Tipos em TypeScript: `frontend/src/tipos/api.ts`. Mudou algo aqui? Mude lá e no
 | `GET /api/pontos/{id}` | `Ponto` ou 404 |
 | `GET /api/rotas` | `[Rota]` |
 | `GET /api/itens` | `[ItemDescarte]` (26 itens; a busca roda no navegador) |
+| `GET /api/enderecos?q=Rua da Quitanda` | `[{ "nome": "Rua da Quitanda, Diamantina", "lat": -18.24526, "lng": -43.59673 }]` até 5, só a 15 km do centro. O servidor consulta o Nominatim (OpenStreetMap): 1 consulta/s, cache de 24 h, 20 buscas/min por IP (429). `q` com 3–120 caracteres (422 em `errors.q`); Nominatim fora do ar → 503 |
 
 ```json
 // Ponto

@@ -25,7 +25,10 @@ const rotas: Rota[] = [
 ];
 
 function abrir(caminho: string) {
-  const dados: Record<string, unknown> = { '/api/pontos': pontos, '/api/rotas': rotas };
+  const dados: Record<string, unknown> = {
+    '/api/pontos': pontos, '/api/rotas': rotas,
+    '/api/enderecos?q=Rua%20do%20Bonfim': [{ nome: 'Rua do Bonfim, Bom Jesus, Diamantina', lat: -18.2401, lng: -43.5951 }],
+  };
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(url in dados
     ? new Response(JSON.stringify(dados[url]), { status: 200, headers: { 'Content-Type': 'application/json' } })
     : new Response(JSON.stringify({ title: 'Não autorizado', status: 401 }), { status: 401, headers: { 'Content-Type': 'application/problem+json' } }))));
@@ -100,6 +103,23 @@ describe('página do mapa', () => {
     abrir('/mapa?perto=1');
     expect(await screen.findByText(/o aparelho não conseguiu descobrir onde você está/)).toBeInTheDocument();
     expect(screen.queryByText(/bloqueando/)).not.toBeInTheDocument();
+  });
+
+  it('buscar um endereço liga o Perto de mim a partir dele, sem pedir o GPS', async () => {
+    const gps = vi.fn();
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: gps } });
+    const r = abrir('/mapa');
+    const campo = await screen.findByRole('searchbox', { name: 'Buscar endereço' });
+    fireEvent.change(campo, { target: { value: 'ab' } });
+    fireEvent.keyDown(campo, { key: 'Enter' });
+    expect(screen.getByText('Erro: digite pelo menos 3 letras do endereço.')).toBeInTheDocument();
+    fireEvent.change(campo, { target: { value: 'Rua do Bonfim' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Rua do Bonfim, Bom Jesus, Diamantina' }));
+    expect(await screen.findByText(/distâncias a partir do endereço buscado/)).toBeInTheDocument();
+    expect(busca(r)).toBe('?perto=1');
+    expect(gps).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Os 2 pontos mais próximos/)).toBeInTheDocument();
   });
 
   it('perto de mim longe de Diamantina usa o Centro e mostra as distâncias', async () => {

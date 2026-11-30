@@ -104,6 +104,9 @@ class ColetaApiTests {
         mvc.perform(get("/api/itens")).andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(26)))
                 .andExpect(jsonPath("$[?(@.nome == 'Pilha')].tipo", contains("eletronico")));
+        // Busca de endereços é pública (sem login); texto curto nem sai para o Nominatim.
+        mvc.perform(get("/api/enderecos").param("q", "ab")).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.q").value("digite pelo menos 3 letras do endereço."));
     }
 
     @Test

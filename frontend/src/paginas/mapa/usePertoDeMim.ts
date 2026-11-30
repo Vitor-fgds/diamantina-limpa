@@ -7,10 +7,13 @@ import { pedirLocalizacao, type FalhaLocalizacao } from '../../utils/localizacao
 export type EstadoPerto =
   | { estado: 'pedindo' }
   | { estado: 'negada'; falha: FalhaLocalizacao }
-  | { estado: 'ok'; lat: number; lng: number; longe: boolean };
+  | { estado: 'ok'; lat: number; lng: number; longe: boolean; origem?: string };
 
-/** Estado da localização enquanto `ativo` (perto=1 na URL). `tentar` pede de novo. */
-export function usePertoDeMim(ativo: boolean) {
+/** Endereço escolhido na busca: vira o "você está aqui" no lugar do GPS. */
+export interface LocalManual { nome: string; lat: number; lng: number }
+
+/** Estado da localização enquanto `ativo` (perto=1 na URL). `tentar` pede de novo. Com `manual`, não usa o GPS. */
+export function usePertoDeMim(ativo: boolean, manual: LocalManual | null = null) {
   const [tentativa, setTentativa] = useState(0);
   const [resultado, setResultado] = useState<{ tentativa: number; valor: EstadoPerto } | null>(null);
   // Ligou de novo: nova tentativa (não reaproveita a resposta de antes). Ajuste durante o render, sem efeito.
@@ -21,7 +24,7 @@ export function usePertoDeMim(ativo: boolean) {
   }
 
   useEffect(() => {
-    if (!ativo) return undefined;
+    if (!ativo || manual) return undefined;
     let valendo = true;
     const fim = (valor: EstadoPerto) => { if (valendo) setResultado({ tentativa, valor }); };
     void pedirLocalizacao().then((r) => {
@@ -29,10 +32,11 @@ export function usePertoDeMim(ativo: boolean) {
       fim(emDiamantina(r.posicao) ? { estado: 'ok', ...r.posicao, longe: false } : { estado: 'ok', ...LOCAL_EXEMPLO, longe: true });
     });
     return () => { valendo = false; };
-  }, [ativo, tentativa]);
+  }, [ativo, tentativa, manual]);
 
   const tentar = useCallback(() => setTentativa((n) => n + 1), []);
   if (!ativo) return { perto: null, tentar };
+  if (manual) return { perto: { estado: 'ok', lat: manual.lat, lng: manual.lng, longe: false, origem: manual.nome } as EstadoPerto, tentar };
   // Resultado de outra tentativa (ou de antes de sair) não vale: enquanto não chega o novo, está "pedindo".
   const perto: EstadoPerto = resultado?.tentativa === tentativa ? resultado.valor : { estado: 'pedindo' };
   return { perto, tentar };

@@ -342,3 +342,19 @@
   .admin-form .reporte__acoes > .botao { flex: 1 1 100%; min-width: 0; }
 }
 
+
+/* ===== Busca por endereço (mapa e formulário de ponto) ===== */
+.busca-endereco { display: flex; flex-direction: column; gap: var(--espaco-1); }
+.busca-endereco__linha { display: flex; align-items: flex-end; gap: var(--espaco-2); }
+.busca-endereco__linha .campo { flex: 1 1 auto; min-width: 0; }
+.busca-endereco__linha > .botao { flex: none; }
+.busca-endereco__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: var(--borda-1) solid var(--cor-linha); background: var(--cor-superficie); }
+.busca-endereco__lista li + li { border-top: var(--borda-1) solid var(--cor-linha); }
+.busca-endereco__opcao { display: flex; align-items: center; gap: var(--espaco-2); width: 100%; min-height: var(--alvo-toque); padding: var(--espaco-1) var(--espaco-2); border: 0; background: none; color: inherit; font: var(--texto-corpo); text-align: left; cursor: pointer; }
+.busca-endereco__opcao:hover { background: var(--cor-superficie-baixa); }
+.dl .busca-endereco__opcao:focus-visible { outline-offset: -3px; }
+.busca-endereco__opcao .icone { flex: none; }
+/* Busca com rótulo escondido no celular: a barra de filtros sobre o mapa fica baixa. */
+@media (max-width: 1023px) {
+  .mapa-filtros .busca-endereco .campo__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

@@ -17,6 +17,7 @@ import { ORDEM_TIPOS } from '../../conteudo/tipos-coleta';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import type { Acessibilidade, CodigoDia, Ponto } from '../../tipos/api';
 import MapaMiniSobDemanda from '../cidadao/MapaMiniSobDemanda';
+import BuscaEndereco from '../mapa/BuscaEndereco';
 import { emDiamantina } from '../../utils/geo';
 import { MENSAGEM_FALHA, pedirLocalizacao, type FalhaLocalizacao } from '../../utils/localizacao';
 import NaoEncontradaAdmin from './NaoEncontradaAdmin';
@@ -107,6 +108,8 @@ function Formulario({ ponto }: { ponto: Ponto | null }) {
         <section className="bloco-passo admin-form__mapa" aria-labelledby="pf-local">
           <h2 className="bloco-passo__titulo" id="pf-local">Onde fica o ponto?</h2>
           <p className="paragrafo" id="pf-dica-mapa">Toque no mapa para posicionar o marcador. Depois, arraste ou use as setas do teclado para ajustar.</p>
+          <BuscaEndereco rotulo="Buscar o endereço no mapa" dica="Leva o marcador até o lugar. Endereço e bairro continuam por sua conta."
+            onEscolher={(e) => { despachar({ t: 'local', lat: e.lat, lng: e.lng }); setCentralizar((n) => n + 1); setGeo(null); }} />
           <MapaMiniSobDemanda
             modo="editar"
             posicao={pf}

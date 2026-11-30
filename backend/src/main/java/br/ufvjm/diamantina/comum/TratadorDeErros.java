@@ -116,6 +116,12 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
                 .body(problema(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas", ex.getMessage()));
     }
 
+    @ExceptionHandler(ServicoIndisponivel.class)
+    ResponseEntity<ProblemDetail> servicoIndisponivel(ServicoIndisponivel ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(problema(HttpStatus.SERVICE_UNAVAILABLE, "Serviço indisponível", ex.getMessage()));
+    }
+
     /** Qualquer outra falha: registra com um id para achar no log e não mostra detalhes para quem chamou. */
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> inesperado(Exception ex) throws Exception {

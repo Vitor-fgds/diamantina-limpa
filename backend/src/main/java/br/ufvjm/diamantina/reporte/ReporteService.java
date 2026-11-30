@@ -164,7 +164,7 @@ public class ReporteService {
     }
 
     /** RN04: até 15 km do centro (haversine, a mesma conta de frontend/src/utils/geo.ts). */
-    static boolean dentroDeDiamantina(double lat, double lng) {
+    public static boolean dentroDeDiamantina(double lat, double lng) {
         if (!Double.isFinite(lat) || !Double.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
             return false;
         }

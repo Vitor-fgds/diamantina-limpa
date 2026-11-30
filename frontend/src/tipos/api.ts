@@ -106,3 +106,10 @@ export interface Problema {
   /** Erros por campo: { "email": "já existe uma conta com este e-mail." } */
   errors?: Record<string, string>;
 }
+
+/** GET /api/enderecos?q= — resultado da busca de endereços em Diamantina. */
+export interface Endereco {
+  nome: string;
+  lat: number;
+  lng: number;
+}
