@@ -12,6 +12,7 @@ import { TopoAdmin } from './partes';
 type OpcaoStatus = StatusReporte | 'todos';
 const OPCOES_STATUS: ReadonlyArray<{ valor: OpcaoStatus; rotulo: string }> = [
   { valor: 'todos', rotulo: 'Todos' }, { valor: 'ABERTO', rotulo: 'Abertos' }, { valor: 'RESOLVIDO', rotulo: 'Resolvidos' },
+  { valor: 'DESCARTADO', rotulo: 'Descartados' },
 ];
 const OPCOES_TIPO = TIPOS_REPORTE.map((t) => ({ valor: t.valor, rotulo: t.rotulo }));
 

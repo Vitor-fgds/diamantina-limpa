@@ -104,7 +104,9 @@ public class ReporteService {
 
     @Transactional(readOnly = true)
     public List<ReporteAdminDto> listar(StatusReporte status, TipoReporte tipo) {
-        return reportes.listarParaAdmin(status, tipo).stream().map(ReporteAdminDto::de).toList();
+        // Sem filtro de status, os descartados ficam de fora (não poluem a lista); só aparecem pedindo DESCARTADO.
+        return reportes.listarParaAdmin(status, tipo, status == null ? StatusReporte.DESCARTADO : null)
+                .stream().map(ReporteAdminDto::de).toList();
     }
 
     @Transactional(readOnly = true)
@@ -119,6 +121,24 @@ public class ReporteService {
         reporte.resolver(usuarios.getReferenceById(adminId), observacao, OffsetDateTime.now(relogio));
         reportes.flush();
         log.info("Admin {} resolveu o reporte {}", adminId, id);
+        return ReporteAdminDto.de(reporte);
+    }
+
+    /** Reporte falso/golpe: ABERTO → DESCARTADO com motivo; a foto é apagada do disco depois do commit. */
+    @Transactional
+    public ReporteAdminDto descartar(Long id, String motivo, Long adminId) {
+        var reporte = reportes.buscarComAutor(id).orElseThrow(NaoEncontrado::new);
+        var foto = reporte.descartar(usuarios.getReferenceById(adminId), motivo, OffsetDateTime.now(relogio));
+        reportes.flush();
+        if (foto != null) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    fotos.apagar(foto);
+                }
+            });
+        }
+        log.info("Admin {} descartou o reporte {}", adminId, id);
         return ReporteAdminDto.de(reporte);
     }
 
@@ -144,7 +164,7 @@ public class ReporteService {
     }
 
     /** RN04: até 15 km do centro (haversine, a mesma conta de frontend/src/utils/geo.ts). */
-    static boolean dentroDeDiamantina(double lat, double lng) {
+    public static boolean dentroDeDiamantina(double lat, double lng) {
         if (!Double.isFinite(lat) || !Double.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
             return false;
         }

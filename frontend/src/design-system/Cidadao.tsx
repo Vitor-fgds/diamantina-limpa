@@ -181,7 +181,7 @@ export interface ItemReporteProps {
   icone: NomeIcone;
   /** Data por extenso. */
   data: string;
-  status: Extract<Status, 'aberto' | 'resolvido'>;
+  status: Extract<Status, 'aberto' | 'resolvido' | 'descartado'>;
   /** URL da miniatura da foto, se houver. */
   miniatura?: string | null;
 }

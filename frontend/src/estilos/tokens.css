@@ -72,9 +72,9 @@
   --largura-conteudo: 1200px;
   --largura-texto: 65ch;
   --traco-comum: none;
-  --traco-reciclavel: 14 8;
-  --traco-vidro: 0.1 10;
-  --traco-eletronico: 16 7 0.1 7;
+  --traco-reciclavel: 16 9;
+  --traco-vidro: 0.1 14;
+  --traco-eletronico: 18 9 0.1 9;
   --transicao: 120ms ease-out;
   --font-titulo: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
   --font-texto: "Hanken Grotesk", system-ui, "Segoe UI", sans-serif;

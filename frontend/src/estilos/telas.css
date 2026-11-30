@@ -37,7 +37,7 @@
 .tipo-cabeca__quadro { display: grid; place-items: center; width: 96px; height: 96px; background: var(--tipo-cor); color: var(--tipo-icone); border-radius: var(--raio-1); }
 .tipo-cabeca__quadro.tipo-eletronico { outline: 2px solid var(--cor-texto); }
 
-.grade-duas { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: var(--espaco-4); }
+.grade-duas { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); align-items: start; gap: var(--espaco-4); }
 @media (min-width: 1024px) { .grade-duas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-5); } }
 .bloco-titulo { display: flex; align-items: center; gap: var(--espaco-2); margin: 0; font: var(--texto-subtitulo); }
 .lista-marcada { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
@@ -46,6 +46,21 @@
 .lista-marcada--pode li > .icone:first-child { color: var(--cor-sucesso); }
 .lista-marcada--nao li > .icone:first-child { color: var(--cor-erro); }
 .lista-marcada__nome { flex: 1 1 160px; }
+/* "Não pode": o destino fica sempre na mesma coluna (direita); no celular, numa linha própria, alinhado ao nome. */
+.lista-marcada--nao { container-type: inline-size; }
+.lista-marcada--nao li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 15rem; column-gap: var(--espaco-3); row-gap: var(--espaco-1); }
+.vai-em__destino { display: flex; flex-wrap: nowrap; white-space: nowrap; align-items: center; column-gap: var(--espaco-2); }
+.vai-em__rotulo { font: var(--texto-apoio); color: var(--cor-texto-suave); }
+@container (max-width: 480px) {
+  .lista-marcada--nao li { grid-template-columns: 24px minmax(0, 1fr); }
+  .lista-marcada--nao .vai-em__destino { grid-column: 2; }
+}
+.cuidados { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: var(--espaco-3); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 760px) { .cuidados { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cuidados li { display: flex; gap: var(--espaco-3); align-items: flex-start; padding: var(--espaco-3); background: var(--cor-superficie); border: var(--borda-1) solid var(--cor-linha); border-left: var(--borda-3) solid var(--cor-aviso); }
+.cuidados li > .icone { flex-shrink: 0; color: var(--cor-aviso); }
+.cuidados__texto { display: flex; flex-direction: column; gap: var(--espaco-1); }
+.cuidados p { margin: 0; }
 .vai-em { display: inline-flex; align-items: center; gap: var(--espaco-2); min-height: var(--alvo-minimo); font: var(--texto-apoio-forte); }
 .selo-mini { display: inline-grid; place-items: center; width: 24px; height: 24px; background: var(--tipo-cor); color: var(--tipo-icone); border-radius: var(--raio-1); }
 .titulo-pode { color: var(--cor-sucesso); }
@@ -101,9 +116,10 @@
 .mapa-praca { fill: var(--cor-pedra); stroke: var(--cor-pedra-escura); stroke-width: 1px; }
 .mapa-rio { fill: none; stroke: var(--cor-borda-desabilitada); stroke-linecap: round; stroke-linejoin: round; }
 .rota { fill: none; stroke-linejoin: round; }
-.rota-casca { stroke: var(--cor-superficie); stroke-width: 14px; stroke-linecap: round; }
-.rota-tinta { stroke: var(--cor-texto); stroke-width: 9px; }
-.rota-cor { stroke-width: 6px; }
+/* Rotas na cor da legenda: halo branco, contorno fino (1,5 px de cada lado) e a cor do tipo larga, para dominar. */
+.rota-casca { stroke: var(--cor-superficie); stroke-width: 16px; stroke-linecap: round; }
+.rota-tinta { stroke: var(--cor-texto); stroke-width: 11px; }
+.rota-cor { stroke-width: 8px; }
 .rota-cor.r-comum { stroke: var(--cor-comum); }
 .rota-cor.r-reciclavel { stroke: var(--cor-reciclavel); }
 .rota-cor.r-vidro { stroke: var(--cor-vidro); }
@@ -112,12 +128,12 @@
 .r-reciclavel { stroke-dasharray: var(--traco-reciclavel); }
 .r-vidro { stroke-dasharray: var(--traco-vidro); stroke-linecap: round; }
 .r-eletronico { stroke-dasharray: var(--traco-eletronico); stroke-linecap: round; }
-.rota-casca.rota--sel { stroke-width: 20px; }
-.rota-tinta.rota--sel { stroke-width: 11px; }
-.rota-cor.rota--sel { stroke-width: 8px; }
-.rota-casca.rota--fundo { stroke-width: 9px; }
-.rota-tinta.rota--fundo { stroke-width: 6px; }
-.rota-cor.rota--fundo { stroke-width: 3px; }
+.rota-casca.rota--sel { stroke-width: 22px; }
+.rota-tinta.rota--sel { stroke-width: 14px; }
+.rota-cor.rota--sel { stroke-width: 11px; }
+.rota-casca.rota--fundo { stroke-width: 10px; }
+.rota-tinta.rota--fundo { stroke-width: 7px; }
+.rota-cor.rota--fundo { stroke-width: 5px; }
 
 .mapa-camada { position: absolute; inset: 0; pointer-events: none; }
 .mapa-camada > * { pointer-events: auto; }
@@ -342,3 +358,19 @@
   .admin-form .reporte__acoes > .botao { flex: 1 1 100%; min-width: 0; }
 }
 
+
+/* ===== Busca por endereço (mapa e formulário de ponto) ===== */
+.busca-endereco { display: flex; flex-direction: column; gap: var(--espaco-1); }
+.busca-endereco__linha { display: flex; align-items: flex-end; gap: var(--espaco-2); }
+.busca-endereco__linha .campo { flex: 1 1 auto; min-width: 0; }
+.busca-endereco__linha > .botao { flex: none; }
+.busca-endereco__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: var(--borda-1) solid var(--cor-linha); background: var(--cor-superficie); }
+.busca-endereco__lista li + li { border-top: var(--borda-1) solid var(--cor-linha); }
+.busca-endereco__opcao { display: flex; align-items: center; gap: var(--espaco-2); width: 100%; min-height: var(--alvo-toque); padding: var(--espaco-1) var(--espaco-2); border: 0; background: none; color: inherit; font: var(--texto-corpo); text-align: left; cursor: pointer; }
+.busca-endereco__opcao:hover { background: var(--cor-superficie-baixa); }
+.dl .busca-endereco__opcao:focus-visible { outline-offset: -3px; }
+.busca-endereco__opcao .icone { flex: none; }
+/* Busca com rótulo escondido no celular: a barra de filtros sobre o mapa fica baixa. */
+@media (max-width: 1023px) {
+  .mapa-filtros .busca-endereco .campo__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

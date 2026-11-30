@@ -83,13 +83,24 @@ export interface CabecalhoProps {
 export function Cabecalho({ logoSrc, links, hrefInicio = '/', conta }: CabecalhoProps) {
   const [aberto, setAberto] = useState(false);
   const idMenu = `menu-${limparId(useId())}`;
+  const botaoMenu = useRef<HTMLButtonElement>(null);
+  // O menu aberto fica por cima da página: Esc fecha e devolve o foco ao botão "Menu".
+  useEffect(() => {
+    if (!aberto) return undefined;
+    const tecla = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') { setAberto(false); botaoMenu.current?.focus(); }
+    };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
+  }, [aberto]);
   return (
     <header className={cx('cabecalho', aberto && 'cabecalho--aberto')}>
-      <div className="cabecalho__barra" style={{ flexWrap: 'wrap' }}>
+      <div className="cabecalho__barra">
         <Ligacao className="cabecalho__marca" href={hrefInicio}>
           <img src={logoSrc} alt="Diamantina Limpa, página inicial" />
         </Ligacao>
         <button
+          ref={botaoMenu}
           type="button"
           className="botao botao--secundario cabecalho__menu"
           aria-expanded={aberto}
@@ -103,7 +114,7 @@ export function Cabecalho({ logoSrc, links, hrefInicio = '/', conta }: Cabecalho
           <ul>
             {links.map((l) => (
               <li key={l.href}>
-                <Ligacao href={l.href} aria-current={l.atual ? 'page' : undefined}>{l.rotulo}</Ligacao>
+                <Ligacao href={l.href} aria-current={l.atual ? 'page' : undefined} onClick={() => setAberto(false)}>{l.rotulo}</Ligacao>
               </li>
             ))}
           </ul>

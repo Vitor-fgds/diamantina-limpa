@@ -17,6 +17,9 @@ import { ORDEM_TIPOS } from '../../conteudo/tipos-coleta';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import type { Acessibilidade, CodigoDia, Ponto } from '../../tipos/api';
 import MapaMiniSobDemanda from '../cidadao/MapaMiniSobDemanda';
+import BuscaEndereco from '../mapa/BuscaEndereco';
+import { emDiamantina } from '../../utils/geo';
+import { MENSAGEM_FALHA, pedirLocalizacao, type FalhaLocalizacao } from '../../utils/localizacao';
 import NaoEncontradaAdmin from './NaoEncontradaAdmin';
 import { formularioPonto, nomesDeBairros, paraPontoRequest, redutorPonto, textoLocalPonto, validarPonto, type CamposPonto } from './modelos';
 import { ErroLinha, MigalhasAdmin, TopoAdmin } from './partes';
@@ -52,6 +55,19 @@ function Formulario({ ponto }: { ponto: Ponto | null }) {
   const salvar = useSalvarPonto();
   const navegar = useNavigate();
   const { avisar } = useAvisos();
+  const [centralizar, setCentralizar] = useState(0);
+  const [geo, setGeo] = useState<'pedindo' | 'longe' | FalhaLocalizacao | null>(null);
+
+  const usarMinhaLocalizacao = () => {
+    setGeo('pedindo');
+    void pedirLocalizacao().then((r) => {
+      if (!r.ok) { setGeo(r.falha); return; }
+      if (!emDiamantina(r.posicao)) { setGeo('longe'); return; }
+      despachar({ t: 'local', ...r.posicao });
+      setCentralizar((n) => n + 1);
+      setGeo(null);
+    });
+  };
 
   const val = validarPonto(pf);
   const vis = tentativa > 0;
@@ -92,12 +108,15 @@ function Formulario({ ponto }: { ponto: Ponto | null }) {
         <section className="bloco-passo admin-form__mapa" aria-labelledby="pf-local">
           <h2 className="bloco-passo__titulo" id="pf-local">Onde fica o ponto?</h2>
           <p className="paragrafo" id="pf-dica-mapa">Toque no mapa para posicionar o marcador. Depois, arraste ou use as setas do teclado para ajustar.</p>
+          <BuscaEndereco rotulo="Buscar o endereço no mapa" dica="Leva o marcador até o lugar. Endereço e bairro continuam por sua conta."
+            onEscolher={(e) => { despachar({ t: 'local', lat: e.lat, lng: e.lng }); setCentralizar((n) => n + 1); setGeo(null); }} />
           <MapaMiniSobDemanda
             modo="editar"
             posicao={pf}
             zoom={pf.posOk ? 17 : 15}
             icone="local"
             rotuloPin="Marcador do ponto de coleta. Arraste, ou use as setas do teclado para mover."
+            centralizar={centralizar}
             onMover={(p) => despachar({ t: 'local', ...p })}
             envolver={(mapa) => (
               <div className="mapa-mini" id="ponto-mapa" tabIndex={-1} role="group" aria-label="Mapa para marcar o local do ponto" aria-describedby="pf-dica-mapa">{mapa}</div>
@@ -105,6 +124,12 @@ function Formulario({ ponto }: { ponto: Ponto | null }) {
             reserva={<Aviso estado="aviso">o mapa não carregou. Você ainda pode preencher os outros campos, mas o local precisa ser marcado no mapa.</Aviso>}
           />
           <p className="local-texto" aria-live="polite">{textoLocalPonto(pf)}</p>
+          <div className="acoes acoes--bloco">
+            <Botao variante="secundario" icone="alvo" onClick={usarMinhaLocalizacao} disabled={geo === 'pedindo'}>Usar minha localização</Botao>
+          </div>
+          {geo === 'pedindo' ? <Aviso estado="info">o navegador vai pedir para usar a sua localização. Toque em “Permitir”.</Aviso> : null}
+          {geo === 'longe' ? <Aviso estado="aviso">você parece estar longe de Diamantina. Marque o local do ponto no mapa.</Aviso> : null}
+          {geo && geo in MENSAGEM_FALHA ? <Aviso estado="aviso">{MENSAGEM_FALHA[geo as FalhaLocalizacao]} Se preferir, marque o local no mapa.</Aviso> : null}
           {c.local ? <ErroLinha texto={c.local} /> : null}
         </section>
 

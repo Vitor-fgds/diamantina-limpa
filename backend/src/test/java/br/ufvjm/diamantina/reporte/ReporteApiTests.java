@@ -38,6 +38,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -291,6 +293,44 @@ class ReporteApiTests {
         mvc.perform(get("/api/reportes/" + id).cookie(sessao(ana)))
                 .andExpect(jsonPath("$.status").value("RESOLVIDO"))
                 .andExpect(jsonPath("$.resolvidoPor").doesNotExist());
+    }
+
+    @Test
+    void descartarReporteFalsoTiraDaListaEApagaAFotoDoReporte() throws Exception {
+        long id = criar(bruno, imagem("png"));
+        mvc.perform(patch("/api/admin/reportes/" + id + "/descartar").cookie(sessaoAdmin()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\"  \"}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.motivo").value("escreva o motivo do descarte."));
+        mvc.perform(patch("/api/admin/reportes/" + id + "/descartar").cookie(sessao(bruno)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\"Foto de outra cidade.\"}"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(patch("/api/admin/reportes/" + id + "/descartar").cookie(sessaoAdmin()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\" Foto de outra cidade. \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DESCARTADO"))
+                .andExpect(jsonPath("$.observacaoAdmin").value("Foto de outra cidade."))
+                .andExpect(jsonPath("$.resolvidoEm").isNotEmpty())
+                .andExpect(jsonPath("$.fotoUrl").doesNotExist());
+
+        mvc.perform(patch("/api/admin/reportes/" + id + "/descartar").cookie(sessaoAdmin()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\"De novo.\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("este reporte já foi descartado."));
+        mvc.perform(patch("/api/admin/reportes/" + id + "/resolver").cookie(sessaoAdmin()).with(csrf()))
+                .andExpect(status().isConflict());
+
+        // Some da lista padrão; aparece só pedindo DESCARTADO.
+        mvc.perform(get("/api/admin/reportes").cookie(sessaoAdmin()))
+                .andExpect(jsonPath("$[*].id", not(hasItem((int) id))));
+        mvc.perform(get("/api/admin/reportes").param("status", "DESCARTADO").cookie(sessaoAdmin()))
+                .andExpect(jsonPath("$[*].id", hasItem((int) id)));
+        mvc.perform(get("/api/reportes/" + id + "/foto").cookie(sessao(bruno))).andExpect(status().isNotFound());
+        // O autor vê o descarte e o motivo.
+        mvc.perform(get("/api/reportes/" + id).cookie(sessao(bruno)))
+                .andExpect(jsonPath("$.status").value("DESCARTADO"))
+                .andExpect(jsonPath("$.observacaoAdmin").value("Foto de outra cidade."));
     }
 
     @Test

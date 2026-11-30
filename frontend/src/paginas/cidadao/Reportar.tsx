@@ -14,6 +14,7 @@ import { useEnviarReporte } from '../../api/reportes';
 import { ErroApi } from '../../api/cliente';
 import { CENTRO, TIPOS_REPORTE, tipoReporte } from '../../conteudo/cidade';
 import { bairroMaisProximo, emDiamantina, type Coordenada } from '../../utils/geo';
+import { MENSAGEM_FALHA, pedirLocalizacao, type FalhaLocalizacao } from '../../utils/localizacao';
 import { DESCRICAO_MAX, validarFoto } from '../../utils/validar';
 import { formatarTamanho } from '../../utils/formatar';
 import type { Reporte, TipoReporte } from '../../tipos/api';
@@ -24,7 +25,7 @@ const ETAPAS = ['Local', 'Tipo', 'Descrição', 'Foto'] as const;
 const OPCOES_TIPO = TIPOS_REPORTE.map((t) => ({ valor: t.valor, rotulo: t.rotulo, descricao: t.descricao, icone: t.icone }));
 const EXTENSAO: Record<string, string> = { 'image/png': 'PNG', 'image/webp': 'WebP' };
 
-type EstadoGeo = 'pedindo' | 'negada' | 'longe' | 'ok' | null;
+type EstadoGeo = 'pedindo' | FalhaLocalizacao | 'longe' | 'ok' | null;
 interface Foto { arquivo: File; url: string; nome: string; detalhe: string }
 
 /** Etapa (1–3) de cada campo, para voltar à etapa certa quando o servidor recusa. */
@@ -89,18 +90,13 @@ export default function Reportar() {
     setGeo(origem);
   };
   const usarMinhaLocalizacao = () => {
-    if (!navigator.geolocation) { setGeo('negada'); return; }
     setGeo('pedindo');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const aqui = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        if (!emDiamantina(aqui)) { setGeo('longe'); return; }
-        definirLocal(aqui, 'ok');
-        setCentralizar((n) => n + 1);
-      },
-      () => setGeo('negada'),
-      { timeout: 10000, maximumAge: 60000 },
-    );
+    void pedirLocalizacao().then((r) => {
+      if (!r.ok) { setGeo(r.falha); return; }
+      if (!emDiamantina(r.posicao)) { setGeo('longe'); return; }
+      definirLocal(r.posicao, 'ok');
+      setCentralizar((n) => n + 1);
+    });
   };
 
   // ---------- avançar e enviar ----------
@@ -192,7 +188,7 @@ export default function Reportar() {
               <Botao variante="secundario" icone="alvo" onClick={usarMinhaLocalizacao}>Usar minha localização</Botao>
             </div>
             {geo === 'pedindo' ? <Aviso estado="info">o navegador vai pedir para usar a sua localização. Toque em “Permitir”.</Aviso> : null}
-            {geo === 'negada' ? <Aviso estado="aviso">sem permissão para usar a sua localização. Marque o local no mapa.</Aviso> : null}
+            {geo && geo in MENSAGEM_FALHA ? <Aviso estado="aviso">{MENSAGEM_FALHA[geo as FalhaLocalizacao]} Se preferir, marque o local no mapa.</Aviso> : null}
             {geo === 'longe' ? <Aviso estado="info">você parece estar longe de Diamantina. Marque o local do problema no mapa.</Aviso> : null}
             {geo === 'ok' ? <Aviso estado="sucesso">o marcador foi para a sua localização. Se precisar, arraste para ajustar.</Aviso> : null}
             {errors.local?.message ? (

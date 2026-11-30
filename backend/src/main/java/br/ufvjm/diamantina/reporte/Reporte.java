@@ -80,13 +80,35 @@ public class Reporte {
 
     /** RN08: só ABERTO → RESOLVIDO. */
     public void resolver(Usuario admin, String observacao, OffsetDateTime quando) {
-        if (status == StatusReporte.RESOLVIDO) {
-            throw new Conflito("este reporte já foi resolvido.");
-        }
+        exigirAberto();
         status = StatusReporte.RESOLVIDO;
         resolvidoPor = admin;
         resolvidoEm = quando;
         observacaoAdmin = observacao == null || observacao.isBlank() ? null : observacao.strip();
+    }
+
+    /**
+     * Reporte falso, golpe ou fake news: ABERTO → DESCARTADO, com motivo. A foto sai do reporte
+     * (o service apaga o arquivo depois do commit). Devolve o nome da foto que havia, ou null.
+     */
+    public String descartar(Usuario admin, String motivo, OffsetDateTime quando) {
+        exigirAberto();
+        status = StatusReporte.DESCARTADO;
+        resolvidoPor = admin;
+        resolvidoEm = quando;
+        observacaoAdmin = motivo.strip();
+        var foto = fotoArquivo;
+        fotoArquivo = null;
+        return foto;
+    }
+
+    private void exigirAberto() {
+        if (status == StatusReporte.RESOLVIDO) {
+            throw new Conflito("este reporte já foi resolvido.");
+        }
+        if (status == StatusReporte.DESCARTADO) {
+            throw new Conflito("este reporte já foi descartado.");
+        }
     }
 
     /** Só para o SeedDemo, que traz a data de criação original. */

@@ -15,7 +15,8 @@ import {
   type EstadoMapa, type ModoMapa,
 } from './filtros';
 import type { MapaLeafletProps } from './MapaLeaflet';
-import { usePertoDeMim } from './usePertoDeMim';
+import BuscaEndereco from './BuscaEndereco';
+import { usePertoDeMim, type LocalManual } from './usePertoDeMim';
 
 const OPCOES_MODO: ReadonlyArray<OpcaoAlternancia<ModoMapa>> = [
   { valor: 'pontos', rotulo: 'Pontos', icone: 'local' },
@@ -70,7 +71,14 @@ export default function PaginaMapa() {
   const rotas: ReadonlyArray<Rota> = qRotas.data ?? NENHUM;
   const computador = useMediaQuery(COMPUTADOR);
 
-  const { perto, tentar: tentarPerto } = usePertoDeMim(estado.perto);
+  // Endereço buscado: vale enquanto o "Perto de mim" estiver ligado; desligar volta ao GPS na próxima vez.
+  const [manual, setManual] = useState<LocalManual | null>(null);
+  const [pertoAntes, setPertoAntes] = useState(estado.perto);
+  if (pertoAntes !== estado.perto) {
+    setPertoAntes(estado.perto);
+    if (!estado.perto) setManual(null);
+  }
+  const { perto, tentar: tentarPerto } = usePertoDeMim(estado.perto, manual);
   const voce = perto?.estado === 'ok' ? perto : null;
   const pertoLista = useMemo(() => (voce ? pontosMaisPerto(voce, pontos, estado.tipos) : NENHUM), [voce, pontos, estado.tipos]);
 
@@ -133,6 +141,7 @@ export default function PaginaMapa() {
             <Alternancia rotulo="Mostrar no mapa" opcoes={OPCOES_MODO} valor={estado.modo} onMudar={(m) => ir(mudarModo(estado, m))} />
             <Botao variante="secundario" icone="local" aria-pressed={estado.perto} onClick={() => ir(alternarPerto(estado))}>Perto de mim</Botao>
           </div>
+          <BuscaEndereco rotulo="Buscar endereço" onEscolher={(e) => { setManual(e); ir({ ...estado, modo: 'pontos', perto: true, ponto: null, rota: null }); }} />
           <div role="group" aria-labelledby="rotulo-tipos">
             <span className="campo__rotulo so-leitor-celular" id="rotulo-tipos">Tipos de coleta</span>
             <div className="faixa-chips">

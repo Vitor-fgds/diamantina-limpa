@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Ponto } from '../../tipos/api';
 import {
-  bairrosDoTrajeto, contadoresPainel, erroDeFaixa, escreverFiltrosPontos, filtrarPontos, formularioPonto, formularioRota,
+  contadoresPainel, erroDeFaixa, escreverFiltrosPontos, filtrarPontos, formularioPonto, formularioRota,
   lerFiltrosPontos, lerFiltrosReportes, paraPontoRequest, redutorPonto, redutorRota, semPrefixo, textoTrajeto, validarPonto, validarRota,
   type AcaoPonto, type AcaoRota,
 } from './modelos';
@@ -38,10 +38,11 @@ describe('formulário de ponto', () => {
       { t: 'tipo', tipo: 'vidro', marcado: true },
       { t: 'tipo', tipo: 'comum', marcado: true },
     );
-    expect(pf.bairro).toBe('Centro');
+    expect(pf.bairro).toBe('');
+    expect(validarPonto(pf).campos.bairro).toBeTruthy();
     expect(pf.lng).toBe(-43.60036);
     expect(pf.horarios.map((h) => h.tipo)).toEqual(['vidro', 'comum']);
-    const v = validarPonto(redutorPonto(pf, { t: 'horario', linha: 'h1', campo: 'fim', valor: '07:00' }));
+    const v = validarPonto(redutorPonto({ ...pf, bairro: 'Centro' }, { t: 'horario', linha: 'h1', campo: 'fim', valor: '07:00' }));
     expect(v.lista).toEqual([
       { id: 'horarios-comum', mensagem: 'Horários de Comum: escolha pelo menos um dia.' },
       { id: 'horarios-vidro', mensagem: 'Horários de Vidro: escolha pelo menos um dia.' },
@@ -78,15 +79,14 @@ describe('formulário de rota', () => {
     expect(v.campos.horas).toBe('o fim precisa ser depois do início.');
   });
 
-  it('desfazer, limpar e incluir os bairros do trajeto', () => {
+  it('desfazer, limpar e marcar bairros à mão', () => {
     const rf = aplicarRota(
       { t: 'somar', lat: -18.2499, lng: -43.60036 }, { t: 'somar', lat: -18.24064, lng: -43.59536 }, { t: 'somar', lat: 0, lng: 0 },
-      { t: 'desfazer' }, { t: 'bairro', nome: 'Palha', marcado: true }, { t: 'bairrosDoTrajeto' },
+      { t: 'desfazer' }, { t: 'bairro', nome: 'Palha', marcado: true },
     );
     expect(rf.trajeto).toHaveLength(2);
-    expect(rf.bairros).toEqual(['Bom Jesus', 'Centro', 'Palha']);
+    expect(rf.bairros).toEqual(['Palha']);
     expect(redutorRota(rf, { t: 'limpar' }).trajeto).toEqual([]);
-    expect(bairrosDoTrajeto([[-18.2499, -43.60036], [-18.2499, -43.60036]])).toEqual(['Centro']);
   });
 
   it('textos do trajeto', () => {
