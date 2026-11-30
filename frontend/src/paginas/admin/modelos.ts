@@ -3,6 +3,7 @@
  * filtros na URL e dados das tabelas. Portado do protótipo (linhas 3760–4323), com as mesmas mensagens.
  */
 import { NOME_TIPO, type CelulaTabela, type LinhaTabela, type NomeIcone, type Status } from '../../design-system';
+import { seloDoReporte } from '../cidadao/modelos';
 import { BAIRROS, CENTRO, tipoReporte, TIPOS_REPORTE } from '../../conteudo/cidade';
 import { ORDEM_TIPOS } from '../../conteudo/tipos-coleta';
 import type {
@@ -324,7 +325,7 @@ export function lerFiltrosReportes(p: URLSearchParams): FiltrosReportesUrl {
   const status = p.get('status') ?? '';
   const tipo = p.get('tipo') ?? '';
   return {
-    status: status === 'ABERTO' || status === 'RESOLVIDO' ? status : '',
+    status: status === 'ABERTO' || status === 'RESOLVIDO' || status === 'DESCARTADO' ? status : '',
     tipo: TIPOS_REPORTE.some((t) => t.valor === tipo) ? (tipo as TipoReporte) : '',
   };
 }
@@ -343,7 +344,7 @@ export function semPrefixo(t: string): string {
   return maiuscula(t.replace(/^(de|das|do|dos|da)\s+/i, ''));
 }
 
-const statusReporte = (r: Pick<Reporte, 'status'>): Extract<Status, 'aberto' | 'resolvido'> => (r.status === 'RESOLVIDO' ? 'resolvido' : 'aberto');
+const statusReporte = (r: Pick<Reporte, 'status'>): Extract<Status, 'aberto' | 'resolvido' | 'descartado'> => seloDoReporte(r.status);
 
 export interface ContadorPainel { valor: number; rotulo: string; icone: NomeIcone; apoio: string; href: string }
 

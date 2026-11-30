@@ -49,7 +49,7 @@ export interface DialogoProps {
   /** Desenha dentro do fluxo da página em vez de cobrir a tela (para documentação). */
   emLinha?: boolean;
   /** Campo de texto opcional dentro do diálogo (ex.: observação ao resolver um reporte). */
-  campo?: { rotulo: string; valor: string; onMudar: (valor: string) => void; maxLength?: number; dica?: string };
+  campo?: { rotulo: string; valor: string; onMudar: (valor: string) => void; maxLength?: number; dica?: string; obrigatorio?: boolean; erro?: string };
 }
 
 /** Diálogo de confirmação: prende o foco, fecha com Esc e devolve o foco ao fechar. */
@@ -87,17 +87,22 @@ export function Dialogo({ aberto, titulo, children, confirmar, cancelar = 'Cance
         <p className="dialogo__texto" id={`${base}-d`}>{children}</p>
         {campo ? (
           <div className="campo">
-            <label className="campo__rotulo" htmlFor={`${base}-c`}>{campo.rotulo} <span className="campo__opcional">(opcional)</span></label>
+            <label className="campo__rotulo" htmlFor={`${base}-c`}>
+              {campo.rotulo}{campo.obrigatorio ? null : <> <span className="campo__opcional">(opcional)</span></>}
+            </label>
             <textarea
               id={`${base}-c`}
               className="campo__controle"
               rows={3}
               maxLength={campo.maxLength}
               value={campo.valor}
+              required={campo.obrigatorio}
+              aria-invalid={campo.erro ? true : undefined}
               onChange={(e) => campo.onMudar(e.target.value)}
-              aria-describedby={campo.dica ? `${base}-cd` : undefined}
+              aria-describedby={[campo.dica ? `${base}-cd` : '', campo.erro ? `${base}-ce` : ''].join(' ').trim() || undefined}
             />
             {campo.dica ? <p className="campo__dica" id={`${base}-cd`}>{campo.dica}</p> : null}
+            {campo.erro ? <p className="campo__erro" id={`${base}-ce`} role="alert"><Icone nome="erro" /><span>Erro: {campo.erro}</span></p> : null}
           </div>
         ) : null}
         <div className="dialogo__acoes">

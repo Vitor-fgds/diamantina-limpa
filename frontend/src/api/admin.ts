@@ -85,3 +85,13 @@ export function useResolverReporte() {
     onSuccess: () => invalidar(chaves.admin, chaves.reportesMeus),
   });
 }
+
+/** Reporte falso, golpe ou fake news: sai da lista padrão e a foto é apagada. */
+export function useDescartarReporte() {
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: ({ id, motivo }: { id: number; motivo: string }) =>
+      api.patch<ReporteAdmin>(`/api/admin/reportes/${id}/descartar`, { motivo: motivo.trim() }),
+    onSuccess: () => invalidar(chaves.admin, chaves.reportesMeus),
+  });
+}

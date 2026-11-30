@@ -163,6 +163,7 @@ textarea.campo__controle { min-height: 132px; resize: vertical; }
   border-radius: var(--raio-1); font: 600 16px/24px var(--fonte-texto); }
 .selo-status--aberto    { color: var(--cor-aviso);   background: var(--cor-aviso-fundo);   border-color: var(--cor-aviso-borda); }
 .selo-status--resolvido { color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); border-color: var(--cor-sucesso); }
+.selo-status--descartado { color: var(--cor-erro); background: var(--cor-erro-fundo); border-color: var(--cor-erro); }
 .selo-status--ativo     { color: var(--cor-info);    background: var(--cor-info-fundo);    border-color: var(--cor-info); }
 .selo-status--inativo   { color: var(--cor-texto-suave); background: var(--cor-superficie-baixa); border-color: var(--cor-borda-campo); }
 

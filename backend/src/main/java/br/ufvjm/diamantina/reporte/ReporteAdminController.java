@@ -1,6 +1,7 @@
 package br.ufvjm.diamantina.reporte;
 
 import br.ufvjm.diamantina.reporte.dto.ReporteAdminDto;
+import br.ufvjm.diamantina.reporte.dto.DescartarRequest;
 import br.ufvjm.diamantina.reporte.dto.ResolverRequest;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -41,5 +42,10 @@ public class ReporteAdminController {
     ReporteAdminDto resolver(@PathVariable Long id, @Valid @RequestBody(required = false) ResolverRequest req,
                              @AuthenticationPrincipal Jwt admin) {
         return reportes.resolver(id, req == null ? null : req.observacao(), Long.valueOf(admin.getSubject()));
+    }
+
+    @PatchMapping("/{id}/descartar")
+    ReporteAdminDto descartar(@PathVariable Long id, @Valid @RequestBody DescartarRequest req, @AuthenticationPrincipal Jwt admin) {
+        return reportes.descartar(id, req.motivo(), Long.valueOf(admin.getSubject()));
     }
 }

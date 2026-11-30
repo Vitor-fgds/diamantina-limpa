@@ -123,6 +123,22 @@ describe('área do administrador', () => {
     expect(chamadas.find((c) => c.chave.startsWith('PATCH'))?.corpo).toEqual({ observacao: 'Equipe recolheu.' });
   });
 
+  it('reporte: descartar exige o motivo e avisa', async () => {
+    const { chamadas } = abrir('/admin/reportes/9', {
+      'GET /api/admin/reportes/9': { status: 200, corpo: reporte },
+      'PATCH /api/admin/reportes/9/descartar': { status: 200, corpo: { ...reporte, status: 'DESCARTADO', observacaoAdmin: 'Golpe.' } },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Descartar \(falso ou golpe\)/ }));
+    const dialogo = screen.getByRole('dialog');
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Descartar reporte' }));
+    expect(within(dialogo).getByText('Erro: escreva o motivo do descarte.')).toBeInTheDocument();
+    expect(chamadas.some((c) => c.chave.startsWith('PATCH'))).toBe(false);
+    fireEvent.change(within(dialogo).getByLabelText(/Motivo do descarte/), { target: { value: ' Golpe. ' } });
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Descartar reporte' }));
+    expect(await screen.findByText(/reporte descartado/)).toBeInTheDocument();
+    expect(chamadas.find((c) => c.chave.startsWith('PATCH'))?.corpo).toEqual({ motivo: 'Golpe.' });
+  });
+
   it('id que não existe mostra a 404 do administrador', async () => {
     abrir('/admin/rotas/77', { 'GET /api/rotas': { status: 200, corpo: [] } });
     expect(await screen.findByRole('heading', { name: 'Esta página não existe' })).toBeInTheDocument();

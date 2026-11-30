@@ -5,7 +5,7 @@ import { useTituloPagina } from '../../hooks/useTituloPagina';
 import { useMeusReportes } from '../../api/reportes';
 import { tipoReporte } from '../../conteudo/cidade';
 import { formatarDataLonga } from '../../utils/formatar';
-import { resumoReportes } from './modelos';
+import { resumoReportes, seloDoReporte } from './modelos';
 
 function BotaoReportar() {
   return <Link className="botao botao--primario" to="/reportar"><Icone nome="megafone" />Reportar problema</Link>;
@@ -50,7 +50,7 @@ export default function MeusReportes() {
             return (
               <li key={r.id}>
                 <ItemReporte href={`/meus-reportes/${r.id}`} protocolo={r.protocolo} tipo={t.rotulo} icone={t.icone}
-                  data={formatarDataLonga(r.criadoEm)} status={r.status === 'RESOLVIDO' ? 'resolvido' : 'aberto'} miniatura={r.fotoUrl} />
+                  data={formatarDataLonga(r.criadoEm)} status={seloDoReporte(r.status)} miniatura={r.fotoUrl} />
               </li>
             );
           })}

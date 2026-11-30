@@ -50,6 +50,8 @@ describe('regras dos formulários', () => {
     expect(resumoReportes([{ status: 'ABERTO' }, { status: 'RESOLVIDO' }, { status: 'RESOLVIDO' }])).toBe('3 reportes · 1 aberto · 2 resolvidos');
     expect(tempoDoReporte(reporte)[1]).toEqual({ rotulo: 'Aguardando resolução', estado: 'pendente' });
     expect(tempoDoReporte({ ...reporte, resolvidoEm: '2026-11-05T14:30:00-03:00' })[1]).toEqual({ rotulo: 'Resolvido em', data: '5 de novembro de 2026, 14h30', estado: 'feito' });
+    expect(tempoDoReporte({ ...reporte, status: 'DESCARTADO', resolvidoEm: '2026-11-05T14:30:00-03:00' })[1].rotulo).toBe('Descartado em');
+    expect(resumoReportes([{ status: 'ABERTO' }, { status: 'DESCARTADO' }])).toBe('2 reportes · 1 aberto · 0 resolvidos · 1 descartado');
   });
 
   it('corpo do envio: "dados" em JSON e "foto" opcional', async () => {

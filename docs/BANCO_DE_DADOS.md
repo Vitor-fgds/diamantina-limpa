@@ -9,6 +9,7 @@ Na Fase 1 eles viram as migrations do Flyway sem mudar uma vírgula:
 | `01_schema.sql` | `V1__schema.sql` | Tabelas, restrições e índices |
 | `02_referencia.sql` | `V2__dados_referencia.sql` | 4 tipos de coleta e 26 itens do "Onde descarto isso?" |
 | `03_cidade.sql` | `V3__dados_cidade.sql` | 10 pontos (com horários) e 4 rotas (com trajeto), fictícios |
+| `04_reporte_descartado.sql` | `V4__reporte_descartado.sql` | Fase 14: status DESCARTADO (reporte falso) com motivo obrigatório |
 | `demo/demo.json` + `demo/fotos/` | – (Java, perfil dev) | 3 cidadãos e 9 reportes de demonstração, carregados pelo `SeedDemo` quando `DL_SEED_DEMO=true` |
 
 O administrador não está nos scripts: o `AdminBootstrap` cria a conta a partir de `ADMIN_NOME`, `ADMIN_EMAIL` e
@@ -59,13 +60,13 @@ erDiagram
 | `rota` | `dias` como acima · `fim > inicio` · `bairros` lista livre |
 | `rota_trajeto` | chave (`rota_id`, `ordem`) · mínimo 2 pontos (regra no service) |
 | `item_descarte` | `nome` único · `destaque` = "mais buscados" |
-| `reporte` | `tipo` LIXO_ACUMULADO, LIXEIRA_DANIFICADA, DESCARTE_IRREGULAR, PONTO_CHEIO, OUTRO · `descricao` 10–500 · `status` ABERTO ou RESOLVIDO · índices por autor e por status |
+| `reporte` | `tipo` LIXO_ACUMULADO, LIXEIRA_DANIFICADA, DESCARTE_IRREGULAR, PONTO_CHEIO, OUTRO · `descricao` 10–500 · `status` ABERTO, RESOLVIDO ou DESCARTADO (encerrado ⇔ `resolvido_em` preenchido; descartado exige motivo em `observacao_admin`) · índices por autor e por status |
 
 ## Banco de estudo (para conferir os scripts à mão)
 
 ```bash
 docker compose exec db psql -U "$POSTGRES_USER" -c "CREATE DATABASE estudo"
-for f in 01_schema 02_referencia 03_cidade; do
+for f in 01_schema 02_referencia 03_cidade 04_reporte_descartado; do
   docker compose exec -T db psql -U "$POSTGRES_USER" -d estudo -v ON_ERROR_STOP=1 -q < docs/banco/$f.sql
 done
 docker compose exec db psql -U "$POSTGRES_USER" -c "DROP DATABASE estudo"

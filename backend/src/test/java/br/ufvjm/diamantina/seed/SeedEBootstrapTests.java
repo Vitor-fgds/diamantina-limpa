@@ -64,7 +64,7 @@ class SeedEBootstrapTests {
         assertThat(usuarios.buscarPorEmail("MARIA.SOUZA@exemplo.com")).isPresent();
         assertThat(jdbc.queryForObject("select count(*) from usuario where perfil = 'USUARIO'", Long.class)).isEqualTo(3);
 
-        var resolvido = reportes.listarParaAdmin(StatusReporte.RESOLVIDO, null);
+        var resolvido = reportes.listarParaAdmin(StatusReporte.RESOLVIDO, null, null);
         assertThat(resolvido).hasSize(3).allSatisfy(r -> {
             assertThat(r.getResolvidoPor().getEmail()).isEqualToIgnoringCase(props.admin().email());
             assertThat(r.getResolvidoEm()).isNotNull();
