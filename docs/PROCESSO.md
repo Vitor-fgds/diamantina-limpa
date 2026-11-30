@@ -121,6 +121,8 @@ Lições:
 | A02:2025 Configuração incorreta | Segredos só no `.env`, sem valor padrão; `PropriedadesDl` barra a subida se faltar algum; portas só em 127.0.0.1; erros e health sem detalhes | `application.yml`, `config/PropriedadesDl.java`, `compose.dev.yaml` |
 | A02:2025 Configuração incorreta (produção) | Imagem com usuário sem privilégios e só o JRE; perfil prod sem Swagger; HSTS de 1 ano em HTTPS; banco sem porta publicada e site só em 127.0.0.1; fontes servidas como arquivo para a CSP continuar `font-src 'self'` | `Dockerfile`, `docker-compose.yml`, `seguranca/ConfiguracaoSeguranca.java`, `frontend/vite.config.ts` |
 | A02:2025 Configuração incorreta (Render) | Banco só na rede privada (`ipAllowList: []`); `JWT_SECRET` gerado pelo Render; senhas pedidas na criação (`sync: false`), nunca no `render.yaml`; `COOKIE_SECURE=true` | `render.yaml` |
+| A02:2025 Configuração incorreta (serviço externo, Fase 14) | A busca de endereços passa pelo servidor: a CSP continua `connect-src 'self'` e o IP de quem usa o site não vai para o Nominatim. Texto de 3 a 120 caracteres, 1 consulta por segundo, cache de 24 h, 20 buscas por minuto por IP (429) e 503 com mensagem simples se o serviço cair | `geo/BuscaDeEnderecos.java` |
+| A04:2025 Design inseguro (conteúdo falso, Fase 14) | O admin descarta reporte falso, golpe ou fake news com motivo obrigatório; a foto é apagada do disco depois do commit e o reporte sai da lista principal | `reporte/Reporte.java`, `reporte/ReporteService.java`, `V4__reporte_descartado.sql` |
 | A07:2025 Falhas de autenticação (achado na Fase 13, auditoria de padrões inseguros) | `.env.example` da `main` vinha com a senha do banco `troque-esta-senha` (agora vazia: o compose não sobe sem ela) e `DEMO_SENHA` não tinha regra, então as contas de demonstração do site público podiam ter senha trivial (agora a mesma regra do cadastro; fora dela o seed não cria as contas) | `.env.producao.example`, `seed/SeedDemo.java` |
 | A07:2025 Falhas de autenticação (achado na Fase 11, auditoria de padrões inseguros) | O perfil prod usava `forward-headers-strategy: framework`, que toma o 1º IP do `X-Forwarded-For` (escolhido pelo cliente): trocando o cabeçalho a cada tentativa, o limite de login e cadastro nunca disparava. Agora é `native` (RemoteIpValve: só confia em proxy interno e lê da direita), com teste em Tomcat real; `ADMIN_SENHA` passou a seguir a regra de senha do cadastro | `application.yml`, `config/PropriedadesDl.java`, `seguranca/IpAtrasDoProxyHttpRealTests.java` |
 
@@ -128,9 +130,10 @@ Lições:
 
 | Tipo | Ferramenta | O que cobre | Quantidade |
 |---|---|---|---|
-| Integração da API | JUnit 5 + MockMvc | Flyway V1–V3, health público, cadastro, login, limites (429), 401/403, CSRF, logout, renovação e vencimento do token, cabeçalhos | 20 |
+| Integração da API | JUnit 5 + MockMvc | Flyway V1–V4, health público, cadastro, login, limites (429), 401/403, CSRF, logout, renovação e vencimento do token, cabeçalhos | 20 |
 | Integração da API da coleta | JUnit 5 + MockMvc | Formato do contrato (horas "HH:mm", tipos em ordem), cache de 5 min, RN01–RN03 e RN07 com 422 por campo, CRUD, `atualizado_em`, 401/403, CSRF com sessão, painel | 19 |
-| Integração da API de reportes | JUnit 5 + MockMvc (fotos num `@TempDir`) | JPG com EXIF, PNG e WebP → JPEG sem metadados; GIF renomeado → 415; 6 MB → 413; RN04 (descrição e local) → 422; 11º do dia → 429; outro dono → 404; JSON sem autor; filtros do admin; resolver duas vezes → 409; painel | 17 |
+| Integração da API de reportes | JUnit 5 + MockMvc (fotos num `@TempDir`) | JPG com EXIF, PNG e WebP → JPEG sem metadados; GIF renomeado → 415; 6 MB → 413; RN04 (descrição e local) → 422; 11º do dia → 429; outro dono → 404; JSON sem autor; filtros do admin; resolver duas vezes → 409; painel; descartar (motivo obrigatório, 409, fora da lista padrão, sem foto) | 18 |
+| Busca de endereços | JUnit 5 + `MockRestServiceServer` (Nominatim simulado) | Só resultados em Diamantina, nome curto, cache, 422 de texto, 503 se o serviço cair, limite por IP | 4 |
 | Integração HTTP real | JUnit 5 + servidor em porta aleatória | Cookie `XSRF-TOKEN` legível e conferido no cabeçalho | 1 |
 | Integração do domínio | JUnit 5 + Spring Boot Test (banco `diamantina_teste`) | Schema validado, contagens dos dados, tipos do ponto, ordem do trajeto, JSON "HH:mm", 1 consulta por listagem, admin sem duplicar, seed idempotente, fotos de demonstração recriadas, `DEMO_SENHA` fraca recusada | 13 |
 | Unidade | JUnit 5 + MockMvc standalone | ProblemDetail de cada erro, foto PNG → JPEG 1600 px, conteúdo falso → 415, fallback da SPA (rota do React × API × arquivo), `DATABASE_URL` do Render → JDBC | 12 |
@@ -139,10 +142,10 @@ Lições:
 | Rotas | Vitest + Testing Library (`createMemoryRouter`) | Visitante → `/entrar?voltar=`, cidadão no admin → 404, admin com menu, 404 pública, `/mapa/rota/:id` | 8 |
 | Telas públicas | Vitest + Testing Library (`fetch` simulado) | Cartões dos tipos, caminhão de hoje, página de tipo, sugestões e resultado da busca; teclado nas sugestões (setas, Esc, Enter), "Nada encontrado" | 6 |
 | Filtros do mapa | Vitest | URL ↔ estado (padrões, inválidos, `tipos=` vazio), transições, rótulo do pino, títulos, enquadramento | 12 |
-| Tela do mapa | Vitest + Testing Library (Leaflet simulado) | Lista e inativo, chips e voltar do navegador, detalhe do ponto (Como chegar, Reportar aqui), rota, Perto de mim negado e longe | 6 |
+| Tela do mapa | Vitest + Testing Library (Leaflet simulado) | Lista e inativo, chips e voltar do navegador, detalhe do ponto (Como chegar, Reportar aqui), rota, Perto de mim negado, sem GPS e longe, busca por endereço | 8 |
 | Telas do cidadão | Vitest + Testing Library (`fetch` e mapa simulados) | Regras e mensagens da conta e do reporte, corpo multipart, resumo e linha do tempo; login com erro e voltar, sessão expirada, e-mail em uso no campo, reporte em 4 etapas (foto recusada, texto mantido ao voltar, envio), reporte de outra pessoa → 404, foto que sumiu vira "Sem foto" | 11 |
-| Lógica do admin | Vitest | Mensagens e ordem de `validarPonto`/`validarRota`, 422 do servidor nos campos, redutores (horários, trajeto, bairros do trajeto), corpo do envio, filtros ↔ URL, contadores | 10 |
-| Telas do admin | Vitest + Testing Library (`fetch` e mapa simulados) | Inativar com diálogo e foco no "Reativar", busca e "Limpar filtros", resumo de erros com foco e 422 no campo, resolver com observação, confirmação ao sair com mudanças, 404 do admin | 6 |
+| Lógica do admin | Vitest | Mensagens e ordem de `validarPonto`/`validarRota`, 422 do servidor nos campos, redutores (horários, trajeto, bairros marcados à mão), corpo do envio, filtros ↔ URL, contadores | 10 |
+| Telas do admin | Vitest + Testing Library (`fetch` e mapa simulados) | Inativar com diálogo e foco no "Reativar", busca e "Limpar filtros", resumo de erros com foco e 422 no campo, resolver com observação, descartar com motivo obrigatório, confirmação ao sair com mudanças, 404 do admin | 7 |
 
 ## 8. Usabilidade e acessibilidade
 
@@ -247,6 +250,12 @@ Auditoria da Fase 11 com Playwright: 23 telas (públicas, cidadão e admin) em 8
 - Problemas e soluções: a documentação atual do Blueprint só aceita `connectionString`, `user`, `password` e `database` em `fromDatabase`; o `render.yaml` usava `host` e `port` e falharia na criação. O `Workflow` do plugin insecure-defaults não existe nesta versão do Claude Code: a auditoria foi feita à mão com as 6 categorias do plugin.
 - Validação: imagem rodando como no Render (`PORT=10000`, `DATABASE_URL`, 512 MB, container novo a cada subida): 273 MB em uso, fotos recriadas, login com cookie `Secure` atrás do proxy.
 - Claude Code: Sonnet, sem Plan Mode; documentação do Render lida por um agente web-fetch.
+
+### Fase 14 — Ajustes do uso (30/11)
+- Entregue: Perto de mim com o motivo real da falha; busca por endereço (mapa e cadastro de ponto); "Usar minha localização" no ponto; bairro só pela escolha do admin; cabeçalho numa linha em qualquer largura; ativos antes dos inativos; descartar reporte falso (status `DESCARTADO`, V4); rotas mais largas na cor da legenda; páginas de tipo com "Para onde vai", "Por que separar" e "Cuidados e por quê"; "Descarte em:" numa coluna alinhada.
+- Decisões: geocodificação pelo backend (Nominatim) em vez do navegador, para manter `connect-src 'self'`; descartar em vez de apagar, para guardar o registro com motivo.
+- Problemas e soluções: o GPS funcionava, mas toda falha (GPS desligado, tempo esgotado, página sem https) aparecia como "sem permissão"; agora há nova tentativa com precisão baixa e uma mensagem por caso. O cabeçalho quebrava em 320, 440–520 e 800–1024 px porque a barra usava `flex-wrap`.
+- Claude Code: Plan Mode com Opus; perguntas ao usuário sobre busca, descarte e bairros; testes de ponta a ponta com o Playwright.
 
 ## 10. Limitações e próximos passos
 
