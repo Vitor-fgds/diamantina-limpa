@@ -143,9 +143,6 @@ function Formulario({ rota }: { rota: Rota | null }) {
               </div>
               {c.bairros ? <ErroLinha texto={c.bairros} /> : null}
             </fieldset>
-            <div>
-              <Botao variante="secundario" icone="local" disabled={n === 0} onClick={() => despachar({ t: 'bairrosDoTrajeto' })}>Incluir os bairros do trajeto</Botao>
-            </div>
           </section>
 
           <div className="reporte__acoes">

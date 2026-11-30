@@ -37,16 +37,6 @@ export function erroDeFaixa(inicio: string, fim: string): string {
   return '';
 }
 
-/** Bairros por onde o trajeto passa, na ordem do trajeto, sem repetir. */
-export function bairrosDoTrajeto(trajeto: ReadonlyArray<[number, number]>): string[] {
-  const lista: string[] = [];
-  for (const [lat, lng] of trajeto) {
-    const b = bairroMaisProximo({ lat, lng });
-    if (!lista.includes(b)) lista.push(b);
-  }
-  return lista;
-}
-
 // ---------------------------------------------------------------- Formulário de ponto
 
 export interface HorarioForm { id: string; tipo: TipoColeta; dias: CodigoDia[]; inicio: string; fim: string }
@@ -106,7 +96,7 @@ export function redutorPonto(pf: FormPonto, a: AcaoPonto): FormPonto {
     case 'campo': return { ...s, [a.campo]: a.valor };
     case 'acess': return { ...s, acess: a.valor };
     case 'ativo': return { ...s, ativo: a.valor };
-    case 'local': return { ...s, lat: r5(a.lat), lng: r5(a.lng), posOk: true, bairro: s.bairro || bairroMaisProximo(a) };
+    case 'local': return { ...s, lat: r5(a.lat), lng: r5(a.lng), posOk: true };
     case 'tipo': {
       const n = { ...s, tipos: { ...s.tipos, [a.tipo]: a.marcado } };
       // Ao marcar um tipo, já aparece uma linha de horário para preencher.
@@ -226,7 +216,6 @@ export type AcaoRota =
   | { t: 'desfazer' }
   | { t: 'limpar' }
   | { t: 'bairro'; nome: string; marcado: boolean }
-  | { t: 'bairrosDoTrajeto' }
   | { t: 'servidor'; erros: Record<string, string> };
 
 export function redutorRota(rf: FormRota, a: AcaoRota): FormRota {
@@ -243,10 +232,6 @@ export function redutorRota(rf: FormRota, a: AcaoRota): FormRota {
     case 'bairro': {
       const outros = s.bairros.filter((b) => b !== a.nome);
       return { ...s, bairros: todos.filter((b) => (b === a.nome ? a.marcado : outros.includes(b))) };
-    }
-    case 'bairrosDoTrajeto': {
-      const novos = bairrosDoTrajeto(s.trajeto);
-      return { ...s, bairros: todos.filter((b) => novos.includes(b) || s.bairros.includes(b)) };
     }
   }
 }
