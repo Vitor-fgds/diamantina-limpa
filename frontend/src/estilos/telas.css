@@ -101,9 +101,10 @@
 .mapa-praca { fill: var(--cor-pedra); stroke: var(--cor-pedra-escura); stroke-width: 1px; }
 .mapa-rio { fill: none; stroke: var(--cor-borda-desabilitada); stroke-linecap: round; stroke-linejoin: round; }
 .rota { fill: none; stroke-linejoin: round; }
-.rota-casca { stroke: var(--cor-superficie); stroke-width: 14px; stroke-linecap: round; }
-.rota-tinta { stroke: var(--cor-texto); stroke-width: 9px; }
-.rota-cor { stroke-width: 6px; }
+/* Rotas na cor da legenda: halo branco, contorno fino (1,5 px de cada lado) e a cor do tipo larga, para dominar. */
+.rota-casca { stroke: var(--cor-superficie); stroke-width: 16px; stroke-linecap: round; }
+.rota-tinta { stroke: var(--cor-texto); stroke-width: 11px; }
+.rota-cor { stroke-width: 8px; }
 .rota-cor.r-comum { stroke: var(--cor-comum); }
 .rota-cor.r-reciclavel { stroke: var(--cor-reciclavel); }
 .rota-cor.r-vidro { stroke: var(--cor-vidro); }
@@ -112,12 +113,12 @@
 .r-reciclavel { stroke-dasharray: var(--traco-reciclavel); }
 .r-vidro { stroke-dasharray: var(--traco-vidro); stroke-linecap: round; }
 .r-eletronico { stroke-dasharray: var(--traco-eletronico); stroke-linecap: round; }
-.rota-casca.rota--sel { stroke-width: 20px; }
-.rota-tinta.rota--sel { stroke-width: 11px; }
-.rota-cor.rota--sel { stroke-width: 8px; }
-.rota-casca.rota--fundo { stroke-width: 9px; }
-.rota-tinta.rota--fundo { stroke-width: 6px; }
-.rota-cor.rota--fundo { stroke-width: 3px; }
+.rota-casca.rota--sel { stroke-width: 22px; }
+.rota-tinta.rota--sel { stroke-width: 14px; }
+.rota-cor.rota--sel { stroke-width: 11px; }
+.rota-casca.rota--fundo { stroke-width: 10px; }
+.rota-tinta.rota--fundo { stroke-width: 7px; }
+.rota-cor.rota--fundo { stroke-width: 5px; }
 
 .mapa-camada { position: absolute; inset: 0; pointer-events: none; }
 .mapa-camada > * { pointer-events: auto; }

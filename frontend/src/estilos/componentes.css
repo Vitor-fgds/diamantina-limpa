@@ -282,10 +282,10 @@ textarea.campo__controle { min-height: 132px; resize: vertical; }
 .legenda summary::-webkit-details-marker { display: none; }
 .legenda[open] summary .icone { transform: rotate(180deg); }
 .legenda ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0 var(--espaco-3) var(--espaco-3); list-style: none; }
-.legenda li { display: grid; grid-template-columns: 32px 52px 1fr; align-items: center; gap: 10px; font: var(--texto-apoio-forte); }
+.legenda li { display: grid; grid-template-columns: 32px 56px 1fr; align-items: center; gap: 10px; font: var(--texto-apoio-forte); }
 .legenda__pino { display: grid; place-items: center; width: 32px; height: 32px; background: var(--tipo-cor); color: var(--tipo-icone);
   border-radius: var(--raio-1); outline: 1px solid var(--cor-texto); }
-.legenda__traco { display: block; width: 52px; height: 12px; }
+.legenda__traco { display: block; width: 56px; height: 14px; }
 .legenda__nota { grid-column: 1 / -1; margin: 4px 0 0; font: var(--texto-apoio); color: var(--cor-texto-suave); }
 
 /* ===== Componentes: marcador: outros tipos aceitos ("+N") ===== */
