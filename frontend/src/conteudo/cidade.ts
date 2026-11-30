@@ -10,7 +10,7 @@ export const LOCAL_EXEMPLO = { lat: -18.2481, lng: -43.6022 } as const;
 /** Acima desta distância do centro, a pessoa "está longe de Diamantina" (o servidor usa o mesmo valor para reportes). */
 export const RAIO_CIDADE_METROS = 15000;
 
-/** Bairros com o ponto de referência de cada um (para "Perto do bairro X" no local do reporte). */
+/** Bairros da lista do cadastro (o ponto de referência fica só como dado; não adivinhamos bairro pela posição). */
 export const BAIRROS: ReadonlyArray<{ nome: string; lat: number; lng: number }> = [
   { nome: 'Centro', lat: -18.2499, lng: -43.60036 },
   { nome: 'Rio Grande', lat: -18.25711, lng: -43.60152 },

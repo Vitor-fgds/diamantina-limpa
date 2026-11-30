@@ -18,6 +18,16 @@ const aplicarPonto = (...acoes: AcaoPonto[]) => acoes.reduce(redutorPonto, formu
 const aplicarRota = (...acoes: AcaoRota[]) => acoes.reduce(redutorRota, formularioRota(null));
 
 describe('formulário de ponto', () => {
+  it('bairro "Outro": envia o nome escrito, ou "Outro" se ficar vazio; bairro fora da lista volta como Outro', () => {
+    const outro = aplicarPonto({ t: 'campo', campo: 'bairro', valor: 'Outro' });
+    expect(paraPontoRequest(outro).bairro).toBe('Outro');
+    expect(paraPontoRequest(redutorPonto(outro, { t: 'campo', campo: 'bairroOutro', valor: '  Vila  Operária ' })).bairro).toBe('Vila Operária');
+    const editado = formularioPonto({ ...ponto, bairro: 'Vila Operária' });
+    expect(editado.bairro).toBe('Outro');
+    expect(editado.bairroOutro).toBe('Vila Operária');
+    expect(formularioPonto(ponto).bairro).toBe('Centro');
+  });
+
   it('vazio: erros na ordem da página, com as mensagens do protótipo', () => {
     const v = validarPonto(formularioPonto(null));
     expect(v.ok).toBe(false);
