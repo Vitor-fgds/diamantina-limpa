@@ -66,6 +66,14 @@ function PaginaTipo({ tipo }: { tipo: Tipo }) {
               <h2 className="subtitulo">Como funciona</h2>
               <p className="paragrafo">{tp.comoFunciona}</p>
             </div>
+            <div className="pilha">
+              <h2 className="subtitulo">Para onde vai</h2>
+              <p className="paragrafo">{tp.paraOndeVai}</p>
+            </div>
+            <div className="pilha">
+              <h2 className="subtitulo">Por que separar</h2>
+              <p className="paragrafo">{tp.porQueSeparar}</p>
+            </div>
           </div>
 
           {estado.erro ? (
@@ -106,14 +114,18 @@ function PaginaTipo({ tipo }: { tipo: Tipo }) {
                 </div>
                 <div className="pilha">
                   <h2 className="bloco-titulo titulo-nao"><Icone nome="erro" />Não pode descartar</h2>
+                  <p className="apoio">Cada item mostra onde ele deve ser descartado.</p>
                   <ul className="lista-marcada lista-marcada--nao">
                     {tp.naoPode.map((n) => (
                       <li key={n.nome}>
                         <Icone nome="fechar" />
                         <span className="lista-marcada__nome">{n.nome}</span>
-                        <Ligacao className="vai-em" href={n.href}>
-                          <span className={`selo-mini tipo-${n.vaiEm}`} aria-hidden="true" />Vai no {NOME_TIPO[n.vaiEm]}
-                        </Ligacao>
+                        <span className="vai-em__destino">
+                          <span className="vai-em__rotulo">Descarte em:</span>
+                          <Ligacao className="vai-em" href={n.href}>
+                            <span className={`selo-mini tipo-${n.vaiEm}`} aria-hidden="true" />{NOME_TIPO[n.vaiEm]}
+                          </Ligacao>
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -129,6 +141,21 @@ function PaginaTipo({ tipo }: { tipo: Tipo }) {
                 <li key={texto}><span className="preparo__n" aria-hidden="true">{i + 1}</span><span>{texto}</span></li>
               ))}
             </ol>
+          </div>
+
+          <div className="pilha">
+            <h2 className="subtitulo">Cuidados e por quê</h2>
+            <ul className="cuidados">
+              {tp.cuidados.map((c) => (
+                <li key={c.cuidado}>
+                  <Icone nome="aviso" />
+                  <div className="cuidados__texto">
+                    <p className="forte">{c.cuidado}</p>
+                    <p className="paragrafo">{c.porque}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

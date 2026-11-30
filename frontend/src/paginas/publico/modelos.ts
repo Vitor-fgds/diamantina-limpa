@@ -3,7 +3,7 @@
  * Mesmo cálculo do renderVals do protótipo (docs/prototipo/index.html, linhas 5172–5232).
  */
 import { NOME_TIPO } from '../../design-system';
-import { TEXTOS_TIPOS } from '../../conteudo/tipos-coleta';
+import { TEXTOS_TIPOS, type TextoTipo } from '../../conteudo/tipos-coleta';
 import type { CodigoDia, ItemDescarte, Ponto, Rota, TipoColeta, TipoColetaDto } from '../../tipos/api';
 import { buscarItens } from '../../utils/busca';
 import { comFeira, formatarDias, formatarFaixa, listarComE, maiuscula } from '../../utils/formatar';
@@ -66,6 +66,9 @@ export interface TipoModelo {
   resumo: string;
   oQueE: string;
   comoFunciona: string;
+  paraOndeVai: string;
+  porQueSeparar: string;
+  cuidados: TextoTipo['cuidados'];
   rota: { dias: string; faixa: string; bairros: string } | null;
   pontosTexto: string;
   pode: string[];
@@ -90,6 +93,9 @@ export function modeloTipo(
     resumo: t?.resumo ?? '',
     oQueE: tx.oQueE,
     comoFunciona: tx.comoFunciona,
+    paraOndeVai: tx.paraOndeVai,
+    porQueSeparar: tx.porQueSeparar,
+    cuidados: tx.cuidados,
     rota: rt
       ? { dias: maiuscula(formatarDias(rt.dias)), faixa: maiuscula(formatarFaixa(rt.inicio, rt.fim)), bairros: listarComE(rt.bairros) }
       : null,
