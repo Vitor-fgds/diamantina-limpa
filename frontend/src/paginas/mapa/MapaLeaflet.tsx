@@ -19,7 +19,11 @@ export interface MapaLeafletProps {
   onAbrirPonto: (p: Ponto) => void;
 }
 
-const opcoes = (className: string): L.PathOptions => ({ className, interactive: false });
+/**
+ * Classe e "não clicável" vão como props da Polyline (entram no construtor do Leaflet). Em `pathOptions` elas
+ * só chegam via setStyle, que não aplica className: em produção as rotas ficavam no azul padrão.
+ */
+const opcoes = (className: string): L.PolylineOptions => ({ className, interactive: false });
 
 /** Classe extra da rota: destaca a escolhida e apaga as outras; sem escolha, nenhuma. */
 function modificadorRota(id: number, escolhida: number | null): string {
@@ -153,9 +157,9 @@ export default function MapaLeaflet({ estado, pontos, rotas, voce, pertoLista, c
           const mod = modificadorRota(r.id, estado.rota);
           // O Leaflet só lê className ao criar a linha: a chave muda junto com a classe.
           return [
-            <Polyline key={`c${r.id}${mod}`} positions={r.trajeto} pathOptions={opcoes(`rota rota-casca${mod}`)} />,
-            <Polyline key={`t${r.id}${mod}`} positions={r.trajeto} pathOptions={opcoes(`rota rota-tinta r-${r.tipo}${mod}`)} />,
-            <Polyline key={`r${r.id}${mod}`} positions={r.trajeto} pathOptions={opcoes(`rota rota-cor r-${r.tipo}${mod}`)} />,
+            <Polyline key={`c${r.id}${mod}`} positions={r.trajeto} {...opcoes(`rota rota-casca${mod}`)} />,
+            <Polyline key={`t${r.id}${mod}`} positions={r.trajeto} {...opcoes(`rota rota-tinta r-${r.tipo}${mod}`)} />,
+            <Polyline key={`r${r.id}${mod}`} positions={r.trajeto} {...opcoes(`rota rota-cor r-${r.tipo}${mod}`)} />,
           ];
         })}
       </MapContainer>

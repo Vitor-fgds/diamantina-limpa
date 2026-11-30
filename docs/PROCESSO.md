@@ -256,6 +256,7 @@ Auditoria da Fase 11 com Playwright: 23 telas (públicas, cidadão e admin) em 8
 - Decisões: geocodificação pelo backend (Nominatim) em vez do navegador, para manter `connect-src 'self'`; descartar em vez de apagar, para guardar o registro com motivo.
 - Problemas e soluções: o GPS funcionava, mas toda falha (GPS desligado, tempo esgotado, página sem https) aparecia como "sem permissão"; agora há nova tentativa com precisão baixa e uma mensagem por caso. O cabeçalho quebrava em 320, 440–520 e 800–1024 px porque a barra usava `flex-wrap`.
 - Claude Code: Plan Mode com Opus; perguntas ao usuário sobre busca, descarte e bairros; testes de ponta a ponta com o Playwright.
+- Correção depois da publicação: no Render as rotas saíam no azul padrão do Leaflet. O `react-leaflet` aplica `pathOptions` com `setStyle`, que ignora `className`; no desenvolvimento o modo estrito do React montava o mapa duas vezes e escondia o defeito. Classe e `interactive` agora vão como props da `Polyline`, conferidas com o build de produção (`vite preview`).
 
 ## 10. Limitações e próximos passos
 
