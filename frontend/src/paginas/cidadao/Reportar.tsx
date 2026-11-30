@@ -13,7 +13,7 @@ import { useAvisos } from '../../avisos/useAvisos';
 import { useEnviarReporte } from '../../api/reportes';
 import { ErroApi } from '../../api/cliente';
 import { CENTRO, TIPOS_REPORTE, tipoReporte } from '../../conteudo/cidade';
-import { bairroMaisProximo, emDiamantina, type Coordenada } from '../../utils/geo';
+import { emDiamantina, type Coordenada } from '../../utils/geo';
 import { MENSAGEM_FALHA, pedirLocalizacao, type FalhaLocalizacao } from '../../utils/localizacao';
 import { DESCRICAO_MAX, validarFoto } from '../../utils/validar';
 import { formatarTamanho } from '../../utils/formatar';
@@ -182,7 +182,7 @@ export default function Reportar() {
               reserva={<Aviso estado="aviso">o mapa não carregou. Use o botão “Usar minha localização” para marcar o local.</Aviso>}
             />
             <p className="local-texto" aria-live="polite">
-              {local ? `Local escolhido: perto de ${bairroMaisProximo(local)}.` : 'Local ainda não escolhido. Arraste o marcador ou toque no mapa.'}
+              {local ? 'Local escolhido no mapa. Confira se o marcador está no lugar certo.' : 'Local ainda não escolhido. Arraste o marcador ou toque no mapa.'}
             </p>
             <div className="acoes acoes--bloco">
               <Botao variante="secundario" icone="alvo" onClick={usarMinhaLocalizacao}>Usar minha localização</Botao>

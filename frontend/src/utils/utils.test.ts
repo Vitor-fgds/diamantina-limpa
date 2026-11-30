@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { diaDeHoje, formatarDataHora, formatarDataLonga, formatarDias, formatarDistancia, formatarFaixa, formatarHora, formatarTamanho, listarComE } from './formatar';
-import { bairroMaisProximo, distanciaMetros, emDiamantina, linkComoChegar, pontosMaisPerto } from './geo';
+import { distanciaMetros, emDiamantina, linkComoChegar, linkNoMapa, pontosMaisPerto } from './geo';
 import { buscarItens, normalizar, resolverBusca } from './busca';
 import { requisitosSenha, senhaValida, validarFoto } from './validar';
 import type { ItemDescarte, Ponto } from '../tipos/api';
@@ -49,7 +49,7 @@ describe('geo', () => {
     expect(d).toBeLessThan(800);
     expect(emDiamantina({ lat: -18.25, lng: -43.6 })).toBe(true);
     expect(emDiamantina({ lat: -19.92, lng: -43.94 })).toBe(false); // Belo Horizonte
-    expect(bairroMaisProximo({ lat: -18.2572, lng: -43.6014 })).toBe('Rio Grande');
+    expect(linkNoMapa({ lat: -18.25, lng: -43.6 })).toBe('https://www.openstreetmap.org/?mlat=-18.25&mlon=-43.6#map=18/-18.25/-43.6');
   });
   it('perto de mim respeita filtros e ignora inativos', () => {
     const pontos = [ponto(1, -18.25, -43.6, ['vidro']), ponto(2, -18.2481, -43.6022, ['comum'], false), ponto(3, -18.26, -43.6, ['comum'])];

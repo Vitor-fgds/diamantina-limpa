@@ -1,5 +1,5 @@
 /** Distâncias calculadas no próprio aparelho ("Perto de mim" não manda a localização ao servidor). */
-import { BAIRROS, CENTRO, RAIO_CIDADE_METROS } from '../conteudo/cidade';
+import { CENTRO, RAIO_CIDADE_METROS } from '../conteudo/cidade';
 import type { Ponto, TipoColeta } from '../tipos/api';
 
 export interface Coordenada { lat: number; lng: number }
@@ -33,15 +33,9 @@ export function emDiamantina(c: Coordenada): boolean {
   return distanciaMetros(c, CENTRO) <= RAIO_CIDADE_METROS;
 }
 
-/** Nome do bairro de referência mais próximo ("Perto do bairro Centro"). */
-export function bairroMaisProximo(c: Coordenada): string {
-  let melhor = BAIRROS[0];
-  let menor = Infinity;
-  for (const b of BAIRROS) {
-    const d = distanciaMetros(c, b);
-    if (d < menor) { menor = d; melhor = b; }
-  }
-  return melhor.nome;
+/** O local num mapa do OpenStreetMap (para conferir onde fica, sem adivinhar o bairro). */
+export function linkNoMapa(c: Coordenada): string {
+  return `https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lng}#map=18/${c.lat}/${c.lng}`;
 }
 
 /** Link "Como chegar" no OpenStreetMap, a pé (abre em outra aba). Com a origem ("Perto de mim"), já traça o caminho. */

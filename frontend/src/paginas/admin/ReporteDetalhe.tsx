@@ -7,7 +7,7 @@ import { ErroApi } from '../../api/cliente';
 import { useAvisos } from '../../avisos/useAvisos';
 import { tipoReporte } from '../../conteudo/cidade';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
-import { bairroMaisProximo } from '../../utils/geo';
+import { linkNoMapa } from '../../utils/geo';
 import MapaMiniSobDemanda from '../cidadao/MapaMiniSobDemanda';
 import { FotoDoReporte } from '../cidadao/FotoDoReporte';
 import { seloDoReporte, tempoDoReporte } from '../cidadao/modelos';
@@ -41,7 +41,6 @@ export default function ReporteDetalhe() {
   }
 
   const tipo = tipoReporte(r.tipo);
-  const local = `Perto de ${bairroMaisProximo(r)}`;
   const aberto = r.status === 'ABERTO';
 
   const abrir = (qual: 'resolver' | 'descartar') => { setObs(''); setErroMotivo(''); setDialogo(qual); };
@@ -110,15 +109,17 @@ export default function ReporteDetalhe() {
           </section>
           <section className="pilha" aria-labelledby="ar-local">
             <h2 className="subtitulo" id="ar-local">Local</h2>
-            <p className="apoio">{local}</p>
+            <p className="apoio">
+              <a href={linkNoMapa(r)} target="_blank" rel="noopener noreferrer">Abrir o local no OpenStreetMap<span className="so-leitor"> (abre em outra aba)</span></a>
+            </p>
             <MapaMiniSobDemanda
               modo="ver"
               posicao={r}
               zoom={17}
               envolver={(mapa) => (
-                <div className="mapa-mini mapa-mini--ver" role="img" aria-label={`Mapa com o local do reporte. ${local}.`}>{mapa}</div>
+                <div className="mapa-mini mapa-mini--ver" role="img" aria-label="Mapa com o local do reporte.">{mapa}</div>
               )}
-              reserva={<Aviso estado="aviso">o mapa não carregou. O local aproximado é: {local}.</Aviso>}
+              reserva={<Aviso estado="aviso">o mapa não carregou. Use o link “Abrir o local no OpenStreetMap” para ver onde fica.</Aviso>}
             />
           </section>
         </div>

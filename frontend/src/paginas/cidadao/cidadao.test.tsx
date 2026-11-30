@@ -137,7 +137,7 @@ describe('telas do cidadão', () => {
     fireEvent.click(continuar);
     expect(await screen.findByText('Erro: marque o local do problema no mapa.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'marcar local' }));
-    expect(screen.getByText('Local escolhido: perto de Centro.')).toBeInTheDocument();
+    expect(screen.getByText('Local escolhido no mapa. Confira se o marcador está no lugar certo.')).toBeInTheDocument();
     fireEvent.click(continuar);
 
     expect(await screen.findByText('Passo 2 de 4')).toBeInTheDocument();

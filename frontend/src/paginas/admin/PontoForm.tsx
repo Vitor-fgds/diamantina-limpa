@@ -21,13 +21,13 @@ import BuscaEndereco from '../mapa/BuscaEndereco';
 import { emDiamantina } from '../../utils/geo';
 import { MENSAGEM_FALHA, pedirLocalizacao, type FalhaLocalizacao } from '../../utils/localizacao';
 import NaoEncontradaAdmin from './NaoEncontradaAdmin';
-import { formularioPonto, nomesDeBairros, paraPontoRequest, redutorPonto, textoLocalPonto, validarPonto, type CamposPonto } from './modelos';
+import { BAIRRO_OUTRO, formularioPonto, nomesDeBairros, paraPontoRequest, redutorPonto, textoLocalPonto, validarPonto, type CamposPonto } from './modelos';
 import { ErroLinha, MigalhasAdmin, TopoAdmin } from './partes';
 import { NADA_PERDIDO } from './apoio';
 import { useConfirmarSaida } from './useConfirmarSaida';
 
 const OPCOES_ACESSO = (Object.keys(ACESSO) as Acessibilidade[]).map((k) => ({ valor: k, rotulo: ACESSO[k].titulo }));
-const OPCOES_BAIRRO = nomesDeBairros().map((b) => ({ valor: b, rotulo: b }));
+const OPCOES_BAIRRO = [...nomesDeBairros().map((b) => ({ valor: b, rotulo: b })), { valor: BAIRRO_OUTRO, rotulo: 'Outro (não está na lista)' }];
 const OPCOES_SITUACAO = [{ valor: 'ativo', rotulo: 'Ativo' }, { valor: 'inativo', rotulo: 'Inativo' }] as const;
 
 export default function PontoForm() {
@@ -142,6 +142,11 @@ function Formulario({ ponto }: { ponto: Ponto | null }) {
               value={pf.endereco} erro={c.endereco} onChange={(e) => despachar({ t: 'campo', campo: 'endereco', valor: e.target.value })} />
             <Select id="ponto-bairro" name="bairro" rotulo="Bairro" placeholder="Escolha o bairro" opcoes={OPCOES_BAIRRO} value={pf.bairro} erro={c.bairro}
               onChange={(e) => despachar({ t: 'campo', campo: 'bairro', valor: e.target.value })} />
+            {pf.bairro === BAIRRO_OUTRO ? (
+              <CampoTexto id="ponto-bairro-outro" name="bairroOutro" rotulo="Nome do bairro" opcional autoComplete="off" maxLength={80}
+                dica="Se não souber, deixe em branco: o mapa mostra “Outro”." value={pf.bairroOutro}
+                onChange={(e) => despachar({ t: 'campo', campo: 'bairroOutro', valor: e.target.value })} />
+            ) : null}
           </section>
 
           <section className="bloco-passo" aria-labelledby="pf-tipos">
