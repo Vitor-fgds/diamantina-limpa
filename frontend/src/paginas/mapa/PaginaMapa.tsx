@@ -173,10 +173,10 @@ export default function PaginaMapa() {
             <h2 className="mapa-filtros__titulo so-computador">Mapa da coleta</h2>
             <div className="mapa-filtros__linha">
               <Alternancia rotulo="Mostrar no mapa" opcoes={OPCOES_MODO} valor={estado.modo} onMudar={(m) => ir(mudarModo(estado, m))} />
-              <Botao variante="secundario" icone="local" aria-pressed={estado.perto} onClick={() => ir(alternarPerto(estado))}>Perto de mim</Botao>
+              <Botao variante="secundario" icone="local" className="mapa-filtros__perto" aria-pressed={estado.perto} onClick={() => ir(alternarPerto(estado))}>Perto de mim</Botao>
             </div>
             <BuscaEndereco rotulo="Buscar endereço" onEscolher={(e) => { setManual(e); ir({ ...estado, modo: 'pontos', perto: true, ponto: null, rota: null }); }} />
-            <div role="group" aria-labelledby="rotulo-tipos">
+            <div className="mapa-filtros__tipos" role="group" aria-labelledby="rotulo-tipos">
               <span className="campo__rotulo so-leitor-celular" id="rotulo-tipos">Tipos de coleta</span>
               <div className="faixa-chips">
                 {ORDEM_TIPOS.map((t) => (
@@ -186,7 +186,7 @@ export default function PaginaMapa() {
               </div>
             </div>
             {nenhum ? (
-              <p className="campo__erro"><Icone nome="erro" /><span>Erro: escolha pelo menos um tipo.</span></p>
+              <p className="campo__erro mapa-filtros__erro"><Icone nome="erro" /><span>Erro: escolha pelo menos um tipo.</span></p>
             ) : null}
           </div>
 

@@ -123,6 +123,25 @@
   .mapa-lateral { top: var(--espaco-2); bottom: var(--espaco-2); left: var(--espaco-2); }
   .mapa-lateral .faixa-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--espaco-3)); padding: 4px var(--espaco-3) 6px; }
 }
+/* Celular (painel embaixo): filtros em 2 linhas para sobrar mapa.
+   1ª: busca + "Perto de mim" (só o ícone; o nome continua para o leitor de tela).
+   2ª: Pontos/Rotas e, ao lado, os tipos numa faixa que rola para o lado. */
+@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 560px))) {
+  .mapa-filtros { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "busca busca perto" "modo tipos tipos";
+    align-items: center; column-gap: var(--espaco-2); row-gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); }
+  .mapa-filtros__linha { display: contents; }
+  .mapa-filtros .alternancia-grupo { grid-area: modo; }
+  .mapa-filtros .alternancia__opcao { min-height: var(--alvo-minimo); padding: 0 12px; }
+  .mapa-filtros .alternancia__opcao > .icone { display: none; }
+  .mapa-filtros__perto { grid-area: perto; align-self: end; }
+  .mapa-filtros .busca-endereco { grid-area: busca; }
+  .mapa-filtros__tipos { grid-area: tipos; min-width: 0; }
+  .mapa-filtros__tipos .faixa-chips { margin: 0 calc(-1 * var(--espaco-3)) 0 0; padding: 2px var(--espaco-3) 2px 2px; }
+  .mapa-filtros__tipos .chip { min-height: var(--alvo-minimo); }
+  .mapa-filtros__erro { grid-column: 1 / -1; }
+  /* Botões só com ícone: o texto some da tela (font-size 0), mas segue sendo o nome acessível. */
+  .mapa-filtros .mapa-filtros__perto, .mapa-filtros .busca-endereco__linha > .botao { width: var(--alvo-toque); padding: 0; gap: 0; font-size: 0; }
+}
 .so-leitor-celular { }
 @media not all and (min-width: 1024px) {
   .so-leitor-celular { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
