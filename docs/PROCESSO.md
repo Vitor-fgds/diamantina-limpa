@@ -1,4 +1,4 @@
-# Diamantina Limpa · processo de desenvolvimento
+# Separa Aí (projeto Diamantina Limpa) · processo de desenvolvimento
 
 > Documento vivo: o Claude Code completa uma parte ao fechar cada fase (skill `documentacao`).
 > Meta: no máximo 12 páginas em PDF. Frases curtas, tabelas no lugar de parágrafos, sem código longo.
@@ -271,6 +271,7 @@ Auditoria da Fase 11 com Playwright: 23 telas (públicas, cidadão e admin) em 8
 - Decisões: roteamento pelo backend (OSRM da FOSSGIS, o mesmo do "Como chegar"), sem chave; blocos do OpenStreetMap sem o filtro cinza (o CARTO Voyager, escolhido antes, passou a exigir chave de API); o tema novo num arquivo só, por cima do protótipo, para comparar e desfazer com uma linha.
 - Problemas e soluções: as rotas da V3 eram linhas retas entre vértices inventados, e o Mercado Velho estava 500 m fora do lugar. O script local consultou o Nominatim e o OSRM e simplificou os trajetos (cerca de 4 m). No notebook, os filtros sem rolagem ocupavam a coluna inteira e a lista ficava sem altura.
 - Claude Code: Plan Mode com Opus; 4 perguntas ao usuário (serviço de rotas, mapa base, origem da distância, alcance do visual).
+- Pedidos no fim da fase: nome novo **Separa Aí** (logo com o diamante nas 4 cores dos tipos, texto da Jost em contornos); excluir ponto de vez (`DELETE /api/admin/pontos/{id}`, com confirmação; RN07 atualizada); fotos reais nos reportes de demonstração por `scripts/fotos-demo.mjs` (Wikimedia Commons, só CC0/domínio público/CC BY, licença conferida pela API, créditos em `seed/fotos/CREDITOS.md`).
 
 ## 10. Limitações e próximos passos
 

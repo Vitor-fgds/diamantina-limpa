@@ -60,6 +60,9 @@ e `.map(...)` continua `.map`. `vis.*` são dados que você calcula a partir da 
 
 ## Visual em teste (Fase 15)
 
+Nome do produto na interface: **Separa Aí** (`NOME_SITE` em `src/hooks/useTituloPagina.ts`). Logo: diamante com as 4 peças nas
+cores dos tipos e o texto em Jost convertido em contornos (`public/marca/`). "Diamantina Limpa" continua como nome do projeto e nos nomes técnicos.
+
 `src/estilos/tema.css` vem por último e muda o visual do protótipo: primária verde-petróleo, cantos de 6/10/16 px
 (`--raio-1..3`, `--raio-pilula`), sombras `--sombra-1..3`, bordas de 1 px, pinos em gota, cabeçalho translúcido e
 `--cor-voce` (roxo) para "você" e o caminho traçado. As cores e os traços dos tipos **não** mudam. Enquanto o tema

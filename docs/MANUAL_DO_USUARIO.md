@@ -1,11 +1,11 @@
-# Diamantina Limpa · manual do usuário
+# Separa Aí · manual do usuário
 
 > Documento vivo: o Claude Code escreve a seção de cada tela quando ela fica pronta (skill `documentacao`).
 > Meta: no máximo 10 páginas em PDF. Fala com "você", passos numerados, uma imagem por tarefa.
 
 ## O que é
 
-O Diamantina Limpa mostra onde e quando descartar cada tipo de lixo em Diamantina (MG): os tipos de coleta, os
+O Separa Aí mostra onde e quando descartar cada tipo de lixo em Diamantina (MG): os tipos de coleta, os
 pontos de entrega, as rotas dos caminhões e a busca "Onde descarto isso?". Quem cria uma conta também pode
 avisar a prefeitura de um problema, como lixo acumulado ou um contêiner cheio.
 
@@ -124,7 +124,7 @@ Veja quantos pontos e rotas estão no mapa e o que a equipe precisa resolver.
 
 ![Painel do administrador](manual/img/10-admin-painel.png)
 
-### Cadastrar, editar e inativar pontos de coleta
+### Cadastrar, editar, inativar e excluir pontos de coleta
 Mantenha os pontos do mapa público em dia.
 
 1. Em **Pontos de coleta**, busque pelo nome ou pela rua, ou filtre por tipo e situação.
@@ -134,7 +134,9 @@ Mantenha os pontos do mapa público em dia.
 5. Para cada tipo, escolha os dias e o horário. Use **Adicionar horário** se houver mais de um.
 6. Toque em **Cadastrar ponto** (ou **Salvar alterações**).
 
-Para tirar um ponto do mapa, toque em **Inativar** e confirme. Nada é apagado: ele aparece cinza no mapa e volta com **Reativar**.
+Para tirar um ponto do mapa por um tempo, toque em **Inativar** e confirme. Nada é apagado: ele aparece cinza no mapa e volta com **Reativar**.
+
+Ponto cadastrado por engano ou que deixou de existir: toque em **Excluir** e confirme em **Excluir ponto**. O ponto e os horários somem de vez; não dá para desfazer.
 
 ![Formulário de ponto](manual/img/11-admin-ponto.png)
 
