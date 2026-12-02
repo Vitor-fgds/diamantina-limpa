@@ -11,6 +11,16 @@ arquivos de mapa (eles carregam sob demanda). O CSS do protótipo já tem as cla
 `.voce`, `.rota*`, `.r-<tipo>`, `.mapa-controles`, `.mapa-legenda`, `.mapa-credito`, `.mapa-mini`.
 Referência de comportamento: protótipo, linhas 4444–4545 (Leaflet) e 4649–4760 (mapa e Perto de mim).
 
+## Fase 15 (vale mais que o resto desta página)
+
+- Base comum em `src/paginas/mapa/BaseMapa.tsx`: `<BlocosMapa />` (OpenStreetMap padrão, sem filtro cinza: o CARTO
+  passou a exigir chave), `<CreditoMapa />`, `OPCOES_MAPA` (zoom inteiro e animado) e `LIMITES_CIDADE`. Não repita `TileLayer`.
+- Mapa público: pinos são marcadores do Leaflet (`L.divIcon` com um `div` próprio) e o `MarcadorMapa` entra por
+  `createPortal` (`MarcadorPortal` em `MapaLeaflet.tsx`). Nada de redesenhar o React em `move`.
+- Posição: `usePosicao` (watchPosition) ao abrir o mapa; distância em todo cartão; "Traçar rota" via
+  `GET /api/caminho` (`useCaminho`), linha `.caminho-*` em roxo (`--cor-voce`).
+- Layout: `PAINEL_LATERAL` (JS) e a mesma consulta no CSS; no painel ao lado, filtros + lista rolam juntos.
+
 ## Configuração do mapa (igual ao protótipo)
 
 ```tsx

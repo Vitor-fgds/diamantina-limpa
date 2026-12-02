@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diaDeHoje, formatarDataHora, formatarDataLonga, formatarDias, formatarDistancia, formatarFaixa, formatarHora, formatarTamanho, listarComE } from './formatar';
+import { diaDeHoje, formatarDataHora, formatarDataLonga, formatarDias, formatarDistancia, formatarDuracao, formatarFaixa, formatarHora, formatarTamanho, listarComE } from './formatar';
 import { distanciaMetros, emDiamantina, linkComoChegar, linkNoMapa, pontosMaisPerto } from './geo';
 import { buscarItens, normalizar, resolverBusca } from './busca';
 import { requisitosSenha, senhaValida, validarFoto } from './validar';
@@ -24,6 +24,10 @@ describe('formatar', () => {
     expect(listarComE(['Centro', 'Palha', 'Glória'])).toBe('Centro, Palha e Glória');
     expect(formatarDistancia(347)).toBe('350 m');
     expect(formatarDistancia(1234)).toBe('1,2 km');
+    expect(formatarDuracao(40)).toBe('1 min');
+    expect(formatarDuracao(754)).toBe('13 min');
+    expect(formatarDuracao(3900)).toBe('1 h 05 min');
+    expect(formatarDuracao(7200)).toBe('2 h');
     expect(formatarTamanho(1887436)).toBe('1,8 MB');
   });
   it('datas no horário de Brasília', () => {

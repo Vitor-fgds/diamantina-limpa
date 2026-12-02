@@ -2,13 +2,14 @@
 import { Component, Suspense, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { Alternancia, Botao, ChipFiltro, Icone, LegendaMapa, MensagemErro, PainelMapa, type EstadoPainel, type OpcaoAlternancia } from '../../design-system';
-import { estadoDe, usePontos, useRotas } from '../../api/publico';
+import { ErroApi } from '../../api/cliente';
+import { estadoDe, useCaminho, usePontos, useRotas, type PedidoCaminho } from '../../api/publico';
 import { ORDEM_TIPOS } from '../../conteudo/tipos-coleta';
-import { COMPUTADOR, useMediaQuery } from '../../hooks/useMediaQuery';
+import { PAINEL_LATERAL, useMediaQuery } from '../../hooks/useMediaQuery';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
-import type { Ponto, Rota } from '../../tipos/api';
-import { pontosMaisPerto } from '../../utils/geo';
-import ConteudoPainel from './ConteudoPainel';
+import type { ModoCaminho, Ponto, Rota } from '../../tipos/api';
+import { pontosMaisPerto, type Coordenada } from '../../utils/geo';
+import ConteudoPainel, { type EstadoCaminho } from './ConteudoPainel';
 import {
   alternarPerto, alternarTipo, escreverFiltros, idLinkPonto, idLinkRota, lerFiltros, mudarModo, pontoEscolhido, resumoLista, resumoPerto, rotaEscolhida, selecionarPonto,
   tituloLista, voltarLista,
@@ -17,6 +18,7 @@ import {
 import type { MapaLeafletProps } from './MapaLeaflet';
 import BuscaEndereco from './BuscaEndereco';
 import { usePertoDeMim, type LocalManual } from './usePertoDeMim';
+import { usePosicao } from './usePosicao';
 
 const OPCOES_MODO: ReadonlyArray<OpcaoAlternancia<ModoMapa>> = [
   { valor: 'pontos', rotulo: 'Pontos', icone: 'local' },
@@ -69,21 +71,50 @@ export default function PaginaMapa() {
   const dados = estadoDe(qPontos, qRotas);
   const pontos: ReadonlyArray<Ponto> = qPontos.data ?? NENHUM;
   const rotas: ReadonlyArray<Rota> = qRotas.data ?? NENHUM;
-  const computador = useMediaQuery(COMPUTADOR);
+  const lateral = useMediaQuery(PAINEL_LATERAL);
 
-  // Endereço buscado: vale enquanto o "Perto de mim" estiver ligado; desligar volta ao GPS na próxima vez.
+  // Sua posição: pedida ao abrir o mapa e acompanhada; dela vêm as distâncias, o "Perto de mim" e o "Traçar rota".
+  const { posicao, tentar: tentarPosicao } = usePosicao();
+
+  // Endereço buscado: vale enquanto o "Perto de mim" estiver ligado; desligar volta ao GPS.
   const [manual, setManual] = useState<LocalManual | null>(null);
   const [pertoAntes, setPertoAntes] = useState(estado.perto);
   if (pertoAntes !== estado.perto) {
     setPertoAntes(estado.perto);
     if (!estado.perto) setManual(null);
   }
-  const { perto, tentar: tentarPerto } = usePertoDeMim(estado.perto, manual);
-  const voce = perto?.estado === 'ok' ? perto : null;
-  const pertoLista = useMemo(() => (voce ? pontosMaisPerto(voce, pontos, estado.tipos) : NENHUM), [voce, pontos, estado.tipos]);
+  const perto = usePertoDeMim(estado.perto, manual, posicao);
+  const pertoOk = perto?.estado === 'ok' ? perto : null;
+  const pertoLista = useMemo(() => (pertoOk ? pontosMaisPerto(pertoOk, pontos, estado.tipos) : NENHUM), [pertoOk, pontos, estado.tipos]);
+
+  // De onde contam as distâncias (e onde fica o "Você está aqui"): o endereço buscado ou o GPS.
+  const gps = posicao.estado === 'ok' ? posicao : null;
+  const origem = useMemo((): (Coordenada & { precisao?: number }) | null => {
+    if (manual) return { lat: manual.lat, lng: manual.lng };
+    return gps ? { lat: gps.lat, lng: gps.lng, precisao: gps.precisao } : null;
+  }, [manual, gps]);
+  // No "Perto de mim" longe de Diamantina, o mapa mostra o ponto de exemplo (Centro) como "você".
+  const voce = pertoOk?.longe ? pertoOk : origem;
 
   const pontoSel = pontoEscolhido(estado, pontos);
   const rotaSel = rotaEscolhida(estado, rotas);
+
+  // Traçar rota: vale só para o ponto em que foi pedida (abrir outro ponto limpa).
+  const [pedidoRota, setPedidoRota] = useState<{ ponto: number; modo: ModoCaminho } | null>(null);
+  const modoCaminho = pedidoRota && pontoSel && pedidoRota.ponto === pontoSel.id && pontoSel.ativo ? pedidoRota.modo : null;
+  const pedido = useMemo((): PedidoCaminho | null => (
+    modoCaminho && origem && pontoSel ? { de: origem, para: pontoSel, modo: modoCaminho } : null
+  ), [modoCaminho, origem, pontoSel]);
+  const qCaminho = useCaminho(pedido);
+  const caminho: EstadoCaminho = {
+    modo: modoCaminho,
+    carregando: pedido !== null && qCaminho.isFetching && !qCaminho.data,
+    dados: pedido ? qCaminho.data : undefined,
+    erro: pedido && qCaminho.isError
+      ? (qCaminho.error instanceof ErroApi && qCaminho.error.status !== 401 ? qCaminho.error.message : 'o caminho não carregou. Tente de novo em instantes.')
+      : undefined,
+  };
+  const linhaCaminho = caminho.dados ?? null;
 
   // Painel inferior (celular): começa recolhido; abre até o meio ao escolher ponto, rota ou "Perto de mim".
   const comFoco = estado.ponto !== null || estado.rota !== null || estado.perto;
@@ -109,7 +140,9 @@ export default function PaginaMapa() {
     return () => cancelAnimationFrame(quadro);
   }, [estado.ponto, estado.rota]);
 
-  const abrirPonto = useCallback((p: Ponto) => ir(selecionarPonto(estado, p)), [ir, estado]);
+  const estadoAtual = useRef(estado);
+  useEffect(() => { estadoAtual.current = estado; }, [estado]);
+  const abrirPonto = useCallback((p: Ponto) => ir(selecionarPonto(estadoAtual.current, p)), [ir]);
 
   const [tentativaMapa, setTentativaMapa] = useState(0);
 
@@ -123,7 +156,7 @@ export default function PaginaMapa() {
     titulo = rotaSel.nome;
   } else if (estado.perto) {
     titulo = 'Perto de você';
-    if (voce) resumo = resumoPerto(pertoLista.length, estado.tipos);
+    if (pertoOk) resumo = resumoPerto(pertoLista.length, estado.tipos);
   } else {
     titulo = tituloLista(estado.modo, estado.tipos, pontos, rotas);
     resumo = resumoLista(estado.tipos);
@@ -135,51 +168,58 @@ export default function PaginaMapa() {
     <>
       <h1 className="so-leitor">Mapa da coleta</h1>
       <div className="mapa-palco">
-        <div className="mapa-filtros">
-          <h2 className="mapa-filtros__titulo so-computador">Mapa da coleta</h2>
-          <div className="mapa-filtros__linha">
-            <Alternancia rotulo="Mostrar no mapa" opcoes={OPCOES_MODO} valor={estado.modo} onMudar={(m) => ir(mudarModo(estado, m))} />
-            <Botao variante="secundario" icone="local" aria-pressed={estado.perto} onClick={() => ir(alternarPerto(estado))}>Perto de mim</Botao>
-          </div>
-          <BuscaEndereco rotulo="Buscar endereço" onEscolher={(e) => { setManual(e); ir({ ...estado, modo: 'pontos', perto: true, ponto: null, rota: null }); }} />
-          <div role="group" aria-labelledby="rotulo-tipos">
-            <span className="campo__rotulo so-leitor-celular" id="rotulo-tipos">Tipos de coleta</span>
-            <div className="faixa-chips">
-              {ORDEM_TIPOS.map((t) => (
-                <ChipFiltro key={t} tipo={t} marcado={estado.tipos.includes(t)} erro={nenhum}
-                  onAlternar={(marcado) => ir(alternarTipo(estado, t, marcado, { pontos, rotas }))} />
-              ))}
+        <div className="mapa-lateral">
+          <div className="mapa-filtros">
+            <h2 className="mapa-filtros__titulo so-computador">Mapa da coleta</h2>
+            <div className="mapa-filtros__linha">
+              <Alternancia rotulo="Mostrar no mapa" opcoes={OPCOES_MODO} valor={estado.modo} onMudar={(m) => ir(mudarModo(estado, m))} />
+              <Botao variante="secundario" icone="local" aria-pressed={estado.perto} onClick={() => ir(alternarPerto(estado))}>Perto de mim</Botao>
             </div>
+            <BuscaEndereco rotulo="Buscar endereço" onEscolher={(e) => { setManual(e); ir({ ...estado, modo: 'pontos', perto: true, ponto: null, rota: null }); }} />
+            <div role="group" aria-labelledby="rotulo-tipos">
+              <span className="campo__rotulo so-leitor-celular" id="rotulo-tipos">Tipos de coleta</span>
+              <div className="faixa-chips">
+                {ORDEM_TIPOS.map((t) => (
+                  <ChipFiltro key={t} tipo={t} marcado={estado.tipos.includes(t)} erro={nenhum}
+                    onAlternar={(marcado) => ir(alternarTipo(estado, t, marcado, { pontos, rotas }))} />
+                ))}
+              </div>
+            </div>
+            {nenhum ? (
+              <p className="campo__erro"><Icone nome="erro" /><span>Erro: escolha pelo menos um tipo.</span></p>
+            ) : null}
           </div>
-          {nenhum ? (
-            <p className="campo__erro"><Icone nome="erro" /><span>Erro: escolha pelo menos um tipo.</span></p>
-          ) : null}
-        </div>
 
-        <div className="painel-slot">
-          <PainelMapa
-            id="painel"
-            titulo={titulo}
-            resumo={resumo}
-            estado={painel}
-            onMudarEstado={setPainel}
-            onVoltar={pontoSel || rotaSel ? () => ir(voltarLista(estado)) : undefined}
-          >
-            <ConteudoPainel
-              estado={estado}
-              pontos={pontos}
-              rotas={rotas}
-              carregando={dados.carregando}
-              erro={dados.erro}
-              tentar={dados.tentar}
-              pontoSel={pontoSel}
-              rotaSel={rotaSel}
-              perto={perto}
-              pertoLista={pertoLista}
-              tentarPerto={tentarPerto}
-              sairPerto={() => ir({ ...estado, perto: false })}
-            />
-          </PainelMapa>
+          <div className="painel-slot">
+            <PainelMapa
+              id="painel"
+              titulo={titulo}
+              resumo={resumo}
+              estado={painel}
+              onMudarEstado={setPainel}
+              onVoltar={pontoSel || rotaSel ? () => ir(voltarLista(estado)) : undefined}
+            >
+              <ConteudoPainel
+                estado={estado}
+                pontos={pontos}
+                rotas={rotas}
+                carregando={dados.carregando}
+                erro={dados.erro}
+                tentar={dados.tentar}
+                pontoSel={pontoSel}
+                rotaSel={rotaSel}
+                perto={perto}
+                pertoLista={pertoLista}
+                tentarPerto={tentarPosicao}
+                sairPerto={() => ir({ ...estado, perto: false })}
+                posicao={posicao}
+                origem={origem}
+                caminho={caminho}
+                onTracar={(modo) => { if (pontoSel) setPedidoRota({ ponto: pontoSel.id, modo }); }}
+                onLimparCaminho={() => setPedidoRota(null)}
+              />
+            </PainelMapa>
+          </div>
         </div>
 
         <div className="mapa-area mapa-area--tiles">
@@ -189,7 +229,7 @@ export default function PaginaMapa() {
               <div className="mapa-estado">
                 <div className="mapa-estado__caixa">
                   <MensagemErro titulo="o mapa não carregou." onTentarDeNovo={() => setTentativaMapa((n) => n + 1)}>
-                    {computador
+                    {lateral
                       ? 'Pode ser a internet. A lista de pontos ao lado continua funcionando.'
                       : 'Pode ser a internet. A lista de pontos continua funcionando: toque em “Mostrar lista”.'}
                   </MensagemErro>
@@ -204,12 +244,13 @@ export default function PaginaMapa() {
                 rotas={rotas}
                 voce={voce}
                 pertoLista={pertoLista}
-                computador={computador}
+                caminho={linhaCaminho}
+                painelLateral={lateral}
                 onAbrirPonto={abrirPonto}
               />
             </Suspense>
           </LimiteErroMapa>
-          <div className="mapa-legenda"><LegendaMapa aberta={computador} /></div>
+          <div className="mapa-legenda"><LegendaMapa aberta={false} /></div>
         </div>
       </div>
     </>

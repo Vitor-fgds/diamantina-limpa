@@ -325,13 +325,13 @@ textarea.campo__controle { min-height: 132px; resize: vertical; }
 .painel-mapa__resumo { margin: 0; font: var(--texto-apoio); color: var(--cor-texto-suave); }
 .painel-mapa__corpo { display: flex; flex-direction: column; gap: var(--espaco-3); flex: 1 1 auto; min-height: 0; overflow-y: auto;
   padding: var(--espaco-2) var(--espaco-3) var(--espaco-4); }
-@media (max-width: 1023.98px) {
+@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 560px))) {
   .painel-mapa { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; border-top: var(--borda-2) solid var(--cor-texto); }
   .painel-mapa--recolhido .painel-mapa__corpo { display: none; }
   .painel-mapa--meio { height: 48%; }
   .painel-mapa--aberto { height: calc(100% - var(--espaco-6)); }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px), (min-width: 700px) and (max-height: 560px) {
   .painel-mapa { position: relative; height: 100%; border-right: var(--borda-1) solid var(--cor-linha); }
   .painel-mapa__alca { display: none; }
   .painel-mapa__cabeca { padding: var(--espaco-4) var(--espaco-4) var(--espaco-2); }
