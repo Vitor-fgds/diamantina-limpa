@@ -106,13 +106,38 @@
 .mapa-filtros__titulo { margin: 0; font: var(--texto-titulo); }
 .faixa-chips { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
 /* Tipos no celular: botão que abre os 4 tipos em grade 2 × 2 (nada de rolar para o lado). */
-.filtro-tipos { position: static; }
+.filtro-tipos { position: static; container-type: inline-size; min-width: 0; }
 .filtro-tipos__botao { display: flex; align-items: center; gap: var(--espaco-2); width: 100%; min-height: var(--alvo-minimo); padding: 0 12px;
   font: var(--texto-apoio-forte); color: var(--cor-texto); background: var(--cor-superficie); border: var(--borda-1) solid var(--cor-borda-campo);
   border-radius: var(--raio-2); cursor: pointer; }
 .filtro-tipos__botao--erro { border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); }
-.filtro-tipos__marcados { display: flex; flex: 1 1 auto; justify-content: flex-end; gap: 4px; min-width: 0; }
-.filtro-tipos__ponto { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--raio-circulo); background: var(--tipo-cor); color: var(--tipo-icone); }
+/* A palavra "Tipos" nunca encolhe; os ícones ficam em pilha (cada um sobrepõe o anterior) e cabem em 72 px. */
+.filtro-tipos__rotulo { flex: none; white-space: nowrap; }
+.filtro-tipos__marcados { display: flex; flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+.filtro-tipos__ponto { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--raio-circulo);
+  background: var(--tipo-cor); color: var(--tipo-icone); box-shadow: 0 0 0 2px var(--cor-superficie); }
+.filtro-tipos__marcados { gap: 4px; }
+.filtro-tipos__nenhum { font: var(--texto-apoio-forte); color: var(--cor-erro); white-space: nowrap; }
+.filtro-tipos__botao > .icone { flex: none; }
+/* Nada se sobrepõe: a palavra só sai quando não cabe ao lado dos ícones marcados (o leitor de tela sempre ouve
+   "Tipos: …"); no celular bem estreito, os ícones e o recuo do botão encolhem um pouco. */
+@container (max-width: 215px) {
+  [data-qtd="4"] .filtro-tipos__rotulo { display: none; }
+  [data-qtd="4"] .filtro-tipos__marcados { justify-content: flex-start; gap: 3px; }
+}
+@container (max-width: 187px) {
+  [data-qtd="3"] .filtro-tipos__rotulo { display: none; }
+  [data-qtd="3"] .filtro-tipos__marcados { justify-content: flex-start; gap: 3px; }
+}
+@container (max-width: 159px) {
+  [data-qtd="2"] .filtro-tipos__rotulo { display: none; }
+  [data-qtd="2"] .filtro-tipos__marcados { justify-content: flex-start; gap: 3px; }
+}
+@container (max-width: 149px) {
+  .filtro-tipos__botao { gap: var(--espaco-1); padding: 0 var(--espaco-2); }
+  .filtro-tipos__ponto { width: 20px; height: 20px; }
+  .filtro-tipos__ponto .icone { width: 14px; height: 14px; }
+}
 .filtro-tipos__seta--aberta { transform: rotate(180deg); }
 .filtro-tipos__painel { position: absolute; z-index: 40; top: calc(100% + var(--espaco-1)); left: var(--espaco-3); right: var(--espaco-3); display: grid;
   grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: var(--espaco-2); max-width: 560px; margin-inline: auto; padding: var(--espaco-3); background: var(--cor-superficie);

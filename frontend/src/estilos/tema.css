@@ -99,7 +99,10 @@
 .rodape__assinatura { border-top-color: rgba(255, 255, 255, 0.18); }
 
 /* ===== Início e telas de conteúdo ===== */
-.destaque { background: linear-gradient(180deg, var(--cor-pedra) 0%, var(--cor-fundo) 100%); border-bottom: 0; }
+/* Topo do Início e das páginas de tipo: verde claro sólido em qualquer largura (o degradê sumia no computador,
+   onde o bloco é mais baixo), com uma borda leve marcando onde ele termina. */
+.destaque { background: var(--cor-pedra); border-bottom: var(--borda-1) solid var(--cor-pedra-escura); }
+@media (min-width: 1024px) { .destaque__grade { padding-block: var(--espaco-6); } }
 .hoje { border: var(--borda-1) solid var(--cor-linha); border-radius: var(--raio-3); box-shadow: var(--sombra-2); }
 .secao--fundo { border-color: var(--cor-linha); }
 
