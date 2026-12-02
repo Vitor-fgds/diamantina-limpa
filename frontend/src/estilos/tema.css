@@ -154,3 +154,32 @@
   .painel-mapa { border-top: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(16, 40, 34, 0.16); }
   .painel-mapa__alca { border-radius: 20px 20px 0 0; border-bottom-color: var(--cor-linha); }
 }
+
+/* ===== Componentes que faltavam no tema (cartões, formulários e admin) ===== */
+.item-reporte, .opcao-cartao, .grupo-horarios, .filtros-admin, .admin-form .bloco-passo, .form-caixa, .demo, .requisitos,
+.cuidados li, .preparo li, .contador, .admin-autor, .admin-obs, .protocolo-grande {
+  border: var(--borda-1) solid var(--cor-linha); border-radius: var(--raio-3); box-shadow: var(--sombra-1); }
+.cuidados li { border-left: 4px solid var(--cor-aviso); }
+.item-reporte { transition: box-shadow var(--transicao), border-color var(--transicao); }
+.item-reporte:hover, .opcao-cartao:hover { border-color: var(--cor-pedra-escura); box-shadow: var(--sombra-2); }
+.opcao-cartao--marcada { border-color: var(--cor-primaria); }
+.opcao-cartao__icone { border-radius: var(--raio-2); }
+.item-reporte img, .item-reporte__miniatura, .detalhe__foto, .campo-foto__previa img { border-radius: var(--raio-2); }
+.campo-foto { border-radius: var(--raio-3); border-color: var(--cor-borda-campo); }
+.chip-dia { border-width: var(--borda-1); border-color: var(--cor-linha); border-radius: var(--raio-2); box-shadow: var(--sombra-1); }
+.chip-dia[aria-pressed="true"] { border-color: var(--cor-primaria); }
+.mapa-mini { border: var(--borda-1) solid var(--cor-linha); border-radius: var(--raio-3); box-shadow: var(--sombra-1); overflow: hidden; }
+.busca-endereco__lista { border-radius: var(--raio-2); overflow: hidden; box-shadow: var(--sombra-2); }
+.bloco-passo__numero, .passo-numero { border-radius: var(--raio-1); }
+.tabela { border-radius: var(--raio-3); border-collapse: separate; border-spacing: 0; overflow: hidden; box-shadow: var(--sombra-1); }
+.tabela th { border-bottom: var(--borda-1) solid var(--cor-linha); }
+@container (max-width: 879px) {
+  .tabela { border-radius: 0; box-shadow: none; overflow: visible; }
+  .tabela tr { border-radius: var(--raio-3); box-shadow: var(--sombra-1); }
+}
+
+/* ===== Cabeçalho alinhado ao conteúdo (mesma largura máxima e o mesmo recuo das páginas) ===== */
+.cabecalho__barra { max-width: calc(var(--largura-conteudo) + 2 * var(--espaco-4)); margin: 0 auto; }
+@media (min-width: 600px) { .cabecalho__barra { padding-inline: var(--espaco-4); } }
+/* Celular deitado ou tela muito baixa: o cabeçalho rola junto (não rouba altura do conteúdo). */
+@media (max-height: 500px) { .cabecalho { position: relative; } }

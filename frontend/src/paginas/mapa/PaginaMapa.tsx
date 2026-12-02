@@ -17,6 +17,7 @@ import {
 } from './filtros';
 import type { MapaLeafletProps } from './MapaLeaflet';
 import BuscaEndereco from './BuscaEndereco';
+import FiltroTipos from './FiltroTipos';
 import { usePertoDeMim, type LocalManual } from './usePertoDeMim';
 import { usePosicao } from './usePosicao';
 
@@ -176,15 +177,21 @@ export default function PaginaMapa() {
               <Botao variante="secundario" icone="local" className="mapa-filtros__perto" aria-pressed={estado.perto} onClick={() => ir(alternarPerto(estado))}>Perto de mim</Botao>
             </div>
             <BuscaEndereco rotulo="Buscar endereço" onEscolher={(e) => { setManual(e); ir({ ...estado, modo: 'pontos', perto: true, ponto: null, rota: null }); }} />
-            <div className="mapa-filtros__tipos" role="group" aria-labelledby="rotulo-tipos">
-              <span className="campo__rotulo so-leitor-celular" id="rotulo-tipos">Tipos de coleta</span>
-              <div className="faixa-chips">
-                {ORDEM_TIPOS.map((t) => (
-                  <ChipFiltro key={t} tipo={t} marcado={estado.tipos.includes(t)} erro={nenhum}
-                    onAlternar={(marcado) => ir(alternarTipo(estado, t, marcado, { pontos, rotas }))} />
-                ))}
+            {lateral ? (
+              <div className="mapa-filtros__tipos" role="group" aria-labelledby="rotulo-tipos">
+                <span className="campo__rotulo" id="rotulo-tipos">Tipos de coleta</span>
+                <div className="faixa-chips">
+                  {ORDEM_TIPOS.map((t) => (
+                    <ChipFiltro key={t} tipo={t} marcado={estado.tipos.includes(t)} erro={nenhum}
+                      onAlternar={(marcado) => ir(alternarTipo(estado, t, marcado, { pontos, rotas }))} />
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="mapa-filtros__tipos">
+                <FiltroTipos tipos={estado.tipos} erro={nenhum} onAlternar={(t, marcado) => ir(alternarTipo(estado, t, marcado, { pontos, rotas }))} />
+              </div>
+            )}
             {nenhum ? (
               <p className="campo__erro mapa-filtros__erro"><Icone nome="erro" /><span>Erro: escolha pelo menos um tipo.</span></p>
             ) : null}

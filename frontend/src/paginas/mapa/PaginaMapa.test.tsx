@@ -57,6 +57,8 @@ describe('página do mapa', () => {
   it('chips mudam a URL; nenhum tipo mostra o erro; voltar desfaz', async () => {
     const r = abrir('/mapa?tipos=comum');
     expect(await screen.findByRole('heading', { name: '1 ponto de coleta' })).toBeInTheDocument();
+    // No celular (sem matchMedia no teste), os tipos ficam atrás do botão "Tipos".
+    fireEvent.click(screen.getByRole('button', { name: /^Tipos/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Comum' }));
     expect(busca(r)).toBe('?tipos=');
     expect(screen.getByText('Erro: escolha pelo menos um tipo.')).toBeInTheDocument();
