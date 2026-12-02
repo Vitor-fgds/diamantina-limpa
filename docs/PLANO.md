@@ -299,6 +299,12 @@ Pedidos depois do uso: GPS do Perto de mim, busca por endereço, "Usar minha loc
 preenchimento automático, cabeçalho, ativos primeiro, descartar reporte falso, cores das rotas, páginas de tipo
 mais informativas e "Não pode descartar" alinhado. **Depois do merge** (você): igual à Fase 13.
 
+## [x] Fase 15 — Mapa inteligente · `fase/15-mapa-inteligente` · Opus
+
+Pedidos depois do uso: mapa mais rápido e bonito, rotas e pontos coerentes (V5), lista que abre e rola no
+notebook, distância de você até cada ponto, "Traçar rota" até o ponto escolhido e visual novo em teste.
+**Depois do merge** (você): igual à Fase 13.
+
 ## Entrega dos documentos
 
 Ao final, `docs/PROCESSO.md` (processo, padrões, refatorações, segurança, testes) e

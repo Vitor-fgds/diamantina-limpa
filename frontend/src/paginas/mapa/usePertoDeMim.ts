@@ -1,8 +1,8 @@
-/** "Perto de mim": pede a posição ao navegador. A posição fica só na memória da página; nada vai ao servidor. */
-import { useCallback, useEffect, useState } from 'react';
+/** "Perto de mim": usa a posição que a página já acompanha (usePosicao). Nada vai ao servidor. */
+import { useMemo } from 'react';
 import { LOCAL_EXEMPLO } from '../../conteudo/cidade';
-import { emDiamantina } from '../../utils/geo';
-import { pedirLocalizacao, type FalhaLocalizacao } from '../../utils/localizacao';
+import type { FalhaLocalizacao } from '../../utils/localizacao';
+import type { EstadoPosicao } from './usePosicao';
 
 export type EstadoPerto =
   | { estado: 'pedindo' }
@@ -12,32 +12,16 @@ export type EstadoPerto =
 /** Endereço escolhido na busca: vira o "você está aqui" no lugar do GPS. */
 export interface LocalManual { nome: string; lat: number; lng: number }
 
-/** Estado da localização enquanto `ativo` (perto=1 na URL). `tentar` pede de novo. Com `manual`, não usa o GPS. */
-export function usePertoDeMim(ativo: boolean, manual: LocalManual | null = null) {
-  const [tentativa, setTentativa] = useState(0);
-  const [resultado, setResultado] = useState<{ tentativa: number; valor: EstadoPerto } | null>(null);
-  // Ligou de novo: nova tentativa (não reaproveita a resposta de antes). Ajuste durante o render, sem efeito.
-  const [ativoAntes, setAtivoAntes] = useState(ativo);
-  if (ativoAntes !== ativo) {
-    setAtivoAntes(ativo);
-    if (ativo) setTentativa((n) => n + 1);
-  }
-
-  useEffect(() => {
-    if (!ativo || manual) return undefined;
-    let valendo = true;
-    const fim = (valor: EstadoPerto) => { if (valendo) setResultado({ tentativa, valor }); };
-    void pedirLocalizacao().then((r) => {
-      if (!r.ok) { fim({ estado: 'negada', falha: r.falha }); return; }
-      fim(emDiamantina(r.posicao) ? { estado: 'ok', ...r.posicao, longe: false } : { estado: 'ok', ...LOCAL_EXEMPLO, longe: true });
-    });
-    return () => { valendo = false; };
-  }, [ativo, tentativa, manual]);
-
-  const tentar = useCallback(() => setTentativa((n) => n + 1), []);
-  if (!ativo) return { perto: null, tentar };
-  if (manual) return { perto: { estado: 'ok', lat: manual.lat, lng: manual.lng, longe: false, origem: manual.nome } as EstadoPerto, tentar };
-  // Resultado de outra tentativa (ou de antes de sair) não vale: enquanto não chega o novo, está "pedindo".
-  const perto: EstadoPerto = resultado?.tentativa === tentativa ? resultado.valor : { estado: 'pedindo' };
-  return { perto, tentar };
+/** Estado do "Perto de mim" enquanto `ativo` (perto=1 na URL). Com `manual`, vale o endereço buscado. Referência estável. */
+export function usePertoDeMim(ativo: boolean, manual: LocalManual | null, posicao: EstadoPosicao): EstadoPerto | null {
+  return useMemo((): EstadoPerto | null => {
+    if (!ativo) return null;
+    if (manual) return { estado: 'ok', lat: manual.lat, lng: manual.lng, longe: false, origem: manual.nome };
+    switch (posicao.estado) {
+      case 'pedindo': return { estado: 'pedindo' };
+      case 'negada': return { estado: 'negada', falha: posicao.falha };
+      case 'longe': return { estado: 'ok', ...LOCAL_EXEMPLO, longe: true };
+      case 'ok': return { estado: 'ok', lat: posicao.lat, lng: posicao.lng, longe: false };
+    }
+  }, [ativo, manual, posicao]);
 }

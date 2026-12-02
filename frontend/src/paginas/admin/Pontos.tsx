@@ -1,8 +1,8 @@
-/** Lista de pontos de coleta: busca e filtros na URL, inativar (com diálogo) e reativar. Protótipo: linhas 3166–3207. */
+/** Lista de pontos de coleta: busca e filtros na URL, inativar (com diálogo), reativar e excluir de vez (com diálogo). Protótipo: linhas 3166–3207. */
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Alternancia, Botao, CampoTexto, Carregando, Dialogo, Icone, MensagemErro, Select, Tabela, TIPOS_COLETA } from '../../design-system';
-import { useSituacaoPonto } from '../../api/admin';
+import { useExcluirPonto, useSituacaoPonto } from '../../api/admin';
 import { usePontos } from '../../api/publico';
 import { useAvisos } from '../../avisos/useAvisos';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
@@ -26,6 +26,9 @@ export default function Pontos() {
   const situacao = useSituacaoPonto();
   const { avisar } = useAvisos();
   const [inativar, setInativar] = useState<number | null>(null);
+  const [apagar, setApagar] = useState<number | null>(null);
+  const exclusao = useExcluirPonto();
+  const alvoExcluir = pontos?.find((p) => p.id === apagar);
 
   const lista = pontos ? filtrarPontos(pontos, filtros) : [];
   const filtrado = !!(filtros.busca || filtros.tipo || filtros.sit !== 'todos');
@@ -45,9 +48,18 @@ export default function Pontos() {
     });
   };
 
+  const excluir = () => {
+    if (apagar === null || exclusao.isPending) return;
+    const nome = alvoExcluir?.nome ?? 'o ponto';
+    exclusao.mutate(apagar, {
+      onSuccess: () => { setApagar(null); avisar('sucesso', `${nome} foi excluído de vez, com os horários.`); },
+      onError: (e) => { setApagar(null); avisar('erro', e.message || 'não foi possível excluir o ponto. Tente de novo.'); },
+    });
+  };
+
   return (
     <>
-      <TopoAdmin titulo="Pontos de coleta" texto="Inativar não apaga: o ponto continua cadastrado e pode voltar a qualquer momento.">
+      <TopoAdmin titulo="Pontos de coleta" texto="Inativar tira o ponto do uso e pode ser desfeito. Excluir apaga de vez.">
         <LinkNovo para="/admin/pontos/novo">Novo ponto</LinkNovo>
       </TopoAdmin>
       <div className="filtros-admin" role="search" aria-label="Filtrar pontos de coleta">
@@ -83,6 +95,7 @@ export default function Pontos() {
               onAcao={(acao, id) => {
                 if (acao === 'inativar') setInativar(Number(id));
                 else if (acao === 'reativar') mudarSituacao(Number(id), true);
+                else if (acao === 'excluir') setApagar(Number(id));
               }} />
           )}
         </>
@@ -96,6 +109,16 @@ export default function Pontos() {
         onConfirmar={() => { if (inativar !== null) mudarSituacao(inativar, false); setInativar(null); }}
       >
         O ponto continua cadastrado, mas aparece como inativo no mapa público e deixa de ser sugerido a quem procura onde descartar. Você pode reativar depois. Nada é apagado.
+      </Dialogo>
+
+      <Dialogo
+        aberto={apagar !== null}
+        titulo={`Excluir ${alvoExcluir?.nome ?? 'este ponto'} de vez?`}
+        confirmar="Excluir ponto"
+        onCancelar={() => setApagar(null)}
+        onConfirmar={excluir}
+      >
+        O ponto e todos os horários dele somem do sistema e do mapa público. Não dá para desfazer. Se ele só vai ficar fora de uso por um tempo, cancele e use “Inativar”.
       </Dialogo>
     </>
   );

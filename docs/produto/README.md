@@ -1,4 +1,4 @@
-# Diamantina Limpa
+# Separa Aí
 
 Guia da coleta de lixo de Diamantina (MG): tipos de coleta, mapa de pontos e rotas, "Perto de mim",
 "Onde descarto isso?" e reporte de problemas com foto. Trabalho da disciplina de Engenharia de Software (UFVJM).

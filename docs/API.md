@@ -33,16 +33,19 @@ Tipos em TypeScript: `frontend/src/tipos/api.ts`. Mudou algo aqui? Mude lá e no
 | `GET /api/rotas` | `[Rota]` |
 | `GET /api/itens` | `[ItemDescarte]` (26 itens; a busca roda no navegador) |
 | `GET /api/enderecos?q=Rua da Quitanda` | `[{ "nome": "Rua da Quitanda, Diamantina", "lat": -18.24526, "lng": -43.59673 }]` até 5, só a 15 km do centro. O servidor consulta o Nominatim (OpenStreetMap): 1 consulta/s, cache de 24 h, 20 buscas/min por IP (429). `q` com 3–120 caracteres (422 em `errors.q`); Nominatim fora do ar → 503 |
+| `GET /api/caminho?de=-18.2452,-43.5967&para=-18.2466,-43.6013&modo=pe` | `Caminho`: o trajeto pelas ruas, com distância (m) e tempo (s). `modo` = `pe` (padrão) ou `carro`. O servidor consulta o OSRM da FOSSGIS (OpenStreetMap): cache de 10 min, 30 caminhos/min por IP (429). `de`/`para` fora do formato → 422 em `errors.de`/`errors.para`; a mais de 15 km do centro → 422; sem caminho → 404; OSRM fora do ar → 503. A posição não é gravada nem registrada em log |
 
 ```json
 // Ponto
 { "id": 1, "nome": "Ecoponto Mercado Velho", "endereco": "Praça Barão de Guaicuí, s/n", "bairro": "Centro",
-  "lat": -18.24705, "lng": -43.60062, "tipos": ["reciclavel", "vidro"],
+  "lat": -18.24398, "lng": -43.59666, "tipos": ["reciclavel", "vidro"],
   "horarios": [{ "tipo": "reciclavel", "dias": ["SEG","TER","QUA","QUI","SEX","SAB"], "inicio": "07:00", "fim": "19:00" }],
   "acessibilidade": "PLANO", "ativo": true }
 // Rota
 { "id": 3, "nome": "Rota do vidro Centro e Bom Jesus", "tipo": "vidro", "dias": ["SEX"], "inicio": "13:00", "fim": "16:00",
-  "bairros": ["Centro", "Largo Dom João", "Bom Jesus"], "trajeto": [[-18.25248, -43.60254], [-18.24954, -43.60065]] }
+  "bairros": ["Centro", "Glória", "Bom Jesus"], "trajeto": [[-18.24398, -43.59666], [-18.24412, -43.59689]] }
+// Caminho (GET /api/caminho)
+{ "metros": 790, "segundos": 632, "trajeto": [[-18.24386, -43.59635], [-18.24372, -43.59647]] }
 // ItemDescarte
 { "id": 1, "nome": "Pilha", "sinonimos": ["pilha AA", "pilha palito"], "tipo": "eletronico",
   "dica": "Não jogue no lixo comum. Leve a um ponto de eletrônicos.", "destaque": true }
@@ -89,7 +92,8 @@ Status: `ABERTO`, `RESOLVIDO` ou `DESCARTADO` (falso/golpe; `observacaoAdmin` tr
 | `GET /api/admin/painel` | – | `{ "pontosAtivos": 9, "pontosTotal": 10, "rotas": 4, "reportesAbertos": 6, "resolvidosNoMes": 2, "ultimosAbertos": [ReporteAdmin x5] }` |
 | `POST /api/admin/pontos` | `PontoRequest` | 201 `Ponto` · 422 |
 | `PUT /api/admin/pontos/{id}` | `PontoRequest` | 200 `Ponto` · 404 · 422 |
-| `PATCH /api/admin/pontos/{id}/situacao` | `{ "ativo": false }` | 200 `Ponto` (inativar/reativar; nunca apaga) |
+| `PATCH /api/admin/pontos/{id}/situacao` | `{ "ativo": false }` | 200 `Ponto` (inativar/reativar; não apaga) |
+| `DELETE /api/admin/pontos/{id}` | – | 204 · 404. Exclusão definitiva: o ponto e os horários somem (a interface pede confirmação e sugere inativar) |
 | `POST /api/admin/rotas` | `RotaRequest` | 201 `Rota` · 422 |
 | `PUT /api/admin/rotas/{id}` | `RotaRequest` | 200 `Rota` · 404 · 422 |
 | `DELETE /api/admin/rotas/{id}` | – | 204 · 404 |

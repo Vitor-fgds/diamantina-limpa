@@ -1,4 +1,4 @@
-# Backend — Diamantina Limpa
+# Backend — Separa Aí (Diamantina Limpa)
 
 API Spring Boot 4 (Java 25) em `/api`, com PostgreSQL 17 e migrations Flyway em
 `src/main/resources/db/migration` (V1–V3 são cópias exatas de `docs/banco/`). Contrato: `docs/API.md`.

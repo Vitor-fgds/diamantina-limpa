@@ -61,6 +61,15 @@ export function listarComE(xs: ReadonlyArray<string>): string {
   return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`;
 }
 
+/** Tempo de caminho: 40 → "1 min", 754 → "13 min", 3900 → "1 h 05 min". */
+export function formatarDuracao(segundos: number): string {
+  const min = Math.max(1, Math.round(segundos / 60));
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const resto = min % 60;
+  return resto ? `${h} h ${String(resto).padStart(2, '0')} min` : `${h} h`;
+}
+
 /** 347 → "350 m", 1234 → "1,2 km". */
 export function formatarDistancia(m: number): string {
   if (m < 995) return `${Math.max(10, Math.round(m / 10) * 10)} m`;

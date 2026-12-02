@@ -34,7 +34,7 @@ A coluna **Fase** diz em que fase do `docs/PLANO.md` o item fica pronto (back / 
 | RN04 | Reporte: descrição de 10 a 500 caracteres; local a até 15 km do centro de Diamantina. | "conte um pouco mais: pelo menos 10 letras." · "o local precisa ficar em Diamantina." → 422 |
 | RN05 | Foto opcional: JPG, PNG ou WebP, até 5 MB, conferida pelo conteúdo (não pela extensão). O servidor reduz para no máximo 1600 px, regrava em JPEG e apaga os metadados (inclusive GPS). | "o arquivo não é JPG, PNG ou WebP. Escolha outra foto." → 415 · "a foto tem 7,4 MB. O tamanho máximo é 5 MB." → 413 |
 | RN06 | Protocolo `DL-<ano>-<número de 4 dígitos>`, gerado pelo servidor, único. | – |
-| RN07 | Excluir ponto significa inativar; o histórico fica. Ponto inativo aparece cinza no mapa com "Em manutenção". | – |
+| RN07 | Tirar um ponto de uso é inativar; o histórico fica. Ponto inativo aparece cinza no mapa com "Em manutenção". Para ponto cadastrado por engano ou que deixou de existir, o administrador pode excluir de vez (com confirmação; os horários saem junto). | – |
 | RN08 | Só o administrador resolve reportes. RESOLVIDO grava a data e quem resolveu; não volta para ABERTO. | 403 / 409 "este reporte já foi resolvido." |
 | RN09 | O autor de um reporte nunca aparece para outros cidadãos; o cidadão só acessa os próprios reportes e fotos (outro id → 404). Reportes nunca aparecem no mapa público. | 404 |
 | RN10 | Conta: nome ≥ 2, e-mail válido e único (sem diferenciar maiúsculas), senha ≥ 8 com letras e números. | "já existe uma conta com este e-mail." → 409 |

@@ -48,6 +48,12 @@ public class ColetaAdminController {
         return pontos.mudarSituacao(id, req.ativo(), admin.getSubject());
     }
 
+    @DeleteMapping("/pontos/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void excluirPonto(@PathVariable Long id, @AuthenticationPrincipal Jwt admin) {
+        pontos.excluir(id, admin.getSubject());
+    }
+
     @PostMapping("/rotas")
     @ResponseStatus(HttpStatus.CREATED)
     RotaDto criarRota(@Valid @RequestBody RotaRequest req, @AuthenticationPrincipal Jwt admin) {

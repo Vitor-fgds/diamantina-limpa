@@ -28,6 +28,7 @@ function abrir(caminho: string) {
   const dados: Record<string, unknown> = {
     '/api/pontos': pontos, '/api/rotas': rotas,
     '/api/enderecos?q=Rua%20do%20Bonfim': [{ nome: 'Rua do Bonfim, Bom Jesus, Diamantina', lat: -18.2401, lng: -43.5951 }],
+    '/api/caminho?de=-18.24010,-43.59510&para=-18.24700,-43.60060&modo=pe': { metros: 1234, segundos: 900, trajeto: [[-18.2401, -43.5951], [-18.247, -43.6006]] },
   };
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(url in dados
     ? new Response(JSON.stringify(dados[url]), { status: 200, headers: { 'Content-Type': 'application/json' } })
@@ -56,6 +57,8 @@ describe('página do mapa', () => {
   it('chips mudam a URL; nenhum tipo mostra o erro; voltar desfaz', async () => {
     const r = abrir('/mapa?tipos=comum');
     expect(await screen.findByRole('heading', { name: '1 ponto de coleta' })).toBeInTheDocument();
+    // No celular (sem matchMedia no teste), os tipos ficam atrás do botão "Tipos".
+    fireEvent.click(screen.getByRole('button', { name: /^Tipos/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Comum' }));
     expect(busca(r)).toBe('?tipos=');
     expect(screen.getByText('Erro: escolha pelo menos um tipo.')).toBeInTheDocument();
@@ -65,11 +68,11 @@ describe('página do mapa', () => {
     expect(await screen.findByRole('heading', { name: '1 ponto de coleta' })).toBeInTheDocument();
   });
 
-  it('detalhe do ponto: horários, como chegar em outra aba e reportar aqui', async () => {
+  it('detalhe do ponto: horários, abrir no OpenStreetMap em outra aba e reportar aqui', async () => {
     const r = abrir('/mapa?ponto=1');
     expect(await screen.findByRole('heading', { name: 'Ecoponto Mercado Velho', level: 2 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Dias e horários' })).toBeInTheDocument();
-    const chegar = screen.getByRole('link', { name: /Como chegar/ });
+    const chegar = screen.getByRole('link', { name: /Abrir no OpenStreetMap/ });
     expect(chegar).toHaveAttribute('target', '_blank');
     expect(chegar.getAttribute('href')).toContain('route=%3B-18.247%2C-43.6006');
     fireEvent.click(screen.getByRole('button', { name: 'Voltar à lista' }));
@@ -89,9 +92,41 @@ describe('página do mapa', () => {
   });
 
   const erroGeo = (code: number) => ({ code, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+  type Ok = (p: unknown) => void;
+  type Erro = (e: unknown) => void;
+  /** GPS simulado: o mapa acompanha a posição com watchPosition desde que abre. */
+  const gpsFalso = (responder: (ok: Ok, erro: Erro) => void) => ({ watchPosition: vi.fn((ok: Ok, erro: Erro) => { responder(ok, erro); return 1; }), clearWatch: vi.fn() });
+  const aqui = (ok: Ok) => ok({ coords: { latitude: -18.2401, longitude: -43.5951, accuracy: 12 } });
+
+  it('com a sua posição, cada ponto mostra a distância e os mais perto vêm primeiro', async () => {
+    vi.stubGlobal('navigator', { ...navigator, geolocation: gpsFalso(aqui) });
+    abrir('/mapa');
+    expect(await screen.findAllByText('de você')).toHaveLength(2);
+    const links = screen.getAllByRole('link').filter((a) => a.id.startsWith('mapa-ponto-'));
+    expect(links.map((a) => a.textContent)).toEqual(['Contêiner do Bom Jesus', 'Ecoponto Mercado Velho']);
+  });
+
+  it('sem a localização, a lista avisa e oferece ativar', async () => {
+    vi.stubGlobal('navigator', { ...navigator, geolocation: gpsFalso((_ok, erro) => erro(erroGeo(1))) });
+    abrir('/mapa');
+    expect(await screen.findByText(/Ative a localização para ver a distância/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ativar localização' })).toBeInTheDocument();
+    expect(screen.queryByText('de você')).toBeNull();
+  });
+
+  it('traçar rota a pé mostra o tempo e a distância pelas ruas, e limpar tira', async () => {
+    vi.stubGlobal('navigator', { ...navigator, geolocation: gpsFalso(aqui) });
+    abrir('/mapa?ponto=1');
+    expect(await screen.findByRole('heading', { name: 'Como chegar' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'A pé' }));
+    expect(await screen.findByText('15 min')).toBeInTheDocument();
+    expect(screen.getByText(/1,2 km pelas ruas, a pé/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar rota' }));
+    expect(screen.queryByText('15 min')).toBeNull();
+  });
 
   it('perto de mim com a permissão negada avisa e mantém a lista', async () => {
-    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_ok: unknown, erro: (e: unknown) => void) => erro(erroGeo(1)) } });
+    vi.stubGlobal('navigator', { ...navigator, geolocation: gpsFalso((_ok, erro) => erro(erroGeo(1))) });
     abrir('/mapa?perto=1');
     expect(await screen.findByText(/o navegador está bloqueando a sua localização/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ver todos os pontos' })).toBeInTheDocument();
@@ -99,15 +134,14 @@ describe('página do mapa', () => {
   });
 
   it('perto de mim sem GPS não diz que é falta de permissão', async () => {
-    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_ok: unknown, erro: (e: unknown) => void) => erro(erroGeo(2)) } });
+    vi.stubGlobal('navigator', { ...navigator, geolocation: gpsFalso((_ok, erro) => erro(erroGeo(2))) });
     abrir('/mapa?perto=1');
     expect(await screen.findByText(/o aparelho não conseguiu descobrir onde você está/)).toBeInTheDocument();
     expect(screen.queryByText(/bloqueando/)).not.toBeInTheDocument();
   });
 
-  it('buscar um endereço liga o Perto de mim a partir dele, sem pedir o GPS', async () => {
-    const gps = vi.fn();
-    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: gps } });
+  it('buscar um endereço liga o Perto de mim a partir dele, mesmo sem GPS', async () => {
+    vi.stubGlobal('navigator', { ...navigator, geolocation: gpsFalso(() => {}) });
     const r = abrir('/mapa');
     const campo = await screen.findByRole('searchbox', { name: 'Buscar endereço' });
     fireEvent.change(campo, { target: { value: 'ab' } });
@@ -118,12 +152,11 @@ describe('página do mapa', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Rua do Bonfim, Bom Jesus, Diamantina' }));
     expect(await screen.findByText(/distâncias a partir do endereço buscado/)).toBeInTheDocument();
     expect(busca(r)).toBe('?perto=1');
-    expect(gps).not.toHaveBeenCalled();
     expect(await screen.findByText(/Os 2 pontos mais próximos/)).toBeInTheDocument();
   });
 
   it('perto de mim longe de Diamantina usa o Centro e mostra as distâncias', async () => {
-    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (ok: (p: unknown) => void) => ok({ coords: { latitude: -19.9, longitude: -43.9 } }) } });
+    vi.stubGlobal('navigator', { ...navigator, geolocation: gpsFalso((ok) => ok({ coords: { latitude: -19.9, longitude: -43.9, accuracy: 20 } })) });
     abrir('/mapa?perto=1');
     expect(await screen.findByText(/você parece estar longe de Diamantina/)).toBeInTheDocument();
     expect(screen.getByText('Os 2 pontos mais próximos que aceitam: Comum, Reciclável, Vidro e Eletrônico.')).toBeInTheDocument();

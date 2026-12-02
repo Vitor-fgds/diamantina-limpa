@@ -78,7 +78,7 @@ class ColetaApiTests {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.nome").value("Ecoponto Mercado Velho"))
                 .andExpect(jsonPath("$.bairro").value("Centro"))
-                .andExpect(jsonPath("$.lat").value(-18.24705))
+                .andExpect(jsonPath("$.lat").value(-18.24398))
                 .andExpect(jsonPath("$.tipos", contains("reciclavel", "vidro")))
                 .andExpect(jsonPath("$.horarios[0].tipo").value("reciclavel"))
                 .andExpect(jsonPath("$.horarios[0].dias", contains("SEG", "TER", "QUA", "QUI", "SEX", "SAB")))
@@ -145,6 +145,18 @@ class ColetaApiTests {
                 .andExpect(jsonPath("$.horarios[1].dias", contains("SEG", "SEX")))
                 .andExpect(jsonPath("$.horarios[0].inicio").value("07:30"))
                 .andExpect(jsonPath("$.acessibilidade").value("RAMPA"));
+    }
+
+    @Test
+    void excluiPontoDefinitivamenteComOsHorarios() throws Exception {
+        var resposta = mvc.perform(comoAdmin(post("/api/admin/pontos"), PONTO_OK))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = Long.parseLong(resposta.replaceAll("(?s).*\"id\":(\\d+).*", "$1"));
+        mvc.perform(comoAdmin(delete("/api/admin/pontos/" + id), null)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/pontos/" + id)).andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("select count(*) from horario_ponto where ponto_id = ?", Integer.class, id)).isZero();
+        mvc.perform(comoAdmin(delete("/api/admin/pontos/" + id), null)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/admin/pontos/" + id).with(csrf())).andExpect(status().isUnauthorized());
     }
 
     @Test

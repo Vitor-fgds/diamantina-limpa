@@ -2,19 +2,19 @@
  * Nova rota e edição: trajeto desenhado no mapa (cliques, desfazer, limpar), dados, dias, horário e bairros.
  * Protótipo: linhas 3344–3434 (tela) e 3832–3846, 3925–3990, 4235–4271 (lógica).
  */
-import { lazy, Suspense, useCallback, useReducer, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import type L from 'leaflet';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Aviso, Botao, CampoTexto, Carregando, Checkbox, DiasSemana, MensagemErro, ResumoErros, Select, TIPOS_COLETA } from '../../design-system';
 import { useSalvarRota } from '../../api/admin';
 import { ErroApi } from '../../api/cliente';
-import { useRotas } from '../../api/publico';
+import { buscarCaminho, useRotas } from '../../api/publico';
 import { useAvisos } from '../../avisos/useAvisos';
 import { useTituloPagina } from '../../hooks/useTituloPagina';
 import type { Rota, TipoColeta } from '../../tipos/api';
 import { LimiteMapa } from '../cidadao/MapaMiniSobDemanda';
 import NaoEncontradaAdmin from './NaoEncontradaAdmin';
-import { formularioRota, nomesDeBairros, paraRotaRequest, redutorRota, textoTrajeto, validarRota, type CamposRota } from './modelos';
+import { formularioRota, marcosTrajeto, nomesDeBairros, paraRotaRequest, redutorRota, textoTrajeto, validarRota, type CamposRota } from './modelos';
 import { ErroLinha, MigalhasAdmin, TopoAdmin } from './partes';
 import { NADA_PERDIDO } from './apoio';
 import { useConfirmarSaida } from './useConfirmarSaida';
@@ -56,7 +56,27 @@ function Formulario({ rota }: { rota: Rota | null }) {
   const editando = rf.id !== null;
   const titulo = editando ? 'Editar rota' : 'Nova rota';
   const n = rf.trajeto.length;
-  const somar = useCallback((lat: number, lng: number) => despachar({ t: 'somar', lat, lng }), []);
+  const marcos = marcosTrajeto(rf);
+
+  // "Seguir as ruas": cada toque pede ao servidor o caminho de carro desde o último ponto. Um toque por vez.
+  const [seguir, setSeguir] = useState(true);
+  const [tracando, setTracando] = useState(false);
+  const atual = useRef({ seguir, ultimo: rf.trajeto[n - 1] as [number, number] | undefined, tracando: false });
+  useEffect(() => { atual.current = { ...atual.current, seguir, ultimo: rf.trajeto[rf.trajeto.length - 1] }; });
+  const somar = useCallback((lat: number, lng: number) => {
+    const { seguir: pelasRuas, ultimo, tracando: ocupado } = atual.current;
+    if (ocupado) return;
+    if (!pelasRuas || !ultimo) { despachar({ t: 'somar', lat, lng }); return; }
+    atual.current.tracando = true;
+    setTracando(true);
+    buscarCaminho({ de: { lat: ultimo[0], lng: ultimo[1] }, para: { lat, lng }, modo: 'carro' })
+      .then((c) => despachar({ t: 'trecho', pontos: c.trajeto }))
+      .catch(() => {
+        despachar({ t: 'somar', lat, lng });
+        avisar('aviso', 'o serviço de rotas não respondeu. Este ponto foi ligado em linha reta; desfaça se quiser tentar de novo.');
+      })
+      .finally(() => { atual.current.tracando = false; setTracando(false); });
+  }, [avisar]);
 
   const enviar = (e: FormEvent) => {
     e.preventDefault();
@@ -87,24 +107,30 @@ function Formulario({ rota }: { rota: Rota | null }) {
         <section className="bloco-passo admin-form__mapa" aria-labelledby="rf-trajeto">
           <h2 className="bloco-passo__titulo" id="rf-trajeto">Trajeto no mapa</h2>
           <p className="paragrafo" id="rf-dica-mapa">Cada toque no mapa acrescenta um ponto ao trajeto, na ordem em que o caminhão passa. É preciso ter pelo menos 2 pontos.</p>
+          <Checkbox id="rota-seguir" checked={seguir} onChange={(e) => setSeguir(e.target.checked)}>
+            Seguir as ruas (o trajeto vai do último ponto até o toque pelas ruas, de carro)
+          </Checkbox>
           <LimiteMapa reserva={<Aviso estado="aviso">o mapa não carregou. Sem ele não dá para desenhar o trajeto. Tente de novo em instantes.</Aviso>}>
             <div className="mapa-mini mapa-mini--rota" id="rota-mapa" tabIndex={-1} role="group" aria-label="Mapa para desenhar o trajeto da rota" aria-describedby="rf-dica-mapa">
               <Suspense fallback={null}>
-                <MapaTrajeto trajeto={rf.trajeto} tipo={rf.tipo} onSomar={somar} onMapa={setMapa} />
+                <MapaTrajeto trajeto={rf.trajeto} marcos={marcos} tipo={rf.tipo} onSomar={somar} onMapa={setMapa} />
               </Suspense>
             </div>
           </LimiteMapa>
-          <p className="local-texto" aria-live="polite">{textoTrajeto(n, rf.tipo)}</p>
+          <p className="local-texto" aria-live="polite">{tracando ? 'Traçando o trecho pelas ruas…' : textoTrajeto(rf.trechos.length ? marcos.length : n, rf.tipo)}</p>
           {n > 0 ? (
-            <ol className="so-leitor" aria-label="Pontos do trajeto, na ordem do caminhão">
-              {rf.trajeto.map(([lat, lng], i) => <li key={i}>Ponto {i + 1}: latitude {lat.toLocaleString('pt-BR')}, longitude {lng.toLocaleString('pt-BR')}</li>)}
+            <ol className="so-leitor" aria-label="Pontos escolhidos do trajeto, na ordem do caminhão">
+              {marcos.map((i, ordem) => {
+                const [lat, lng] = rf.trajeto[i];
+                return <li key={i}>Ponto {ordem + 1}: latitude {lat.toLocaleString('pt-BR')}, longitude {lng.toLocaleString('pt-BR')}</li>;
+              })}
             </ol>
           ) : null}
           {c.trajeto ? <ErroLinha texto={c.trajeto} /> : null}
           <div className="admin-trajeto__acoes">
-            <Botao variante="secundario" icone="desfazer" disabled={n === 0} onClick={() => despachar({ t: 'desfazer' })}>Desfazer último ponto</Botao>
-            <Botao variante="secundario" icone="excluir" disabled={n === 0} onClick={() => despachar({ t: 'limpar' })}>Limpar trajeto</Botao>
-            <Botao variante="secundario" icone="alvo" disabled={!mapa} onClick={() => { if (mapa) { const ct = mapa.getCenter(); somar(ct.lat, ct.lng); } }}>
+            <Botao variante="secundario" icone="desfazer" disabled={n === 0 || tracando} onClick={() => despachar({ t: 'desfazer' })}>Desfazer último ponto</Botao>
+            <Botao variante="secundario" icone="excluir" disabled={n === 0 || tracando} onClick={() => despachar({ t: 'limpar' })}>Limpar trajeto</Botao>
+            <Botao variante="secundario" icone="alvo" disabled={!mapa || tracando} onClick={() => { if (mapa) { const ct = mapa.getCenter(); somar(ct.lat, ct.lng); } }}>
               Adicionar ponto no centro do mapa
             </Botao>
           </div>

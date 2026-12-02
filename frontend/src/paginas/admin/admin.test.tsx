@@ -65,6 +65,22 @@ describe('área do administrador', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Reativar Ecoponto Mercado Velho' })).toHaveFocus());
   });
 
+  it('pontos: excluir de vez pede confirmação, chama DELETE e tira o ponto da lista', async () => {
+    let existe = true;
+    const { chamadas } = abrir('/admin/pontos', {
+      'GET /api/pontos': () => ({ status: 200, corpo: existe ? [ponto] : [] }),
+      'DELETE /api/admin/pontos/3': () => { existe = false; return { status: 204 }; },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir Ecoponto Mercado Velho' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Excluir Ecoponto Mercado Velho de vez?' });
+    expect(within(dialogo).getByText(/Não dá para desfazer/)).toBeInTheDocument();
+    expect(chamadas.some((c) => c.chave.startsWith('DELETE'))).toBe(false);
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Excluir ponto' }));
+    expect(await screen.findByText(/foi excluído de vez/)).toBeInTheDocument();
+    expect(chamadas.some((c) => c.chave === 'DELETE /api/admin/pontos/3')).toBe(true);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Excluir Ecoponto Mercado Velho' })).toBeNull());
+  });
+
   it('formulário com mudanças pergunta antes de sair', async () => {
     const { roteador } = abrir('/admin/rotas/nova', { 'GET /api/rotas': { status: 200, corpo: [] } });
     fireEvent.change(await screen.findByLabelText('Nome da rota'), { target: { value: 'Rota nova' } });

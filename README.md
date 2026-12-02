@@ -1,6 +1,6 @@
-<p><img src="frontend/public/marca/logo-horizontal.svg" alt="Diamantina Limpa" width="240"></p>
+<p><img src="frontend/public/marca/logo-horizontal.svg" alt="Separa Aí" width="200"></p>
 
-# Diamantina Limpa · guia de desenvolvimento
+# Separa Aí (projeto Diamantina Limpa) · guia de desenvolvimento
 
 Onde e quando descartar o lixo em Diamantina (MG). Este é o **kit de desenvolvimento** (branch `dev`): plano por
 fases para o Claude Code, skills, banco testado, protótipo aprovado, frontend inicial e documentos de entrega.

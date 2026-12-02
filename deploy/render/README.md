@@ -1,4 +1,4 @@
-# Publicar o Diamantina Limpa no Render (passo a passo)
+# Publicar o Separa Aí no Render (passo a passo)
 
 Ao final você terá o site num endereço público com HTTPS (o cadeado no navegador), como
 `https://diamantina-limpa.onrender.com`, que se atualiza sozinho a cada publicação na branch `main`.

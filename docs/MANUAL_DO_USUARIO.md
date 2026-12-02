@@ -1,11 +1,11 @@
-# Diamantina Limpa · manual do usuário
+# Separa Aí · manual do usuário
 
 > Documento vivo: o Claude Code escreve a seção de cada tela quando ela fica pronta (skill `documentacao`).
 > Meta: no máximo 10 páginas em PDF. Fala com "você", passos numerados, uma imagem por tarefa.
 
 ## O que é
 
-O Diamantina Limpa mostra onde e quando descartar cada tipo de lixo em Diamantina (MG): os tipos de coleta, os
+O Separa Aí mostra onde e quando descartar cada tipo de lixo em Diamantina (MG): os tipos de coleta, os
 pontos de entrega, as rotas dos caminhões e a busca "Onde descarto isso?". Quem cria uma conta também pode
 avisar a prefeitura de um problema, como lixo acumulado ou um contêiner cheio.
 
@@ -44,8 +44,11 @@ Veja onde entregar cada tipo de lixo e por onde passa o caminhão.
 2. Escolha **Pontos** (onde entregar) ou **Rotas** (caminho do caminhão).
 3. Toque nos tipos (**Comum**, **Reciclável**, **Vidro**, **Eletrônico**) para mostrar ou esconder cada um.
 4. Toque em um pino ou em um nome da lista para ver endereço, dias e horários.
-5. No ponto, toque em **Como chegar** para abrir o caminho no OpenStreetMap, ou em **Reportar problema aqui**.
-6. No celular, toque em **Mostrar lista** para ver a lista; **Voltar à lista** fecha o detalhe.
+5. No ponto, em **Como chegar**, toque em **A pé** ou **De carro**: o caminho pelas ruas aparece no mapa em roxo, com o tempo e a distância. **Limpar rota** apaga a linha; **Abrir no OpenStreetMap** mostra o caminho passo a passo em outra aba.
+6. Se o ponto tiver algum problema, toque em **Reportar problema aqui**.
+7. No celular, toque em **Mostrar lista** para ver a lista; **Voltar à lista** fecha o detalhe.
+
+Ao abrir o mapa, o navegador pergunta se pode usar a sua localização. Com ela, cada ponto mostra a distância até você e a lista começa pelos mais perto. Sem ela, toque em **Ativar localização**. A posição só sai do aparelho quando você traça uma rota (vai ao serviço de rotas do OpenStreetMap e não fica guardada).
 
 Cada tipo tem cor, ícone e traço próprios; a **Legenda** explica. O botão voltar do navegador desfaz o último filtro.
 
@@ -121,7 +124,7 @@ Veja quantos pontos e rotas estão no mapa e o que a equipe precisa resolver.
 
 ![Painel do administrador](manual/img/10-admin-painel.png)
 
-### Cadastrar, editar e inativar pontos de coleta
+### Cadastrar, editar, inativar e excluir pontos de coleta
 Mantenha os pontos do mapa público em dia.
 
 1. Em **Pontos de coleta**, busque pelo nome ou pela rua, ou filtre por tipo e situação.
@@ -131,7 +134,9 @@ Mantenha os pontos do mapa público em dia.
 5. Para cada tipo, escolha os dias e o horário. Use **Adicionar horário** se houver mais de um.
 6. Toque em **Cadastrar ponto** (ou **Salvar alterações**).
 
-Para tirar um ponto do mapa, toque em **Inativar** e confirme. Nada é apagado: ele aparece cinza no mapa e volta com **Reativar**.
+Para tirar um ponto do mapa por um tempo, toque em **Inativar** e confirme. Nada é apagado: ele aparece cinza no mapa e volta com **Reativar**.
+
+Ponto cadastrado por engano ou que deixou de existir: toque em **Excluir** e confirme em **Excluir ponto**. O ponto e os horários somem de vez; não dá para desfazer.
 
 ![Formulário de ponto](manual/img/11-admin-ponto.png)
 
@@ -141,7 +146,7 @@ Se der errado: a caixa no alto lista o que falta; toque em cada item para ir at�
 Mostre por onde e quando o caminhão passa.
 
 1. Em **Rotas**, toque em **Nova rota** ou em **Editar**.
-2. Toque no mapa na ordem em que o caminhão passa (pelo menos 2 pontos). Use **Desfazer último ponto** ou **Limpar trajeto** para corrigir.
+2. Toque no mapa na ordem em que o caminhão passa (pelo menos 2 pontos). Com **Seguir as ruas** marcado, cada toque liga o ponto anterior ao novo pelas ruas. Use **Desfazer último ponto** (tira o trecho inteiro) ou **Limpar trajeto** para corrigir.
 3. Dê um nome e escolha o tipo de coleta: a linha muda para a cor e o traço do tipo.
 4. Escolha os dias, o início e o fim e marque os bairros por onde a rota passa.
 5. Toque em **Cadastrar rota** (ou **Salvar alterações**).

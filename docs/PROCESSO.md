@@ -1,4 +1,4 @@
-# Diamantina Limpa · processo de desenvolvimento
+# Separa Aí (projeto Diamantina Limpa) · processo de desenvolvimento
 
 > Documento vivo: o Claude Code completa uma parte ao fechar cada fase (skill `documentacao`).
 > Meta: no máximo 12 páginas em PDF. Frases curtas, tabelas no lugar de parágrafos, sem código longo.
@@ -89,6 +89,8 @@ Lições:
 | View model (Presentation Model) | `frontend/src/paginas/publico/modelos.ts`, `paginas/cidadao/modelos.ts` | As telas recebem textos e links prontos de funções puras; o JSX só desenha e a lógica é testada sem navegador |
 | Estado na URL (máquina de estados pura) | `frontend/src/paginas/mapa/filtros.ts` | `lerFiltros` → transição (`selecionarPonto`, `alternarTipo`...) → `escreverFiltros`; o link é compartilhável e o voltar do navegador desfaz |
 | Reducer + validador puro | `frontend/src/paginas/admin/modelos.ts` (`redutorPonto`, `validarPonto`, `redutorRota`, `validarRota`) | Formulários de ponto e rota com grupos dinâmicos (horários por tipo, trajeto clicado) num `useReducer`; a validação devolve erros por campo e a lista do resumo na ordem da página, e os 422 do servidor entram na mesma estrutura |
+| Portal React em marcador Leaflet (Adapter) | `frontend/src/paginas/mapa/MapaLeaflet.tsx` (`MarcadorPortal`) | O pino continua um botão do design system (teclado, `aria-label`), mas quem posiciona e anima é o Leaflet: nada de redesenhar o React a cada movimento do mapa |
+| Proxy de serviço externo (Gateway) | `backend/.../geo/CaminhoPelasRuas.java`, `geo/BuscaDeEnderecos.java` | O navegador só fala com a nossa API; o servidor consulta o OSRM e o Nominatim com limite, cache e mensagens próprias |
 | Carga sob demanda (Lazy Loading / Proxy virtual) | `frontend/src/rotas.tsx`, `paginas/mapa/PaginaMapa.tsx`, `paginas/cidadao/MapaMiniSobDemanda.tsx` | O mapa, as telas do cidadão (formulários) e o Leaflet (156 KB) só baixam quando usados; se o mapa pequeno falhar, um aviso ocupa o lugar dele (Error Boundary) |
 
 ## 5. Refatorações
@@ -102,6 +104,10 @@ Lições:
 | 11 | `seguranca/`: `RespostasDeSeguranca.commence` escolhe só a mensagem e escreve uma vez; `LimitadorDeTentativas.registrar` com `Stream.concat`; variável local em `FiltroRenovacaoSessao` | Chamadas quase iguais e cópias de lista à mão | Menos linhas, a lista continua imutável |
 | 11 | `paginas/mapa/filtros.ts`: `pontoEscolhido`/`rotaEscolhida` (antes três `find` iguais), `lerFiltros` sem ternário triplo nem testes redundantes, `tituloLista` usa `rotasVisiveis` | Mesma busca e o mesmo critério de "visível" escritos em vários lugares | Uma fonte só para cada regra |
 | 11 | `paginas/mapa/`: `ConteudoPainel` com `LinhaEndereco`, `ListaPontos` e `ConteudoPerto` (`switch` por estado); `MapaLeaflet` com `posicao`, `modificadorRota` e `camadaPino`; `usePertoDeMim` sem condição redundante nem limpeza duplicada | Marcação repetida (endereço ×3, lista ×2) e ternários aninhados | Marcação, classes e textos iguais; 92 testes do frontend passando |
+
+| 15 | `MapaLeaflet`: pinos saíram da camada redesenhada a cada `move` e viraram marcadores do Leaflet com portal; blocos do OpenStreetMap sem o filtro CSS cinza; zoom inteiro e animado; enquadrar só quando o alvo muda | O mapa travava ao arrastar (pinos atrasados, um render React por quadro) e voltava ao enquadramento a cada render | 0 renders do React ao arrastar; blocos nítidos |
+| 15 | Revisão de responsividade com auditoria automática (22 telas × 10 tamanhos, de 320 a 1920 px, paisagem e zoom de 200%): faixa de tipos que rolava para o lado virou o botão "Tipos" com painel 2 × 2; grades sem item sobrando (último ímpar ocupa a linha, 3 cartões em 3 colunas, filtros e dias por container query); cartões de tipo com subgrid; cabeçalho alinhado à largura do conteúdo; controles sem quebrar palavra no meio | O visual "quebrava" em outros aparelhos: rolagem lateral, cartão sozinho na última linha, logo fora do alinhamento do texto e "Todo/s" no filtro | 0 rolagens horizontais e 0 textos estourando em todas as telas |
+| 15 | Layout do mapa: filtros e lista num cartão flutuante com uma rolagem só; mesma consulta de "painel ao lado" no CSS e no JS (`PAINEL_LATERAL`) | Em notebook (tela baixa ou escala de 125–150%) a lista ficava com 30 px ou sumia | Lista visível e rolável de 320 a 1920 px |
 
 ## 6. Segurança (OWASP Top 10)
 
@@ -122,6 +128,7 @@ Lições:
 | A02:2025 Configuração incorreta (produção) | Imagem com usuário sem privilégios e só o JRE; perfil prod sem Swagger; HSTS de 1 ano em HTTPS; banco sem porta publicada e site só em 127.0.0.1; fontes servidas como arquivo para a CSP continuar `font-src 'self'` | `Dockerfile`, `docker-compose.yml`, `seguranca/ConfiguracaoSeguranca.java`, `frontend/vite.config.ts` |
 | A02:2025 Configuração incorreta (Render) | Banco só na rede privada (`ipAllowList: []`); `JWT_SECRET` gerado pelo Render; senhas pedidas na criação (`sync: false`), nunca no `render.yaml`; `COOKIE_SECURE=true` | `render.yaml` |
 | A02:2025 Configuração incorreta (serviço externo, Fase 14) | A busca de endereços passa pelo servidor: a CSP continua `connect-src 'self'` e o IP de quem usa o site não vai para o Nominatim. Texto de 3 a 120 caracteres, 1 consulta por segundo, cache de 24 h, 20 buscas por minuto por IP (429) e 503 com mensagem simples se o serviço cair | `geo/BuscaDeEnderecos.java` |
+| A02:2025 Configuração incorreta (serviço externo, Fase 15) | "Traçar rota" passa pelo servidor (OSRM da FOSSGIS): `connect-src 'self'` continua; posição só quando você pede, com 5 casas, sem gravar nem ir ao log; cache de 10 min com 4 casas; 30 caminhos por minuto por IP (429); origem e destino a até 15 km do centro (422). | `geo/CaminhoPelasRuas.java`, `seguranca/ConfiguracaoSeguranca.java` |
 | A04:2025 Design inseguro (conteúdo falso, Fase 14) | O admin descarta reporte falso, golpe ou fake news com motivo obrigatório; a foto é apagada do disco depois do commit e o reporte sai da lista principal | `reporte/Reporte.java`, `reporte/ReporteService.java`, `V4__reporte_descartado.sql` |
 | A07:2025 Falhas de autenticação (achado na Fase 13, auditoria de padrões inseguros) | `.env.example` da `main` vinha com a senha do banco `troque-esta-senha` (agora vazia: o compose não sobe sem ela) e `DEMO_SENHA` não tinha regra, então as contas de demonstração do site público podiam ter senha trivial (agora a mesma regra do cadastro; fora dela o seed não cria as contas) | `.env.producao.example`, `seed/SeedDemo.java` |
 | A07:2025 Falhas de autenticação (achado na Fase 11, auditoria de padrões inseguros) | O perfil prod usava `forward-headers-strategy: framework`, que toma o 1º IP do `X-Forwarded-For` (escolhido pelo cliente): trocando o cabeçalho a cada tentativa, o limite de login e cadastro nunca disparava. Agora é `native` (RemoteIpValve: só confia em proxy interno e lê da direita), com teste em Tomcat real; `ADMIN_SENHA` passou a seguir a regra de senha do cadastro | `application.yml`, `config/PropriedadesDl.java`, `seguranca/IpAtrasDoProxyHttpRealTests.java` |
@@ -258,6 +265,13 @@ Auditoria da Fase 11 com Playwright: 23 telas (públicas, cidadão e admin) em 8
 - Claude Code: Plan Mode com Opus; perguntas ao usuário sobre busca, descarte e bairros; testes de ponta a ponta com o Playwright.
 - Correção depois da publicação: no Render as rotas saíam no azul padrão do Leaflet. O `react-leaflet` aplica `pathOptions` com `setStyle`, que ignora `className`; no desenvolvimento o modo estrito do React montava o mapa duas vezes e escondia o defeito. Classe e `interactive` agora vão como props da `Polyline`, conferidas com o build de produção (`vite preview`).
 - Pedido depois da publicação: bairro "Outro" (com nome opcional) no cadastro de ponto; saiu o texto "perto de <bairro>", que comparava com só 10 pontos fixos e errava muito. Reportes mostram o link "Abrir o local no OpenStreetMap".
+
+### Fase 15 — Mapa inteligente (02/12)
+- Entregue: distância de você até cada ponto (posição acompanhada desde que o mapa abre); "Traçar rota" a pé ou de carro desenhada no mapa; rotas de coleta pelas ruas e pontos em ruas reais (V5); "Seguir as ruas" no editor de rotas; mapa mais rápido; lista corrigida em notebook; visual novo em teste (`estilos/tema.css`).
+- Decisões: roteamento pelo backend (OSRM da FOSSGIS, o mesmo do "Como chegar"), sem chave; blocos do OpenStreetMap sem o filtro cinza (o CARTO Voyager, escolhido antes, passou a exigir chave de API); o tema novo num arquivo só, por cima do protótipo, para comparar e desfazer com uma linha.
+- Problemas e soluções: as rotas da V3 eram linhas retas entre vértices inventados, e o Mercado Velho estava 500 m fora do lugar. O script local consultou o Nominatim e o OSRM e simplificou os trajetos (cerca de 4 m). No notebook, os filtros sem rolagem ocupavam a coluna inteira e a lista ficava sem altura.
+- Claude Code: Plan Mode com Opus; 4 perguntas ao usuário (serviço de rotas, mapa base, origem da distância, alcance do visual).
+- Pedidos no fim da fase: nome novo **Separa Aí** (logo com o diamante nas 4 cores dos tipos, texto da Jost em contornos); excluir ponto de vez (`DELETE /api/admin/pontos/{id}`, com confirmação; RN07 atualizada); fotos reais nos reportes de demonstração por `scripts/fotos-demo.mjs` (Wikimedia Commons, só CC0/domínio público/CC BY, licença conferida pela API, créditos em `seed/fotos/CREDITOS.md`).
 
 ## 10. Limitações e próximos passos
 
