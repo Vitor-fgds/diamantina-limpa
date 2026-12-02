@@ -29,12 +29,14 @@ export default function FiltroTipos({ tipos, erro, onAlternar }: Props) {
 
   const resumo = tipos.length === ORDEM_TIPOS.length ? 'todos' : tipos.length === 0 ? 'nenhum' : tipos.map((t) => NOME_TIPO[t]).join(', ');
   return (
-    <div className="filtro-tipos" ref={caixa}>
+    <div className="filtro-tipos" ref={caixa} data-qtd={tipos.length}>
       <button ref={botao} type="button" className={`filtro-tipos__botao${erro ? ' filtro-tipos__botao--erro' : ''}`}
-        aria-expanded={aberto} aria-controls={id} onClick={() => setAberto((x) => !x)}>
-        <span className="filtro-tipos__rotulo">Tipos<span className="so-leitor">: {resumo}</span></span>
+        aria-label={`Tipos: ${resumo}`} aria-expanded={aberto} aria-controls={id} onClick={() => setAberto((x) => !x)}>
+        <span className="filtro-tipos__rotulo" aria-hidden="true">Tipos</span>
         <span className="filtro-tipos__marcados" aria-hidden="true">
-          {tipos.map((t) => <span key={t} className={`filtro-tipos__ponto tipo-${t}`}><Icone nome={t} tamanho={20} /></span>)}
+          {tipos.length
+            ? tipos.map((t) => <span key={t} className={`filtro-tipos__ponto tipo-${t}`}><Icone nome={t} tamanho={16} /></span>)
+            : <span className="filtro-tipos__nenhum">Nenhum</span>}
         </span>
         <Icone nome="chevron" tamanho={20} className={aberto ? 'filtro-tipos__seta--aberta' : undefined} />
       </button>
