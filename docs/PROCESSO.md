@@ -272,6 +272,7 @@ Auditoria da Fase 11 com Playwright: 23 telas (públicas, cidadão e admin) em 8
 - Problemas e soluções: as rotas da V3 eram linhas retas entre vértices inventados, e o Mercado Velho estava 500 m fora do lugar. O script local consultou o Nominatim e o OSRM e simplificou os trajetos (cerca de 4 m). No notebook, os filtros sem rolagem ocupavam a coluna inteira e a lista ficava sem altura.
 - Claude Code: Plan Mode com Opus; 4 perguntas ao usuário (serviço de rotas, mapa base, origem da distância, alcance do visual).
 - Pedidos no fim da fase: nome novo **Separa Aí** (logo com o diamante nas 4 cores dos tipos, texto da Jost em contornos); excluir ponto de vez (`DELETE /api/admin/pontos/{id}`, com confirmação; RN07 atualizada); fotos reais nos reportes de demonstração por `scripts/fotos-demo.mjs` (Wikimedia Commons, só CC0/domínio público/CC BY, licença conferida pela API, créditos em `seed/fotos/CREDITOS.md`).
+- Correção depois da publicação: num clone sem `main` local, `scripts/publicar.sh` recriava a `main` do zero (`--orphan`), sem o histórico do GitHub, e o push era recusado. Agora busca a `origin/main` e parte dela, avança a local atrasada e para com explicação se as duas divergirem; testado em repositórios descartáveis (o script antigo falhava no mesmo cenário).
 
 ## 10. Limitações e próximos passos
 
