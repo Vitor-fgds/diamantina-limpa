@@ -51,6 +51,7 @@ public class ConfiguracaoSeguranca {
             pathPattern(HttpMethod.GET, "/api/rotas/**"),
             pathPattern(HttpMethod.GET, "/api/itens/**"),
             pathPattern(HttpMethod.GET, "/api/enderecos"),
+            pathPattern(HttpMethod.GET, "/api/caminho"),
             pathPattern(HttpMethod.GET, "/api/auth/csrf"),
             pathPattern(HttpMethod.POST, "/api/auth/login"),
             pathPattern(HttpMethod.POST, "/api/auth/cadastro"),

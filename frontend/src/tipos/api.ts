@@ -113,3 +113,14 @@ export interface Endereco {
   lat: number;
   lng: number;
 }
+
+/** GET /api/caminho?de=&para=&modo= — caminho pelas ruas até um ponto (o servidor consulta o OSRM). */
+export type ModoCaminho = 'pe' | 'carro';
+export interface Caminho {
+  /** Distância pelas ruas, em metros. */
+  metros: number;
+  /** Tempo estimado, em segundos. */
+  segundos: number;
+  /** [lat, lng] do começo ao fim. */
+  trajeto: Array<[number, number]>;
+}
