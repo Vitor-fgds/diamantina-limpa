@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ponto } from '../../tipos/api';
 import {
   contadoresPainel, erroDeFaixa, escreverFiltrosPontos, filtrarPontos, formularioPonto, formularioRota,
-  lerFiltrosPontos, lerFiltrosReportes, paraPontoRequest, redutorPonto, redutorRota, semPrefixo, textoTrajeto, validarPonto, validarRota,
+  lerFiltrosPontos, lerFiltrosReportes, paraPontoRequest, redutorPonto, redutorRota, marcosTrajeto, semPrefixo, textoTrajeto, validarPonto, validarRota,
   type AcaoPonto, type AcaoRota,
 } from './modelos';
 
@@ -87,6 +87,22 @@ describe('formulário de rota', () => {
     const v = validarRota(um);
     expect(v.campos.trajeto).toBe('falta pelo menos mais 1 ponto para formar o trajeto.');
     expect(v.campos.horas).toBe('o fim precisa ser depois do início.');
+  });
+
+  it('trecho pelas ruas: não repete o ponto de partida, desfazer tira o trecho inteiro e os marcos numeram os toques', () => {
+    const rf = aplicarRota(
+      { t: 'somar', lat: -18.24398, lng: -43.59666 },
+      { t: 'trecho', pontos: [[-18.24398, -43.59666], [-18.244, -43.597], [-18.24657, -43.6013]] },
+      { t: 'somar', lat: -18.25, lng: -43.6 },
+    );
+    expect(rf.trajeto).toEqual([[-18.24398, -43.59666], [-18.244, -43.597], [-18.24657, -43.6013], [-18.25, -43.6]]);
+    expect(marcosTrajeto(rf)).toEqual([0, 2, 3]);
+    const sem = redutorRota(redutorRota(rf, { t: 'desfazer' }), { t: 'desfazer' });
+    expect(sem.trajeto).toEqual([[-18.24398, -43.59666]]);
+    // Rota salva (sem trechos): o começo e o fim viram marcos; desfazer tira um vértice.
+    const salva = { ...formularioRota(null), trajeto: [[1, 1], [2, 2], [3, 3]] as Array<[number, number]> };
+    expect(marcosTrajeto(salva)).toEqual([0, 2]);
+    expect(redutorRota(salva, { t: 'desfazer' }).trajeto).toHaveLength(2);
   });
 
   it('desfazer, limpar e marcar bairros à mão', () => {

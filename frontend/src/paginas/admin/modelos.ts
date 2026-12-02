@@ -206,6 +206,8 @@ export interface FormRota {
   fim: string;
   bairros: string[];
   trajeto: Array<[number, number]>;
+  /** Quantos vértices cada toque acrescentou (1 em linha reta, vários pelas ruas): o "desfazer" tira o trecho inteiro. */
+  trechos: number[];
   servidor: Record<string, string>;
 }
 
@@ -213,7 +215,7 @@ export function formularioRota(r?: Rota | null): FormRota {
   return {
     id: r?.id ?? null, nome: r?.nome ?? '', tipo: r?.tipo ?? '', dias: r ? [...r.dias] : [],
     inicio: r?.inicio ?? '08:00', fim: r?.fim ?? '12:00', bairros: r ? [...r.bairros] : [],
-    trajeto: r ? r.trajeto.map(([la, ln]) => [la, ln] as [number, number]) : [], servidor: {},
+    trajeto: r ? r.trajeto.map(([la, ln]) => [la, ln] as [number, number]) : [], trechos: [], servidor: {},
   };
 }
 
@@ -222,6 +224,8 @@ export type AcaoRota =
   | { t: 'tipo'; valor: TipoColeta | '' }
   | { t: 'dias'; valor: CodigoDia[] }
   | { t: 'somar'; lat: number; lng: number }
+  /** Trecho pelas ruas do último ponto até o toque (o primeiro vértice é o último ponto e não se repete). */
+  | { t: 'trecho'; pontos: ReadonlyArray<[number, number]> }
   | { t: 'desfazer' }
   | { t: 'limpar' }
   | { t: 'bairro'; nome: string; marcado: boolean }
@@ -235,9 +239,17 @@ export function redutorRota(rf: FormRota, a: AcaoRota): FormRota {
     case 'campo': return { ...s, [a.campo]: a.valor };
     case 'tipo': return { ...s, tipo: a.valor };
     case 'dias': return { ...s, dias: ordenarDias(a.valor) };
-    case 'somar': return { ...s, trajeto: [...s.trajeto, [r5(a.lat), r5(a.lng)]] };
-    case 'desfazer': return { ...s, trajeto: s.trajeto.slice(0, -1) };
-    case 'limpar': return { ...s, trajeto: [] };
+    case 'somar': return { ...s, trajeto: [...s.trajeto, [r5(a.lat), r5(a.lng)]], trechos: [...s.trechos, 1] };
+    case 'trecho': {
+      const novos = (s.trajeto.length ? a.pontos.slice(1) : a.pontos).map(([la, ln]): [number, number] => [r5(la), r5(ln)]);
+      return novos.length ? { ...s, trajeto: [...s.trajeto, ...novos], trechos: [...s.trechos, novos.length] } : s;
+    }
+    case 'desfazer': {
+      // Rota que veio do servidor não tem trechos: desfaz um vértice por vez.
+      const k = s.trechos.length ? s.trechos[s.trechos.length - 1] : 1;
+      return { ...s, trajeto: s.trajeto.slice(0, -k), trechos: s.trechos.slice(0, -1) };
+    }
+    case 'limpar': return { ...s, trajeto: [], trechos: [] };
     case 'bairro': {
       const outros = s.bairros.filter((b) => b !== a.nome);
       return { ...s, bairros: todos.filter((b) => (b === a.nome ? a.marcado : outros.includes(b))) };
@@ -285,6 +297,18 @@ export function paraRotaRequest(rf: FormRota): RotaRequest {
     nome: rf.nome.trim(), tipo: rf.tipo as TipoColeta, dias: ordenarDias(rf.dias), inicio: rf.inicio, fim: rf.fim,
     bairros: [...rf.bairros], trajeto: rf.trajeto.map(([la, ln]) => [la, ln]),
   };
+}
+
+/** Índices dos pontos escolhidos (os toques), para numerar no mapa: o começo, o fim do trajeto que veio salvo e o fim de cada trecho. */
+export function marcosTrajeto(rf: Pick<FormRota, 'trajeto' | 'trechos'>): number[] {
+  const n = rf.trajeto.length;
+  if (!n) return [];
+  const base = n - rf.trechos.reduce((a, b) => a + b, 0);
+  const marcos = new Set<number>([0]);
+  if (base > 0) marcos.add(base - 1);
+  let fim = base - 1;
+  for (const k of rf.trechos) { fim += k; marcos.add(fim); }
+  return [...marcos].sort((a, b) => a - b);
 }
 
 export function textoTrajeto(n: number, tipo: TipoColeta | ''): string {
