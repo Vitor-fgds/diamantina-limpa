@@ -58,6 +58,14 @@ e `.map(...)` continua `.map`. `vis.*` são dados que você calcula a partir da 
 | `#/tipos` (link do rodapé) | `/#tipos` (âncora da seção do Início) | público |
 | `#/design-system` | não entra no app | – |
 
+## Visual em teste (Fase 15)
+
+`src/estilos/tema.css` vem por último e muda o visual do protótipo: primária verde-petróleo, cantos de 6/10/16 px
+(`--raio-1..3`, `--raio-pilula`), sombras `--sombra-1..3`, bordas de 1 px, pinos em gota, cabeçalho translúcido e
+`--cor-voce` (roxo) para "você" e o caminho traçado. As cores e os traços dos tipos **não** mudam. Enquanto o tema
+estiver ativo, as regras 3 (sombra/canto) e de borda abaixo valem com esses tokens. Para voltar ao protótipo, tire o
+`@import './tema.css'` de `estilos/index.css`.
+
 ## Regras visuais (resumo de `docs/design-system/README.md`)
 
 1. Nunca escreva cor, tamanho de fonte ou espaçamento como número: `var(--cor-texto)`, `var(--espaco-3)`,
