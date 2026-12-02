@@ -22,10 +22,26 @@ for linha in "${linhas[@]}"; do
   git cat-file -e "dev:$de" 2>/dev/null || erro "'$de' (em $lista) não existe na dev"
 done
 
+# Parte sempre da versão mais nova do alvo. Sem isso, num clone sem a branch local a main era recriada do zero
+# (--orphan), sem o histórico do GitHub, e o push era recusado (aconteceu na Fase 15).
+remoto=""
+if git remote get-url origin >/dev/null 2>&1; then
+  git fetch -q origin "$alvo" 2>/dev/null || true
+  git show-ref --verify --quiet "refs/remotes/origin/$alvo" && remoto="origin/$alvo"
+fi
+
 if git show-ref --verify --quiet "refs/heads/$alvo"; then
+  if [[ -n "$remoto" ]] && ! git merge-base --is-ancestor "$remoto" "$alvo"; then
+    # A local ficou para trás: avança até a do GitHub. Se as duas divergiram, para e explica (nada foi mexido).
+    git merge-base --is-ancestor "$alvo" "$remoto" \
+      || erro "a $alvo local e a $remoto divergiram. Se a local não tem nada a guardar: git branch -f $alvo $remoto"
+    git branch -q -f "$alvo" "$remoto"
+  fi
   git switch -q "$alvo"
+elif [[ -n "$remoto" ]]; then
+  git switch -q -c "$alvo" --track "$remoto"
 else
-  git switch -q --orphan "$alvo"
+  git switch -q --orphan "$alvo"   # primeira publicação: a main ainda não existe em lugar nenhum
 fi
 trap 'git switch -q -f dev' EXIT
 
