@@ -72,10 +72,10 @@ class SeedEBootstrapTests {
 
         try (var arquivos = Files.list(uploads.resolve("reportes"))) {
             var nomes = arquivos.map(p -> p.getFileName().toString()).toList();
-            assertThat(nomes).hasSize(4).allMatch(n -> n.matches("[0-9a-f-]{36}\\.jpg"));
+            assertThat(nomes).hasSize(5).allMatch(n -> n.matches("[0-9a-f-]{36}\\.jpg"));
         }
         var comFoto = jdbc.queryForList("select foto_arquivo from reporte where foto_arquivo is not null", String.class);
-        assertThat(comFoto).hasSize(4).noneMatch(n -> n.startsWith("exemplo"));
+        assertThat(comFoto).hasSize(5).noneMatch(n -> n.startsWith("exemplo"));
 
         assertThat(reportes.proximoNumero()).isGreaterThan(9);
     }
@@ -94,7 +94,7 @@ class SeedEBootstrapTests {
         assertThat(seed.carregar()).isFalse();
 
         var comFoto = jdbc.queryForList("select foto_arquivo from reporte where foto_arquivo is not null", String.class);
-        assertThat(comFoto).hasSize(4).allMatch(n -> Files.isRegularFile(pasta.resolve(n)));
+        assertThat(comFoto).hasSize(5).allMatch(n -> Files.isRegularFile(pasta.resolve(n)));
         assertThat(seed.restaurarFotos()).isZero();
     }
 
