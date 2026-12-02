@@ -6,7 +6,8 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { MapContainer, TileLayer } from 'react-leaflet';
+import { MapContainer } from 'react-leaflet';
+import { BlocosMapa, CreditoMapa, OPCOES_MAPA } from '../mapa/BaseMapa';
 import { Botao, Icone, PinReporte, type NomeIcone } from '../../design-system';
 import type { Coordenada } from '../../utils/geo';
 
@@ -97,24 +98,14 @@ export default function MapaMini({ modo, posicao, zoom, onMover, rotuloPin, cent
         className="mapa-leaflet"
         center={[lat, lng]}
         zoom={zoom}
-        minZoom={12}
-        maxZoom={19}
-        zoomControl={false}
-        attributionControl={false}
+        {...OPCOES_MAPA}
         scrollWheelZoom={false}
-        zoomSnap={0.25}
-        zoomDelta={0.5}
         dragging={editar}
         touchZoom={editar}
         doubleClickZoom={editar}
         keyboard={false}
       >
-        <TileLayer
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          maxZoom={19}
-          className="mapa-tiles"
-          eventHandlers={{ tileerror: (e) => { (e as L.TileErrorEvent).tile.style.visibility = 'hidden'; } }}
-        />
+        <BlocosMapa />
       </MapContainer>
       <div className="mapa-camada">
         {ponto ? (
@@ -141,13 +132,11 @@ export default function MapaMini({ modo, posicao, zoom, onMover, rotuloPin, cent
       </div>
       {mapa ? (
         <div className="mapa-controles">
-          <Botao variante="icone" icone="mais" aria-label="Aproximar o mapa" onClick={() => mapa.zoomIn(1, { animate: false })} />
-          <Botao variante="icone" icone="menos" aria-label="Afastar o mapa" onClick={() => mapa.zoomOut(1, { animate: false })} />
+          <Botao variante="icone" icone="mais" aria-label="Aproximar o mapa" onClick={() => mapa.zoomIn(1)} />
+          <Botao variante="icone" icone="menos" aria-label="Afastar o mapa" onClick={() => mapa.zoomOut(1)} />
         </div>
       ) : null}
-      <p className="mapa-mini__credito">
-        © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores do OpenStreetMap<span className="so-leitor"> (abre em outra aba)</span></a>
-      </p>
+      <CreditoMapa className="mapa-mini__credito" />
     </>
   );
 }

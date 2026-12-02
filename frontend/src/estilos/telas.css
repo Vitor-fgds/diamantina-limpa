@@ -16,14 +16,23 @@
 
 .grade-tipos { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: var(--espaco-3); }
 @media (min-width: 600px) { .grade-tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-4); } }
-@media (min-width: 1024px) { .grade-tipos--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .grade-tipos--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 3 cartões nunca ficam 2 + 1: a partir de 600 px já são 3 colunas. */
+@media (min-width: 600px) { .grade-tipos--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espaco-3); } }
+@media (min-width: 1024px) { .grade-tipos--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .grade-tipos--3 { gap: var(--espaco-4); } }
+/* Mesma linha, mesma altura: ícone, nome, resumo, pontos, caminhão e "Ver o que vai" alinhados entre os cartões vizinhos. */
+@supports (grid-template-rows: subgrid) {
+  .grade-tipos > .cartao-tipo { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: var(--espaco-3); align-content: start; }
+  .grade-tipos > .cartao-tipo:has(.cartao-tipo__seta) { grid-row: span 6; }
+  .grade-tipos > .cartao-tipo .cartao-tipo__seta { align-self: end; }
+}
 .quadro-tipo { display: grid; place-items: center; width: 56px; height: 56px; background: var(--tipo-cor); color: var(--tipo-icone); border-radius: var(--raio-1); }
 .cartao-tipo .cartao__titulo { font: var(--texto-titulo); }
 .cartao-tipo .apoio { color: var(--cor-texto); }
 .cartao-tipo__seta { display: inline-flex; align-items: center; gap: var(--espaco-2); margin-top: auto; font: var(--texto-apoio-forte); }
 
 .passos { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: var(--espaco-4); margin: 0; padding: 0; list-style: none; }
-@media (min-width: 1024px) { .passos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espaco-5); } }
+@media (min-width: 768px) { .passos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espaco-4); } }
+@media (min-width: 1024px) { .passos { gap: var(--espaco-5); } }
 .passo { display: flex; flex-direction: column; gap: var(--espaco-2); padding-top: var(--espaco-3); border-top: var(--borda-3) solid var(--cor-texto); }
 .passo__numero { font: 500 40px/46px var(--fonte-titulo); }
 
@@ -83,31 +92,73 @@
 .nao-achou .vazio { align-items: flex-start; text-align: left; }
 .nao-achou .vazio__texto { max-width: var(--largura-texto); }
 
-/* ===== Tela: mapa ===== */
-.mapa-palco { position: relative; display: flex; flex-direction: column; height: calc(100vh - 64px); min-height: 560px; overflow: hidden; background: var(--cor-superficie); }
-@media (min-width: 760px) { .mapa-palco { height: calc(100vh - 72px); } }
+/* ===== Tela: mapa =====
+   Celular: filtros em cima, mapa embaixo e o painel inferior por cima do mapa.
+   Painel ao lado (computador, ou tela larga e baixa: notebook com escala/zoom, celular deitado): o mapa ocupa o palco
+   inteiro e filtros + lista ficam num cartão flutuante à esquerda que ROLA INTEIRO (a lista nunca fica sem espaço).
+   A consulta do "painel ao lado" é a mesma de PAINEL_LATERAL (hooks/useMediaQuery.ts). */
+:root { --altura-cabecalho: 64px; }
+@media (min-width: 1200px) { :root { --altura-cabecalho: 72px; } }
+.mapa-palco { position: relative; display: flex; flex-direction: column; height: calc(100vh - var(--altura-cabecalho)); height: calc(100dvh - var(--altura-cabecalho)); min-height: 420px; overflow: hidden; background: var(--cor-superficie); }
+.mapa-lateral { display: contents; }
 .mapa-filtros { position: relative; z-index: 20; display: flex; flex-direction: column; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3) var(--espaco-3); background: var(--cor-superficie); border-bottom: var(--borda-1) solid var(--cor-linha); }
 .mapa-filtros__linha { display: flex; flex-wrap: wrap; gap: var(--espaco-2); align-items: center; justify-content: space-between; }
 .mapa-filtros__titulo { margin: 0; font: var(--texto-titulo); }
-.faixa-chips { display: flex; gap: var(--espaco-2); overflow-x: auto; margin: 0 calc(-1 * var(--espaco-3)); padding: 4px var(--espaco-3) 6px; }
-.faixa-chips > * { flex-shrink: 0; }
-.mapa-area { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: var(--cor-linha); touch-action: none; cursor: grab; user-select: none; }
-.mapa-area:active { cursor: grabbing; }
+.faixa-chips { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+/* Tipos no celular: botão que abre os 4 tipos em grade 2 × 2 (nada de rolar para o lado). */
+.filtro-tipos { position: static; }
+.filtro-tipos__botao { display: flex; align-items: center; gap: var(--espaco-2); width: 100%; min-height: var(--alvo-minimo); padding: 0 12px;
+  font: var(--texto-apoio-forte); color: var(--cor-texto); background: var(--cor-superficie); border: var(--borda-1) solid var(--cor-borda-campo);
+  border-radius: var(--raio-2); cursor: pointer; }
+.filtro-tipos__botao--erro { border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); }
+.filtro-tipos__marcados { display: flex; flex: 1 1 auto; justify-content: flex-end; gap: 4px; min-width: 0; }
+.filtro-tipos__ponto { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--raio-circulo); background: var(--tipo-cor); color: var(--tipo-icone); }
+.filtro-tipos__seta--aberta { transform: rotate(180deg); }
+.filtro-tipos__painel { position: absolute; z-index: 40; top: calc(100% + var(--espaco-1)); left: var(--espaco-3); right: var(--espaco-3); display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: var(--espaco-2); max-width: 560px; margin-inline: auto; padding: var(--espaco-3); background: var(--cor-superficie);
+  border: var(--borda-1) solid var(--cor-linha); border-radius: var(--raio-3); box-shadow: var(--sombra-3); }
+.filtro-tipos__painel .chip { justify-content: flex-start; gap: 6px; min-width: 0; padding: 0 8px; }
+.filtro-tipos__painel .chip__marca { margin-left: auto; }
+.mapa-area { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: var(--cor-linha); touch-action: none; user-select: none; }
 .painel-slot { position: static; }
 .mapa-filtros .so-computador { display: none; }
-@media (min-width: 1024px) {
-  .mapa-palco { display: grid; grid-template-columns: 420px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .mapa-filtros { grid-column: 1; grid-row: 1; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-4) var(--espaco-3); border-right: var(--borda-1) solid var(--cor-linha); }
+@media (min-width: 1024px), (min-width: 700px) and (max-height: 560px) {
+  .mapa-palco { display: block; }
+  .mapa-area { position: absolute; inset: 0; }
+  .mapa-lateral { position: absolute; z-index: 20; top: var(--espaco-3); bottom: var(--espaco-3); left: var(--espaco-3);
+    display: flex; flex-direction: column; width: min(420px, calc(100% - 140px)); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--cor-superficie); border: var(--borda-1) solid var(--cor-linha); border-radius: var(--raio-3); box-shadow: var(--sombra-3); }
+  .mapa-filtros { gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-4) var(--espaco-3); border-bottom: var(--borda-1) solid var(--cor-linha); }
   .mapa-filtros .so-computador { display: block; }
-  .faixa-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
-  .painel-slot { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-height: 0; }
-  .painel-slot > * { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-  .painel-slot .painel-mapa { flex: 1 1 auto; height: auto; min-height: 0; }
-  .mapa-area { grid-column: 2; grid-row: 1 / span 2; }
+  .painel-slot { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .painel-slot > * { display: flex; flex-direction: column; flex: 1 0 auto; }
+  /* Uma rolagem só (a do cartão): o corpo do painel cresce e a cabeça do painel gruda no topo. */
+  .painel-slot .painel-mapa { position: static; height: auto; border: 0; background: transparent; }
+  .painel-slot .painel-mapa__corpo { overflow: visible; flex: 1 0 auto; }
+  .painel-slot .painel-mapa__cabeca { position: sticky; top: 0; z-index: 2; background: var(--cor-superficie); }
 }
-.so-leitor-celular { }
-@media (max-width: 1023.98px) {
-  .so-leitor-celular { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Telas baixas com o painel ao lado: filtros mais enxutos para a lista aparecer logo. */
+@media (min-width: 700px) and (max-height: 760px) {
+  .mapa-filtros .so-computador { display: none; }
+  .mapa-filtros { gap: var(--espaco-2); padding: var(--espaco-3); }
+  .mapa-lateral { top: var(--espaco-2); bottom: var(--espaco-2); left: var(--espaco-2); }
+}
+/* Celular (painel embaixo): filtros em 2 linhas para sobrar mapa.
+   1ª: busca + "Perto de mim" (só o ícone; o nome continua para o leitor de tela).
+   2ª: Pontos/Rotas e, ao lado, os tipos numa faixa que rola para o lado. */
+@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 560px))) {
+  .mapa-filtros { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "busca busca perto" "modo tipos tipos";
+    align-items: center; column-gap: var(--espaco-2); row-gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); }
+  .mapa-filtros__linha { display: contents; }
+  .mapa-filtros .alternancia-grupo { grid-area: modo; }
+  .mapa-filtros .alternancia__opcao { min-height: var(--alvo-minimo); padding: 0 12px; }
+  .mapa-filtros .alternancia__opcao > .icone { display: none; }
+  .mapa-filtros__perto { grid-area: perto; align-self: end; }
+  .mapa-filtros .busca-endereco { grid-area: busca; }
+  .mapa-filtros__tipos { grid-area: tipos; min-width: 0; }
+  .mapa-filtros__erro { grid-column: 1 / -1; }
+  /* Botões só com ícone: o texto some da tela (font-size 0), mas segue sendo o nome acessível. */
+  .mapa-filtros .mapa-filtros__perto, .mapa-filtros .busca-endereco__linha > .botao { width: var(--alvo-toque); padding: 0; gap: 0; font-size: 0; }
 }
 
 /* SVG de reserva: quadras cinza claro, ruas brancas, praças em Pedra, rio neutro */
@@ -139,14 +190,26 @@
 .mapa-camada > * { pointer-events: auto; }
 .mapa-bairro { position: absolute; transform: translate(-50%, -50%); font: var(--texto-rotulo); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cor-texto); white-space: nowrap; pointer-events: none; }
 .pino { position: absolute; transform: translate(-50%, -100%); }
-.voce { position: absolute; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: var(--raio-circulo); background: var(--cor-texto); outline: 3px solid var(--cor-superficie); pointer-events: none; }
+.voce { position: absolute; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: var(--raio-circulo); background: var(--cor-voce); outline: 3px solid var(--cor-superficie); box-shadow: 0 0 0 6px var(--cor-voce-halo), var(--sombra-1); pointer-events: none; }
+/* Pinos do mapa público: marcadores do Leaflet (zero de tamanho) com o botão por cima, clicável. */
+.pino-ancora { overflow: visible; }
+.pino-ancora .pino { pointer-events: auto; }
+.voce-precisao { fill: var(--cor-voce); fill-opacity: 0.1; stroke: var(--cor-voce); stroke-opacity: 0.35; stroke-width: 1px; }
+/* Caminho traçado até o ponto: azul com halo branco (não é cor de tipo de coleta). */
+.caminho { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.caminho-casca { stroke: var(--cor-superficie); stroke-width: 11px; }
+.caminho-linha { stroke: var(--cor-voce); stroke-width: 6px; }
 .rota-inicio { position: absolute; display: flex; align-items: center; gap: var(--espaco-2); transform: translate(-20px, -50%); padding: 0 var(--espaco-2) 0 0; background: var(--cor-superficie); border: var(--borda-2) solid var(--cor-texto); font: var(--texto-apoio-forte); pointer-events: none; }
 .rota-inicio__icone { display: grid; place-items: center; width: 36px; height: 36px; background: var(--cor-primaria); color: var(--cor-sobre-primaria); }
 .mapa-controles { position: absolute; z-index: 5; left: var(--espaco-3); top: var(--espaco-3); display: flex; flex-direction: column; gap: var(--espaco-2); }
 .mapa-legenda { position: absolute; z-index: 6; right: var(--espaco-3); top: var(--espaco-3); max-width: calc(100% - 96px); }
 .mapa-legenda .legenda { min-width: 0; }
-.mapa-nota { position: absolute; z-index: 4; right: 0; bottom: 0; margin: 0; padding: 2px var(--espaco-2); background: var(--cor-superficie); font: var(--texto-apoio); color: var(--cor-texto-suave); }
-@media (max-width: 1023.98px) { .mapa-nota { display: none; } }
+.mapa-nota { position: absolute; z-index: 4; right: 0; bottom: 0; margin: 0; padding: 2px var(--espaco-2); background: var(--cor-superficie); font: 400 13px/18px var(--fonte-texto); color: var(--cor-texto-suave); }
+@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 560px))) { .mapa-nota { display: none; } }
+/* Painel ao lado: controles no canto de baixo à direita, legenda em cima à direita (longe do cartão). */
+@media (min-width: 1024px), (min-width: 700px) and (max-height: 560px) {
+  .mapa-area--tiles .mapa-controles { left: auto; top: auto; right: var(--espaco-3); bottom: 40px; }
+}
 .mapa-estado { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: var(--espaco-4); background: var(--cor-linha); }
 .mapa-estado__caixa { display: flex; flex-direction: column; gap: var(--espaco-3); width: 100%; max-width: 480px; }
 .mapa-estado .esqueleto { width: 100%; height: 200px; }
@@ -177,9 +240,8 @@
 /* ===== Tela: mapa · Leaflet 1.9 (o mapa em si; pinos e rótulos do guia ficam por cima) ===== */
 .mapa-leaflet { position: absolute; inset: 0; z-index: 0; background: var(--cor-linha); font: inherit; }
 .mapa-leaflet.leaflet-container { font: inherit; }
-.mapa-tiles { filter: grayscale(1) contrast(0.9) brightness(1.06); }
 .mapa-credito a { color: inherit; text-decoration: underline; }
-@media (max-width: 1023.98px) {
+@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 560px))) {
   .mapa-credito { display: block; top: 0; bottom: auto; }
   .mapa-area--tiles .mapa-controles, .mapa-area--tiles .mapa-legenda { top: 32px; }
 }
@@ -196,10 +258,9 @@
 }
 @media (min-width: 600px) and (max-width: 1023.98px) {
   .acoes > .botao { flex: 0 1 auto; }
-  .destaque__grade { max-width: 760px; }
+  .destaque__texto { max-width: 680px; }
 }
 @media (min-width: 1600px) {
-  .mapa-palco { min-height: 720px; }
 }
 
 /* ===== Responsivo: telas muito pequenas (até 359 px) ===== */
@@ -374,3 +435,54 @@
 @media (max-width: 1023px) {
   .mapa-filtros .busca-endereco .campo__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* ===== Fase 15: simetria e alinhamento em qualquer largura =====
+   Regra: grades com colunas iguais e nenhum item "sobrando" sozinho na última linha.
+   Quando a quantidade é ímpar numa grade de 2, o último ocupa a linha inteira. */
+@media (min-width: 760px) {
+  .cuidados > li:last-child:nth-child(odd), .preparo > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.mais-buscados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mais-buscados .botao { width: 100%; }
+@media (min-width: 600px) { .mais-buscados { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.nao-achou .acoes { display: grid; grid-template-columns: minmax(0, 1fr); }
+.nao-achou .acoes > .botao { width: 100%; }
+@media (min-width: 768px) { .nao-achou .acoes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Formulários: as grades olham a largura do próprio bloco (o menu do admin ou a coluna mudam o espaço). */
+.opcoes-cartao, .dias-semana, .admin-tipos, .admin-form .bloco-passo { container-type: inline-size; }
+.opcoes-cartao__grade { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 440px) {
+  .opcoes-cartao__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opcoes-cartao__grade > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.dias-semana__chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dias-semana__chips > * { width: 100%; min-width: 0; }
+@container (min-width: 400px) { .dias-semana__chips { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.admin-tipos__lista, .admin-tipos__lista--bairros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 720px) { .admin-tipos__lista:not(.admin-tipos__lista--bairros) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.admin-trajeto__acoes { display: grid; grid-template-columns: minmax(0, 1fr); }
+.admin-trajeto__acoes > .botao { max-width: none; }
+@container (min-width: 640px) { .admin-trajeto__acoes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Filtros do admin: busca em cima e os dois campos lado a lado; no computador, tudo numa linha. */
+.filtros-admin { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; }
+@media (min-width: 600px) {
+  .filtros-admin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtros-admin__busca { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .filtros-admin:has(.filtros-admin__busca) { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px) max-content; }
+  .filtros-admin__busca { grid-column: auto; }
+}
+/* Rodapé no celular: links em 2 colunas alinhadas (antes corriam como texto, cada linha de um jeito). */
+@media (max-width: 759.98px) {
+  .rodape__grade { flex-direction: column; align-items: stretch; }
+  .rodape__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--espaco-3); }
+  .rodape__links > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* Alternâncias dos filtros ocupam a largura do campo (opções iguais, nada sobrando à direita). */
+.filtros-admin .alternancia { display: flex; align-self: stretch; }
+.filtros-admin .alternancia__opcao { flex: 1 1 0; padding: 0 12px; }
+/* Controles nunca quebram palavra no meio ("Todo/s"): quebram só entre palavras. */
+.botao, .chip, .chip-dia, .alternancia__opcao, .selo-tipo, .selo-status, .filtro-tipos__botao { overflow-wrap: normal; }
+.alternancia__opcao, .chip, .chip-dia, .selo-tipo, .selo-status { white-space: nowrap; }

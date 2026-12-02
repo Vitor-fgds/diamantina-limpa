@@ -76,11 +76,11 @@ class DominioColetaTests {
     }
 
     @Test
-    void rotaTresTemOitoPontosEmOrdem() {
+    void rotaTresSegueAsRuasEmOrdem() {
         var esperado = jdbc.query("select lat, lng from rota_trajeto where rota_id = 3 order by ordem",
                 (rs, i) -> List.of(rs.getDouble("lat"), rs.getDouble("lng")));
         var dto = RotaDto.de(rotas.findComTrajetoById(3L).orElseThrow());
-        assertThat(dto.trajeto()).hasSize(8);
+        assertThat(dto.trajeto()).hasSize(27);
         assertThat(dto.trajeto().stream().map(c -> List.of(c[0], c[1])).toList()).isEqualTo(esperado);
         assertThat(dto.tipo()).isEqualTo(TipoColeta.VIDRO);
     }

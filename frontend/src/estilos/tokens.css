@@ -46,6 +46,9 @@
   --cor-eletronico-clara: #fdeedd;
   --cor-eletronico-icone: #11242f;
   --sombra: none;
+  /* Fase 15: você e o caminho traçado (roxo: não é cor de tipo de coleta). */
+  --cor-voce: #6d28d9;
+  --cor-voce-halo: rgba(109, 40, 217, 0.18);
 }
 :root {
   --espaco-1: 4px;
@@ -58,7 +61,13 @@
   --raio-0: 0;
   --raio-1: 2px;
   --raio-2: 4px;
+  --raio-3: 4px;
+  --raio-pilula: 4px;
   --raio-circulo: 50%;
+  /* Fase 15: sem sombra no protótipo; o tema.css define as sombras. */
+  --sombra-1: none;
+  --sombra-2: none;
+  --sombra-3: none;
   --borda-1: 1px;
   --borda-2: 2px;
   --borda-3: 3px;

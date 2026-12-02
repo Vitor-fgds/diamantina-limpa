@@ -1,18 +1,21 @@
 /**
- * Mapa do editor de rota (Leaflet; carrega sob demanda). Cada clique acrescenta um ponto ao trajeto; Enter com o mapa
+ * Mapa do editor de rota (Leaflet; carrega sob demanda). Cada clique acrescenta um ponto (ou um trecho pelas ruas); Enter com o mapa
  * focado acrescenta o centro. Linha ao vivo com as três camadas do tipo (contorno, tinta e cor) e vértices numerados.
  * Protótipo: linhas 3355–3372 e 3925–3946.
  */
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { MapContainer, Polyline, TileLayer } from 'react-leaflet';
+import { MapContainer, Polyline } from 'react-leaflet';
 import { Botao, cx } from '../../design-system';
 import { CENTRO } from '../../conteudo/cidade';
 import type { TipoColeta } from '../../tipos/api';
+import { BlocosMapa, CreditoMapa, OPCOES_MAPA } from '../mapa/BaseMapa';
 
 export interface MapaTrajetoProps {
   trajeto: ReadonlyArray<[number, number]>;
+  /** Índices dos pontos escolhidos (os toques): só eles ganham número no mapa. */
+  marcos: ReadonlyArray<number>;
   tipo: TipoColeta | '';
   onSomar: (lat: number, lng: number) => void;
   /** Entrega o mapa à página (para "Adicionar ponto no centro do mapa"). */
@@ -25,7 +28,7 @@ export interface MapaTrajetoProps {
  */
 const opcoes = (className: string): L.PolylineOptions => ({ className, interactive: false });
 
-export default function MapaTrajeto({ trajeto, tipo, onSomar, onMapa }: MapaTrajetoProps) {
+export default function MapaTrajeto({ trajeto, marcos, tipo, onSomar, onMapa }: MapaTrajetoProps) {
   const [mapa, setMapa] = useState<L.Map | null>(null);
   const [, redesenhar] = useReducer((x: number) => x + 1, 0);
   const somar = useRef(onSomar);
@@ -70,21 +73,11 @@ export default function MapaTrajeto({ trajeto, tipo, onSomar, onMapa }: MapaTraj
         className="mapa-leaflet"
         center={[CENTRO.lat, CENTRO.lng]}
         zoom={15}
-        minZoom={12}
-        maxZoom={19}
-        zoomControl={false}
-        attributionControl={false}
-        scrollWheelZoom={false}
+        {...OPCOES_MAPA}
+        scrollWheelZoom="center"
         doubleClickZoom={false}
-        zoomSnap={0.25}
-        zoomDelta={0.5}
       >
-        <TileLayer
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          maxZoom={19}
-          className="mapa-tiles"
-          eventHandlers={{ tileerror: (e) => { (e as L.TileErrorEvent).tile.style.visibility = 'hidden'; } }}
-        />
+        <BlocosMapa />
         {n > 1 ? [
           <Polyline key="casca" positions={pontos} {...opcoes('rota rota-casca')} />,
           <Polyline key={`tinta-${cls}`} positions={pontos} {...opcoes(`rota rota-tinta ${cls}`)} />,
@@ -92,24 +85,23 @@ export default function MapaTrajeto({ trajeto, tipo, onSomar, onMapa }: MapaTraj
         ] : null}
       </MapContainer>
       <div className="mapa-camada">
-        {mapa ? pontos.map(([lat, lng], i) => {
+        {mapa ? marcos.map((i, ordem) => {
+          const [lat, lng] = pontos[i];
           const p = mapa.latLngToContainerPoint([lat, lng]);
           return (
             <div key={i} className="pino pino--vertice" style={{ left: Math.round(p.x), top: Math.round(p.y), zIndex: 3 }}>
-              <span className={cx('vertice', i === 0 && 'vertice--inicio', i === n - 1 && n > 1 && 'vertice--fim')} aria-hidden="true">{i + 1}</span>
+              <span className={cx('vertice', i === 0 && 'vertice--inicio', i === n - 1 && n > 1 && 'vertice--fim')} aria-hidden="true">{ordem + 1}</span>
             </div>
           );
         }) : null}
       </div>
       {mapa ? (
         <div className="mapa-controles">
-          <Botao variante="icone" icone="mais" aria-label="Aproximar o mapa" onClick={() => mapa.zoomIn(1, { animate: false })} />
-          <Botao variante="icone" icone="menos" aria-label="Afastar o mapa" onClick={() => mapa.zoomOut(1, { animate: false })} />
+          <Botao variante="icone" icone="mais" aria-label="Aproximar o mapa" onClick={() => mapa.zoomIn(1)} />
+          <Botao variante="icone" icone="menos" aria-label="Afastar o mapa" onClick={() => mapa.zoomOut(1)} />
         </div>
       ) : null}
-      <p className="mapa-mini__credito">
-        © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores do OpenStreetMap<span className="so-leitor"> (abre em outra aba)</span></a>
-      </p>
+      <CreditoMapa className="mapa-mini__credito" />
     </>
   );
 }

@@ -27,7 +27,7 @@ export function MenuAdmin({ logoSrc, itens, usuario, onSair, hrefInicio = '/admi
     <div className={cx('menu-admin', aberto && 'menu-admin--aberto')} onKeyDown={(e) => { if (e.key === 'Escape') setAberto(false); }}>
       <div className="menu-admin__barra">
         <Ligacao className="menu-admin__marca" href={hrefInicio}>
-          <img src={logoSrc} alt="Diamantina Limpa, painel do administrador" />
+          <img src={logoSrc} alt="Separa Aí, painel do administrador" />
         </Ligacao>
         <button type="button" className="botao botao--secundario menu-admin__alternar" aria-expanded={aberto} aria-controls={id} onClick={() => setAberto(!aberto)}>
           <Icone nome={aberto ? 'fechar' : 'menu'} />

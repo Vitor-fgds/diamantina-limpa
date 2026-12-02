@@ -1,13 +1,28 @@
 /** Corpo do painel do mapa: lista de pontos ou rotas (o equivalente acessível do mapa), detalhes e "Perto de mim". */
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { Aviso, Botao, Carregando, EstadoVazio, Icone, Ligacao, MensagemErro, NOME_TIPO, SeloStatus, SeloTipo } from '../../design-system';
+import { Alternancia, Aviso, Botao, Carregando, EstadoVazio, Icone, Ligacao, MensagemErro, NOME_TIPO, SeloStatus, SeloTipo, type OpcaoAlternancia } from '../../design-system';
 import { ACESSO } from '../../conteudo/cidade';
-import type { Ponto, Rota } from '../../tipos/api';
-import { formatarDias, formatarDistancia, formatarFaixa, formatarHorario, listarComE, maiuscula } from '../../utils/formatar';
-import { distanciaMetros, linkComoChegar } from '../../utils/geo';
+import type { Caminho, ModoCaminho, Ponto, Rota } from '../../tipos/api';
+import { formatarDias, formatarDistancia, formatarDuracao, formatarFaixa, formatarHorario, listarComE, maiuscula } from '../../utils/formatar';
+import { distanciaMetros, linkComoChegar, type Coordenada } from '../../utils/geo';
 import { MENSAGEM_FALHA } from '../../utils/localizacao';
 import { emOrdem, hrefMapa, idLinkPonto, idLinkRota, pontosVisiveis, rotasVisiveis, selecionarPonto, selecionarRota, type EstadoMapa } from './filtros';
 import type { EstadoPerto } from './usePertoDeMim';
+import type { EstadoPosicao } from './usePosicao';
+
+/** Caminho até o ponto aberto: o modo pedido (null = nenhum) e a resposta do servidor. */
+export interface EstadoCaminho {
+  modo: ModoCaminho | null;
+  carregando: boolean;
+  dados?: Caminho;
+  erro?: string;
+}
+
+const OPCOES_MODO_CAMINHO: ReadonlyArray<OpcaoAlternancia<ModoCaminho>> = [
+  { valor: 'pe', rotulo: 'A pé', icone: 'acessibilidade' },
+  { valor: 'carro', rotulo: 'De carro', icone: 'caminhao' },
+];
 
 interface PertoNaLista { ponto: Ponto; metros: number }
 
@@ -24,6 +39,13 @@ interface Props {
   pertoLista: ReadonlyArray<PertoNaLista>;
   tentarPerto: () => void;
   sairPerto: () => void;
+  /** Sua posição (GPS), acompanhada desde que o mapa abriu. */
+  posicao: EstadoPosicao;
+  /** De onde contam as distâncias: o GPS ou o endereço buscado. Sem isso, nenhuma distância aparece. */
+  origem: Coordenada | null;
+  caminho: EstadoCaminho;
+  onTracar: (modo: ModoCaminho) => void;
+  onLimparCaminho: () => void;
 }
 
 function LinhaEndereco({ p }: { p: Ponto }) {
@@ -53,14 +75,87 @@ function CartaoPonto({ p, estado, metros }: { p: Ponto; estado: EstadoMapa; metr
   );
 }
 
-/** Todos os pontos dos tipos marcados, sem distância. */
-function ListaPontos({ pontos, estado }: { pontos: ReadonlyArray<Ponto>; estado: EstadoMapa }) {
-  return pontosVisiveis(pontos, estado.tipos).map((p) => <CartaoPonto key={p.id} p={p} estado={estado} />);
+/** Todos os pontos dos tipos marcados. Com a sua posição, cada um mostra a distância e os mais perto vêm primeiro. */
+function ListaPontos({ pontos, estado, origem }: { pontos: ReadonlyArray<Ponto>; estado: EstadoMapa; origem: Coordenada | null }) {
+  const lista = pontosVisiveis(pontos, estado.tipos).map((p) => ({ p, metros: origem ? distanciaMetros(origem, p) : undefined }));
+  if (origem) lista.sort((a, b) => Number(b.p.ativo) - Number(a.p.ativo) || (a.metros ?? 0) - (b.metros ?? 0));
+  return lista.map(({ p, metros }) => <CartaoPonto key={p.id} p={p} estado={estado} metros={metros} />);
 }
 
-function DetalhePonto({ p, perto }: { p: Ponto; perto: EstadoPerto | null }) {
+/** Linha discreta quando ainda não há posição: diz por que não há distâncias e como ligar. */
+function SemPosicao({ posicao, tentar }: { posicao: EstadoPosicao; tentar: () => void }) {
+  if (posicao.estado === 'ok') return null;
+  if (posicao.estado === 'pedindo') {
+    return <p className="dica-posicao" role="status"><Icone nome="alvo" tamanho={20} /><span>Procurando onde você está para mostrar as distâncias…</span></p>;
+  }
+  if (posicao.estado === 'longe') {
+    return <p className="dica-posicao"><Icone nome="alvo" tamanho={20} /><span>Você está longe de Diamantina. As distâncias aparecem quando você estiver na cidade.</span></p>;
+  }
+  return (
+    <p className="dica-posicao">
+      <Icone nome="alvo" tamanho={20} />
+      <span>Ative a localização para ver a distância até cada ponto. <button type="button" className="link-botao" onClick={tentar}>Ativar localização</button></span>
+    </p>
+  );
+}
+
+interface TracarProps {
+  p: Ponto;
+  origem: Coordenada | null;
+  posicao: EstadoPosicao;
+  tentarPosicao: () => void;
+  caminho: EstadoCaminho;
+  onTracar: (m: ModoCaminho) => void;
+  onLimpar: () => void;
+}
+
+/** O que aparece embaixo da escolha "A pé / De carro": esperando a posição, traçando, erro ou o resumo. */
+function SituacaoCaminho({ origem, posicao, tentarPosicao, caminho }: Omit<TracarProps, 'p' | 'onTracar' | 'onLimpar'>) {
+  if (!caminho.modo) return null;
+  if (!origem) {
+    if (posicao.estado === 'negada') {
+      return (
+        <>
+          <Aviso estado="aviso">{MENSAGEM_FALHA[posicao.falha]}</Aviso>
+          <div className="painel-acoes"><Botao variante="secundario" icone="alvo" onClick={tentarPosicao}>Tentar de novo</Botao></div>
+        </>
+      );
+    }
+    if (posicao.estado === 'longe') return <Aviso estado="info">você está longe de Diamantina. Use “Abrir no OpenStreetMap” para ver o caminho.</Aviso>;
+    return <Carregando texto="Procurando onde você está…" cartoes={1} />;
+  }
+  if (caminho.carregando) return <Carregando texto="Traçando o caminho pelas ruas…" cartoes={1} />;
+  if (caminho.erro) return <Aviso estado="erro">{caminho.erro}</Aviso>;
+  if (!caminho.dados) return null;
+  const d = caminho.dados;
+  return (
+    <div className="caminho-resumo" role="status">
+      <span className="caminho-resumo__tempo">{formatarDuracao(d.segundos)}</span>
+      <span>{formatarDistancia(d.metros)} pelas ruas, {caminho.modo === 'carro' ? 'de carro' : 'a pé'}. A linha roxa no mapa mostra o caminho.</span>
+    </div>
+  );
+}
+
+/** "Como chegar": traça a rota a pé ou de carro, do lugar onde você está até o ponto, e desenha no mapa. */
+function TracarRota({ p, onTracar, onLimpar, ...resto }: TracarProps) {
+  return (
+    <div className="detalhe__bloco tracar">
+      <h3 className="detalhe__titulo">Como chegar</h3>
+      <Alternancia rotulo="Traçar rota" opcoes={OPCOES_MODO_CAMINHO} valor={resto.caminho.modo ?? ('' as ModoCaminho)} onMudar={onTracar} bloco />
+      <SituacaoCaminho {...resto} />
+      <div className="painel-acoes">
+        {resto.caminho.modo ? <Botao variante="secundario" icone="fechar" onClick={onLimpar}>Limpar rota</Botao> : null}
+        <a className="botao botao--secundario" href={linkComoChegar(p, resto.origem)} target="_blank" rel="noopener noreferrer">
+          <Icone nome="mapa" />Abrir no OpenStreetMap<span className="so-leitor"> (abre em outra aba)</span>
+        </a>
+      </div>
+      <p className="apoio">Para traçar a rota, a sua posição vai ao serviço de rotas do OpenStreetMap. Nada fica guardado.</p>
+    </div>
+  );
+}
+
+function DetalhePonto({ p, origem, children }: { p: Ponto; origem: Coordenada | null; children?: ReactNode }) {
   const navegar = useNavigate();
-  const origem = perto?.estado === 'ok' ? perto : null;
   const acesso = ACESSO[p.acessibilidade];
   return (
     <div className="detalhe">
@@ -87,10 +182,8 @@ function DetalhePonto({ p, perto }: { p: Ponto; perto: EstadoPerto | null }) {
         <h3 className="detalhe__titulo">Acessibilidade</h3>
         <p className="cartao__linha"><Icone nome="info" tamanho={20} /><span><span className="forte">{acesso.titulo}.</span> {acesso.texto}</span></p>
       </div>
+      {p.ativo ? children : null}
       <div className="painel-acoes">
-        <a className="botao botao--primario" href={linkComoChegar(p, origem)} target="_blank" rel="noopener noreferrer">
-          <Icone nome="mapa" />Como chegar<span className="so-leitor"> (abre o OpenStreetMap em outra aba)</span>
-        </a>
         <Botao variante="secundario" icone="megafone" onClick={() => navegar(`/reportar?lat=${p.lat}&lng=${p.lng}`)}>
           Reportar problema aqui
         </Botao>
@@ -145,7 +238,7 @@ function ConteudoPerto({ perto, estado, pontos, pertoLista, tentarPerto, sairPer
             <Botao variante="secundario" onClick={tentarPerto}>Tentar de novo</Botao>
             <Botao variante="secundario" onClick={sairPerto}>Ver todos os pontos</Botao>
           </div>
-          <ListaPontos pontos={pontos} estado={estado} />
+          <ListaPontos pontos={pontos} estado={estado} origem={null} />
         </>
       );
     case 'ok':
@@ -162,7 +255,10 @@ function ConteudoPerto({ perto, estado, pontos, pertoLista, tentarPerto, sairPer
   }
 }
 
-export default function ConteudoPainel({ estado, pontos, rotas, carregando, erro, tentar, pontoSel, rotaSel, perto, pertoLista, tentarPerto, sairPerto }: Props) {
+export default function ConteudoPainel({
+  estado, pontos, rotas, carregando, erro, tentar, pontoSel, rotaSel, perto, pertoLista, tentarPerto, sairPerto,
+  posicao, origem, caminho, onTracar, onLimparCaminho,
+}: Props) {
   if (carregando) return <Carregando texto="Carregando pontos de coleta…" cartoes={3} />;
   if (erro) {
     return (
@@ -171,7 +267,13 @@ export default function ConteudoPainel({ estado, pontos, rotas, carregando, erro
       </MensagemErro>
     );
   }
-  if (pontoSel) return <DetalhePonto p={pontoSel} perto={perto} />;
+  if (pontoSel) {
+    return (
+      <DetalhePonto p={pontoSel} origem={origem}>
+        <TracarRota p={pontoSel} origem={origem} posicao={posicao} tentarPosicao={tentarPerto} caminho={caminho} onTracar={onTracar} onLimpar={onLimparCaminho} />
+      </DetalhePonto>
+    );
+  }
   if (rotaSel) return <DetalheRota r={rotaSel} estado={estado} />;
 
   const vazioSemFiltro = estado.tipos.length === 0 ? (
@@ -201,7 +303,10 @@ export default function ConteudoPainel({ estado, pontos, rotas, carregando, erro
       {perto ? (
         <ConteudoPerto perto={perto} estado={estado} pontos={pontos} pertoLista={pertoLista} tentarPerto={tentarPerto} sairPerto={sairPerto} />
       ) : (
-        <ListaPontos pontos={pontos} estado={estado} />
+        <>
+          {estado.tipos.length ? <SemPosicao posicao={posicao} tentar={tentarPerto} /> : null}
+          <ListaPontos pontos={pontos} estado={estado} origem={origem} />
+        </>
       )}
     </>
   );

@@ -97,7 +97,7 @@ export function Cabecalho({ logoSrc, links, hrefInicio = '/', conta }: Cabecalho
     <header className={cx('cabecalho', aberto && 'cabecalho--aberto')}>
       <div className="cabecalho__barra">
         <Ligacao className="cabecalho__marca" href={hrefInicio}>
-          <img src={logoSrc} alt="Diamantina Limpa, página inicial" />
+          <img src={logoSrc} alt="Separa Aí, página inicial" />
         </Ligacao>
         <button
           ref={botaoMenu}
@@ -153,7 +153,7 @@ export function Rodape({
       <div className="rodape__grade">
         <div>
           <Ligacao className="rodape__marca" href={hrefInicio} style={{ display: 'inline-flex' }}>
-            <img src={logoSrc} alt="Diamantina Limpa, página inicial" />
+            <img src={logoSrc} alt="Separa Aí, página inicial" />
           </Ligacao>
           <p className="rodape__texto">{descricao}</p>
         </div>

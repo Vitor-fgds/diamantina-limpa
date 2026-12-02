@@ -16,3 +16,9 @@ export function useMediaQuery(consulta: string): boolean {
 
 /** Quebra do computador no mapa (painel lateral, legenda aberta). */
 export const COMPUTADOR = '(min-width: 1024px)';
+
+/**
+ * Mapa com o painel ao lado (e não embaixo): computador e também telas largas e baixas (notebook com zoom ou escala
+ * do Windows, celular deitado). A mesma consulta está no CSS (telas.css, seção do mapa).
+ */
+export const PAINEL_LATERAL = '(min-width: 1024px), (min-width: 700px) and (max-height: 560px)';
