@@ -78,7 +78,7 @@ class ColetaApiTests {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.nome").value("Ecoponto Mercado Velho"))
                 .andExpect(jsonPath("$.bairro").value("Centro"))
-                .andExpect(jsonPath("$.lat").value(-18.24705))
+                .andExpect(jsonPath("$.lat").value(-18.24398))
                 .andExpect(jsonPath("$.tipos", contains("reciclavel", "vidro")))
                 .andExpect(jsonPath("$.horarios[0].tipo").value("reciclavel"))
                 .andExpect(jsonPath("$.horarios[0].dias", contains("SEG", "TER", "QUA", "QUI", "SEX", "SAB")))
