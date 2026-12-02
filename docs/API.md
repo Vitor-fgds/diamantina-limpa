@@ -92,7 +92,8 @@ Status: `ABERTO`, `RESOLVIDO` ou `DESCARTADO` (falso/golpe; `observacaoAdmin` tr
 | `GET /api/admin/painel` | – | `{ "pontosAtivos": 9, "pontosTotal": 10, "rotas": 4, "reportesAbertos": 6, "resolvidosNoMes": 2, "ultimosAbertos": [ReporteAdmin x5] }` |
 | `POST /api/admin/pontos` | `PontoRequest` | 201 `Ponto` · 422 |
 | `PUT /api/admin/pontos/{id}` | `PontoRequest` | 200 `Ponto` · 404 · 422 |
-| `PATCH /api/admin/pontos/{id}/situacao` | `{ "ativo": false }` | 200 `Ponto` (inativar/reativar; nunca apaga) |
+| `PATCH /api/admin/pontos/{id}/situacao` | `{ "ativo": false }` | 200 `Ponto` (inativar/reativar; não apaga) |
+| `DELETE /api/admin/pontos/{id}` | – | 204 · 404. Exclusão definitiva: o ponto e os horários somem (a interface pede confirmação e sugere inativar) |
 | `POST /api/admin/rotas` | `RotaRequest` | 201 `Rota` · 422 |
 | `PUT /api/admin/rotas/{id}` | `RotaRequest` | 200 `Rota` · 404 · 422 |
 | `DELETE /api/admin/rotas/{id}` | – | 204 · 404 |

@@ -69,6 +69,15 @@ export function useSalvarRota() {
   });
 }
 
+/** Exclusão definitiva do ponto (os horários saem junto). Para tirar do uso sem apagar, use a situação. */
+export function useExcluirPonto() {
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: (id: number) => api.delete<void>(`/api/admin/pontos/${id}`),
+    onSuccess: () => invalidar(chaves.pontos, chaves.painel),
+  });
+}
+
 export function useExcluirRota() {
   const invalidar = useInvalidar();
   return useMutation({

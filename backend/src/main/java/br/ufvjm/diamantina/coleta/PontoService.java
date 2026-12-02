@@ -61,7 +61,7 @@ public class PontoService {
         return PontoDto.de(ponto);
     }
 
-    /** RN07: excluir é inativar; o ponto nunca é apagado. */
+    /** RN07: inativar tira o ponto do uso sem apagar (pode voltar a qualquer momento). */
     @Transactional
     public PontoDto mudarSituacao(Long id, boolean ativo, String adminId) {
         var ponto = carregar(id);
@@ -70,6 +70,18 @@ public class PontoService {
         pontos.saveAndFlush(ponto);
         log.info("Admin {} {} o ponto {}", adminId, ativo ? "reativou" : "inativou", id);
         return PontoDto.de(ponto);
+    }
+
+    /**
+     * RN07 (Fase 15): exclusão definitiva, para ponto cadastrado por engano ou que deixou de existir.
+     * Os horários saem junto (ON DELETE CASCADE); reportes não apontam para pontos, então nada mais é afetado.
+     */
+    @Transactional
+    public void excluir(Long id, String adminId) {
+        var ponto = pontos.findById(id).orElseThrow(NaoEncontrado::new);
+        pontos.delete(ponto);
+        pontos.flush();
+        log.info("Admin {} excluiu definitivamente o ponto {}", adminId, id);
     }
 
     private PontoColeta carregar(Long id) {

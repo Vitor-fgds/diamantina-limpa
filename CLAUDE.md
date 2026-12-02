@@ -41,7 +41,7 @@ Abra http://localhost:24173 (portas incomuns de propósito; mude no .env se prec
 
 ## Regras de domínio (resumo; detalhes e mensagens em docs/REQUISITOS.md)
 
-- Ponto: ≥ 1 tipo; cada tipo com ≥ 1 horário (dias + início < fim). Excluir ponto = inativar (RN07). Tipos do ponto =
+- Ponto: ≥ 1 tipo; cada tipo com ≥ 1 horário (dias + início < fim). Tirar de uso = inativar; excluir de vez só com confirmação (RN07). Tipos do ponto =
   tipos que têm horário.
 - Rota: 1 tipo, ≥ 1 dia, início < fim, ≥ 1 bairro, trajeto com ≥ 2 pontos.
 - Reporte: tipo, descrição 10–500, local a até 15 km do centro, foto opcional (JPG/PNG/WebP ≤ 5 MB). Protocolo

@@ -412,6 +412,7 @@ export function linhasPontos(pontos: ReadonlyArray<Ponto>): LinhaTabela[] {
       p.ativo
         ? { id: 'inativar', rotulo: 'Inativar', icone: 'pausa', descricao: `Inativar ${p.nome}` }
         : { id: 'reativar', rotulo: 'Reativar', icone: 'reativar', descricao: `Reativar ${p.nome}` },
+      { id: 'excluir', rotulo: 'Excluir', icone: 'excluir', variante: 'perigo', descricao: `Excluir ${p.nome}` },
     ],
   }));
 }

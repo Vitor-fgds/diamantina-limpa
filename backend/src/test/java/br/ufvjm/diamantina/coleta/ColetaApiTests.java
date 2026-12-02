@@ -148,6 +148,18 @@ class ColetaApiTests {
     }
 
     @Test
+    void excluiPontoDefinitivamenteComOsHorarios() throws Exception {
+        var resposta = mvc.perform(comoAdmin(post("/api/admin/pontos"), PONTO_OK))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = Long.parseLong(resposta.replaceAll("(?s).*\"id\":(\\d+).*", "$1"));
+        mvc.perform(comoAdmin(delete("/api/admin/pontos/" + id), null)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/pontos/" + id)).andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("select count(*) from horario_ponto where ponto_id = ?", Integer.class, id)).isZero();
+        mvc.perform(comoAdmin(delete("/api/admin/pontos/" + id), null)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/admin/pontos/" + id).with(csrf())).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void editaPontoTrocaHorariosEMudaAtualizadoEm() throws Exception {
         jdbc.update("update ponto_coleta set atualizado_em = '2020-01-01T00:00:00Z' where id = 1");
         mvc.perform(comoAdmin(put("/api/admin/pontos/1"), PONTO_OK))
